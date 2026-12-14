@@ -1,0 +1,20 @@
+[project]
+name = "fastapi-docs-qa"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+service = ["fastapi==0.139.2", "uvicorn==0.51.0"]
+test = ["httpx==0.28.1"]
+dense = ["torch==2.13.0", "transformers==5.27.1", "tokenizers==0.23.3"]
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.setuptools]
+packages = ["webui"]
+py-modules = ["answer", "retrieval", "evaluation", "exercise", "feedback", "hybrid", "nomic", "qa_metrics", "service"]
+
+[tool.setuptools.package-data]
+webui = ["*.html", "*.css", "*.js", "*.svg"]

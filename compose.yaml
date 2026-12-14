@@ -1,0 +1,19 @@
+services:
+  qa:
+    build: .
+    ports:
+      - "127.0.0.1:${QA_PORT:-8000}:8000"
+    environment:
+      QA_ENGINE: bm25
+      QA_TIMEOUT_SECONDS: ${QA_TIMEOUT_SECONDS:-30}
+    read_only: true
+    volumes:
+      - ratings:/var/lib/qa
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 60s
+volumes:
+  ratings:

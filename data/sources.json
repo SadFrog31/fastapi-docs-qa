@@ -1,0 +1,102 @@
+{
+  "version": "0.115.12",
+  "commit": "628c34e0cae200564d191c95d7edea78c88c4b5e",
+  "pages": {
+    "first-steps": {
+      "blob": "4f1b1f1163dd376682345e1b99a0ea303c2c3d69",
+      "lines": 323
+    },
+    "path-params": {
+      "blob": "7e83d3ae57e7f4ef8f5ccc6e8783881a7c72e7f9",
+      "lines": 258
+    },
+    "query-params": {
+      "blob": "c8477387c8fda260bd3a24f8b4a6a77aa556e999",
+      "lines": 189
+    },
+    "body": {
+      "blob": "aba5593a5943a77fa32ea47cff557bbaa5431c5f",
+      "lines": 166
+    },
+    "query-params-str-validations": {
+      "blob": "e50fc347c4a0b4912a8fc81208141305185b0b97",
+      "lines": 492
+    },
+    "path-params-numeric-validations": {
+      "blob": "9440bcc03b00a48a4fe4126d8d88d9f1c71727cc",
+      "lines": 164
+    },
+    "body-multiple-params": {
+      "blob": "71b308bb4ae2d891e462214bb12efa349fd232d9",
+      "lines": 175
+    },
+    "body-fields": {
+      "blob": "3ce30cbf6119c95b39dfdd8041416a9fe1228b6e",
+      "lines": 61
+    },
+    "body-nested-models": {
+      "blob": "b473062de6633b3f60e72b321d1b24e85dea4f73",
+      "lines": 247
+    },
+    "cookie-params": {
+      "blob": "5341406d51cf186091b02edaf83ff152f971cb36",
+      "lines": 35
+    },
+    "header-params": {
+      "blob": "49ad7aa25b24ef884d3f959d8d1672c015a5bba0",
+      "lines": 91
+    },
+    "response-model": {
+      "blob": "e7837086fb94903764991271ba53e35b5f5bc73d",
+      "lines": 357
+    },
+    "response-status-code": {
+      "blob": "41bf02a8f53e637760c7a3a0b9b5adbaaa502e06",
+      "lines": 101
+    },
+    "request-forms": {
+      "blob": "3c6a0ddaaa8a76da1f6b0028b7d01e981ae05ef4",
+      "lines": 73
+    },
+    "request-files": {
+      "blob": "0d57f35660df998ecdcf35c6ff4872939b41fb24",
+      "lines": 176
+    },
+    "handling-errors": {
+      "blob": "4d969747f69c2a6061c2cb2a3e9b28b40d900a65",
+      "lines": 255
+    },
+    "background-tasks": {
+      "blob": "34685fcc40416a2a35bef3a3e2ed9d074cdec12a",
+      "lines": 86
+    },
+    "dependencies/index": {
+      "blob": "596ce159961c61429b2411f673919dd924026c6f",
+      "lines": 250
+    },
+    "metadata": {
+      "blob": "6bd48caaf3faf14c7bde4fee4a0b056a051bf08c",
+      "lines": 120
+    },
+    "middleware": {
+      "blob": "4f7980165ca67dedd2e00345c01f4e5ecb80ec85",
+      "lines": 72
+    },
+    "cors": {
+      "blob": "cf31cfcf5d5a215544c13c735e501112f07a5976",
+      "lines": 86
+    },
+    "static-files": {
+      "blob": "1d277a51cb312866fdee8658b0e5633ef73846e3",
+      "lines": 40
+    },
+    "encoder": {
+      "blob": "e2eceafcc10372710a1fba83f873bc1a89334fe0",
+      "lines": 35
+    },
+    "body-updates": {
+      "blob": "df5b960db6f3344c72385a7dadea32aceecd0d01",
+      "lines": 116
+    }
+  }
+}

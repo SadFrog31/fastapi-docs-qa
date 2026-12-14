@@ -1,0 +1,175 @@
+{
+  "engine": "nomic",
+  "build_s": 41.595,
+  "commit": "628c34e0cae200564d191c95d7edea78c88c4b5e",
+  "passages": 251,
+  "mode": "ungraded",
+  "k": 5,
+  "rows": [
+    {
+      "question": "How do I collect repeated query keys?",
+      "ranked": [
+        "query-params-str-validations:275-306",
+        "body-multiple-params:169-175",
+        "header-params:59-85",
+        "query-params-str-validations:195-207",
+        "body-nested-models:56-68"
+      ],
+      "ms": 38.056
+    },
+    {
+      "question": "What response body goes with 204?",
+      "ranked": [
+        "response-status-code:46-64",
+        "body:3-17",
+        "body-multiple-params:68-97",
+        "response-status-code:3-38",
+        "response-model:280-291"
+      ],
+      "ms": 35.54
+    },
+    {
+      "question": "How do I pick a maximum upload size in bytes?",
+      "ranked": [
+        "request-files:55-67",
+        "request-files:150-164",
+        "request-files:71-92",
+        "request-files:92-108",
+        "request-files:176-176"
+      ],
+      "ms": 35.264
+    },
+    {
+      "question": "My application keeps a list of the same tag twice. How can a collection eliminate repetition?",
+      "ranked": [
+        "body-nested-models:56-68",
+        "header-params:59-85",
+        "response-status-code:75-95",
+        "query-params-str-validations:275-306",
+        "request-files:150-164"
+      ],
+      "ms": 33.893
+    },
+    {
+      "question": "How can I put two independent payload objects in one JSON request?",
+      "ranked": [
+        "body-multiple-params:21-64",
+        "handling-errors:46-68",
+        "handling-errors:193-227",
+        "header-params:59-85",
+        "request-files:150-164"
+      ],
+      "ms": 39.451
+    },
+    {
+      "question": "Why does this path shadow a literal route?",
+      "ranked": [
+        "path-params-numeric-validations:114-117",
+        "first-steps:174-194",
+        "path-params-numeric-validations:123-129",
+        "path-params:114-130",
+        "path-params-numeric-validations:135-162"
+      ],
+      "ms": 36.408
+    },
+    {
+      "question": "how can I stop an endpoint inside a helper?",
+      "ranked": [
+        "middleware:24-48",
+        "body:91-121",
+        "middleware:3-18",
+        "first-steps:174-194",
+        "cors:37-57"
+      ],
+      "ms": 40.878
+    },
+    {
+      "question": "Which Google Cloud zone has the lowest latency for my app?",
+      "ranked": [
+        "first-steps:53-57",
+        "background-tasks:78-82",
+        "cors:68-70",
+        "middleware:54-64",
+        "path-params-numeric-validations:123-129"
+      ],
+      "ms": 31.878
+    },
+    {
+      "question": "How can I prevent returning passwords to API consumers?",
+      "ranked": [
+        "response-model:70-104",
+        "response-model:3-20",
+        "response-model:110-122",
+        "response-model:152-158",
+        "response-model:212-220"
+      ],
+      "ms": 35.578
+    },
+    {
+      "question": "What does the username field in the password flow need to be named?",
+      "ranked": [
+        "request-forms:25-43",
+        "response-model:70-104",
+        "response-model:110-122",
+        "response-model:152-158",
+        "body-fields:3-3"
+      ],
+      "ms": 36.826
+    },
+    {
+      "question": "How can a browser on a different port send session credentials?",
+      "ranked": [
+        "cors:19-25",
+        "middleware:24-48",
+        "response-model:70-104",
+        "cors:37-57",
+        "cors:7-15"
+      ],
+      "ms": 35.324
+    },
+    {
+      "question": "Where can I see the schema if I mount another app?",
+      "ranked": [
+        "body:81-85",
+        "body-fields:46-53",
+        "first-steps:111-136",
+        "first-steps:101-103",
+        "first-steps:107-107"
+      ],
+      "ms": 34.616
+    },
+    {
+      "question": "Where does an attachment go once it is too large to keep in RAM?",
+      "ranked": [
+        "dependencies/index:187-191",
+        "dependencies/index:30-60",
+        "dependencies/index:248-250",
+        "dependencies/index:145-155",
+        "dependencies/index:105-113"
+      ],
+      "ms": 40.909
+    },
+    {
+      "question": "Do you serialize timestamps before storing a model as JSON?",
+      "ranked": [
+        "first-steps:311-315",
+        "response-model:170-174",
+        "body-nested-models:88-113",
+        "body-updates:85-110",
+        "response-model:295-315"
+      ],
+      "ms": 43.795
+    },
+    {
+      "question": "x-zz-unsupported-4815",
+      "ranked": [
+        "cors:68-70",
+        "cors:37-57",
+        "cors:29-33",
+        "cors:78-84",
+        "response-status-code:64-69"
+      ],
+      "ms": 38.818
+    }
+  ]
+}

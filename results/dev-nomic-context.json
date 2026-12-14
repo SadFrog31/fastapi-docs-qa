@@ -1,0 +1,766 @@
+{
+  "engine": "nomic",
+  "commit": "628c34e0cae200564d191c95d7edea78c88c4b5e",
+  "k": 5,
+  "build_s": 59.581,
+  "mean_recall": 0.7647058823529411,
+  "multi_complete": 0.2,
+  "single_mrr": 0.6527777777777778,
+  "unanswerable_with_hits": 8,
+  "mean_query_ms": 45.29276,
+  "rows": [
+    {
+      "id": "D001",
+      "kind": "single",
+      "ranked": [
+        "path-params:106-130",
+        "response-model:68-104",
+        "response-status-code:64-95",
+        "response-model:98-122",
+        "response-model:150-158"
+      ],
+      "recall": 1.0,
+      "complete": true,
+      "rr": 1.0,
+      "ms": 45.975
+    },
+    {
+      "id": "D002",
+      "kind": "single",
+      "ranked": [
+        "path-params:219-243",
+        "path-params-numeric-validations:127-162",
+        "path-params:106-130",
+        "path-params:96-110",
+        "path-params-numeric-validations:55-94"
+      ],
+      "recall": 1.0,
+      "complete": true,
+      "rr": 1.0,
+      "ms": 38.648
+    },
+    {
+      "id": "D003",
+      "kind": "single",
+      "ranked": [
+        "query-params-str-validations:265-269",
+        "query-params:123-182",
+        "query-params-str-validations:143-147",
+        "query-params-str-validations:1-15",
+        "query-params:37-70"
+      ],
+      "recall": 1.0,
+      "complete": true,
+      "rr": 0.5,
+      "ms": 47.048
+    },
+    {
+      "id": "D004",
+      "kind": "single",
+      "ranked": [
+        "body-updates:110-114",
+        "body-fields:1-3",
+        "body:23-56",
+        "response-model:278-291",
+        "body-multiple-params:5-15"
+      ],
+      "recall": 1.0,
+      "complete": true,
+      "rr": 0.3333333333333333,
+      "ms": 48.026
+    },
+    {
+      "id": "D005",
+      "kind": "single",
+      "ranked": [
+        "query-params-str-validations:273-306",
+        "header-params:47-85",
+        "header-params:63-91",
+        "body-multiple-params:19-64",
+        "handling-errors:179-227"
+      ],
+      "recall": 1.0,
+      "complete": true,
+      "rr": 1.0,
+      "ms": 50.997
+    },
+    {
+      "id": "D006",
+      "kind": "single",
+      "ranked": [
+        "query-params-str-validations:209-221",
+        "query-params-str-validations:371-399",
+        "query-params-str-validations:471-492",
+        "query-params-str-validations:405-437",
+        "query-params-str-validations:189-207"
+      ],
+      "recall": 1.0,
+      "complete": true,
+      "rr": 1.0,
+      "ms": 40.66
+    },
+    {
+      "id": "D007",
+      "kind": "single",
+      "ranked": [
+        "path-params-numeric-validations:106-117",
+        "path-params-numeric-validations:104-108",
+        "path-params-numeric-validations:114-129",
+        "path-params:106-130",
+        "path-params:124-134"
+      ],
+      "recall": 1.0,
+      "complete": true,
+      "rr": 0.3333333333333333,
+      "ms": 39.167
+    },
+    {
+      "id": "D008",
+      "kind": "single",
+      "ranked": [
+        "body-nested-models:135-173",
+        "body-nested-models:119-161",
+        "body-nested-models:179-205",
+        "body-nested-models:167-191",
+        "body:38-64"
+      ],
+      "recall": 0.0,
+      "complete": false,
+      "rr": 0,
+      "ms": 43.747
+    },
+    {
+      "id": "D009",
+      "kind": "single",
+      "ranked": [
+        "body-updates:79-110",
+        "body-updates:57-79",
+        "body-updates:47-63",
+        "body-updates:110-114",
+        "body-nested-models:119-161"
+      ],
+      "recall": 0.0,
+      "complete": false,
+      "rr": 0,
+      "ms": 43.053
+    },
+    {
+      "id": "D010",
+      "kind": "single",
+      "ranked": [
+        "body-nested-models:54-68",
+        "body-nested-models:58-78",
+        "header-params:47-85",
+        "body-fields:48-61",
+        "header-params:63-91"
+      ],
+      "recall": 1.0,
+      "complete": true,
+      "rr": 1.0,
+      "ms": 36.717
+    },
+    {
+      "id": "D011",
+      "kind": "single",
+      "ranked": [
+        "body-fields:1-3",
+        "body-fields:48-61",
+        "body-fields:7-40",
+        "body-nested-models:115-125",
+        "body-nested-models:1-3"
+      ],
+      "recall": 1.0,
+      "complete": true,
+      "rr": 0.3333333333333333,
+      "ms": 41.994
+    },
+    {
+      "id": "D012",
+      "kind": "single",
+      "ranked": [
+        "cookie-params:21-35",
+        "cookie-params:7-29",
+        "response-status-code:64-95",
+        "handling-errors:38-68",
+        "cookie-params:1-3"
+      ],
+      "recall": 1.0,
+      "complete": true,
+      "rr": 1.0,
+      "ms": 48.858
+    },
+    {
+      "id": "D013",
+      "kind": "single",
+      "ranked": [
+        "header-params:47-85",
+        "header-params:63-91",
+        "query-params-str-validations:355-385",
+        "header-params:7-29",
+        "cors:68-74"
+      ],
+      "recall": 0.0,
+      "complete": false,
+      "rr": 0,
+      "ms": 49.543
+    },
+    {
+      "id": "D014",
+      "kind": "single",
+      "ranked": [
+        "header-params:63-91",
+        "header-params:47-85",
+        "middleware:22-48",
+        "response-model:68-104",
+        "cors:68-74"
+      ],
+      "recall": 1.0,
+      "complete": true,
+      "rr": 0.5,
+      "ms": 40.208
+    },
+    {
+      "id": "D015",
+      "kind": "single",
+      "ranked": [
+        "response-model:124-130",
+        "response-model:170-180",
+        "response-model:60-66",
+        "response-model:22-44",
+        "response-model:182-190"
+      ],
+      "recall": 1.0,
+      "complete": true,
+      "rr": 0.3333333333333333,
+      "ms": 54.868
+    },
+    {
+      "id": "D016",
+      "kind": "single",
+      "ranked": [
+        "response-status-code:42-64",
+        "handling-errors:1-20",
+        "response-status-code:1-38",
+        "first-steps:174-229",
+        "handling-errors:38-68"
+      ],
+      "recall": 1.0,
+      "complete": true,
+      "rr": 1.0,
+      "ms": 48.209
+    },
+    {
+      "id": "D017",
+      "kind": "single",
+      "ranked": [
+        "request-files:47-67",
+        "request-files:69-92",
+        "request-files:144-164",
+        "request-files:174-176",
+        "request-files:21-51"
+      ],
+      "recall": 1.0,
+      "complete": true,
+      "rr": 1.0,
+      "ms": 41.587
+    },
+    {
+      "id": "D018",
+      "kind": "single",
+      "ranked": [
+        "handling-errors:38-68",
+        "handling-errors:30-40",
+        "body-fields:48-61",
+        "path-params:31-76",
+        "handling-errors:22-24"
+      ],
+      "recall": 1.0,
+      "complete": true,
+      "rr": 1.0,
+      "ms": 45.838
+    },
+    {
+      "id": "D019",
+      "kind": "single",
+      "ranked": [
+        "handling-errors:30-40",
+        "handling-errors:38-68",
+        "handling-errors:22-24",
+        "handling-errors:72-78",
+        "handling-errors:175-187"
+      ],
+      "recall": 1.0,
+      "complete": true,
+      "rr": 1.0,
+      "ms": 50.212
+    },
+    {
+      "id": "D020",
+      "kind": "single",
+      "ranked": [
+        "dependencies/index:141-155",
+        "dependencies/index:147-163",
+        "dependencies/index:68-105",
+        "dependencies/index:161-183",
+        "path-params:96-110"
+      ],
+      "recall": 1.0,
+      "complete": true,
+      "rr": 1.0,
+      "ms": 54.24
+    },
+    {
+      "id": "D021",
+      "kind": "single",
+      "ranked": [
+        "background-tasks:72-82",
+        "background-tasks:82-86",
+        "background-tasks:42-62",
+        "background-tasks:14-20",
+        "background-tasks:58-74"
+      ],
+      "recall": 1.0,
+      "complete": true,
+      "rr": 0.3333333333333333,
+      "ms": 51.734
+    },
+    {
+      "id": "D022",
+      "kind": "single",
+      "ranked": [
+        "cors:5-15",
+        "cors:7-25",
+        "cors:23-33",
+        "cors:1-3",
+        "cors:35-57"
+      ],
+      "recall": 1.0,
+      "complete": true,
+      "rr": 1.0,
+      "ms": 51.392
+    },
+    {
+      "id": "D023",
+      "kind": "single",
+      "ranked": [
+        "first-steps:71-83",
+        "metadata:97-118",
+        "first-steps:61-75",
+        "first-steps:53-57",
+        "path-params:82-102"
+      ],
+      "recall": 1.0,
+      "complete": true,
+      "rr": 0.5,
+      "ms": 49.927
+    },
+    {
+      "id": "D024",
+      "kind": "single",
+      "ranked": [
+        "path-params:217-223",
+        "static-files:20-26",
+        "dependencies/index:147-163",
+        "dependencies/index:227-250",
+        "path-params:219-243"
+      ],
+      "recall": 1.0,
+      "complete": true,
+      "rr": 0.5,
+      "ms": 47.949
+    },
+    {
+      "id": "D025",
+      "kind": "multi",
+      "ranked": [
+        "query-params:37-70",
+        "query-params-str-validations:78-108",
+        "query-params-str-validations:19-21",
+        "query-params:182-187",
+        "query-params-str-validations:110-143"
+      ],
+      "recall": 0.0,
+      "complete": false,
+      "rr": null,
+      "ms": 41.84
+    },
+    {
+      "id": "D026",
+      "kind": "multi",
+      "ranked": [
+        "response-model:98-122",
+        "response-model:68-104",
+        "response-status-code:64-95",
+        "response-status-code:42-64",
+        "middleware:52-64"
+      ],
+      "recall": 1.0,
+      "complete": true,
+      "rr": null,
+      "ms": 45.244
+    },
+    {
+      "id": "D027",
+      "kind": "multi",
+      "ranked": [
+        "response-model:98-122",
+        "response-model:60-66",
+        "response-model:1-20",
+        "request-files:144-164",
+        "response-model:184-198"
+      ],
+      "recall": 0.0,
+      "complete": false,
+      "rr": null,
+      "ms": 44.933
+    },
+    {
+      "id": "D028",
+      "kind": "multi",
+      "ranked": [
+        "middleware:52-64",
+        "background-tasks:42-62",
+        "dependencies/index:141-155",
+        "middleware:1-18",
+        "background-tasks:24-46"
+      ],
+      "recall": 1.0,
+      "complete": true,
+      "rr": null,
+      "ms": 56.688
+    },
+    {
+      "id": "D029",
+      "kind": "multi",
+      "ranked": [
+        "body-updates:79-110",
+        "body-updates:110-114",
+        "body-updates:47-63",
+        "body-updates:57-79",
+        "response-model:319-343"
+      ],
+      "recall": 0.5,
+      "complete": false,
+      "rr": null,
+      "ms": 42.897
+    },
+    {
+      "id": "D030",
+      "kind": "multi",
+      "ranked": [
+        "cookie-params:7-29",
+        "cookie-params:21-35",
+        "header-params:63-91",
+        "cookie-params:1-3",
+        "response-status-code:64-95"
+      ],
+      "recall": 0.5,
+      "complete": false,
+      "rr": null,
+      "ms": 42.68
+    },
+    {
+      "id": "D031",
+      "kind": "multi",
+      "ranked": [
+        "cors:23-33",
+        "cors:35-57",
+        "cors:57-64",
+        "cors:7-25",
+        "cors:68-74"
+      ],
+      "recall": 0.5,
+      "complete": false,
+      "rr": null,
+      "ms": 41.17
+    },
+    {
+      "id": "D032",
+      "kind": "multi",
+      "ranked": [
+        "query-params:123-182",
+        "query-params-str-validations:265-269",
+        "dependencies/index:68-105",
+        "dependencies/index:28-60",
+        "dependencies/index:161-183"
+      ],
+      "recall": 0.5,
+      "complete": false,
+      "rr": null,
+      "ms": 43.852
+    },
+    {
+      "id": "D033",
+      "kind": "multi",
+      "ranked": [
+        "request-files:112-132",
+        "request-forms:37-67",
+        "request-forms:1-13",
+        "request-files:130-138",
+        "request-files:144-164"
+      ],
+      "recall": 0.5,
+      "complete": false,
+      "rr": null,
+      "ms": 45.59
+    },
+    {
+      "id": "D034",
+      "kind": "multi",
+      "ranked": [
+        "body-nested-models:54-68",
+        "body-nested-models:58-78",
+        "body-nested-models:119-161",
+        "body-nested-models:135-173",
+        "response-model:280-315"
+      ],
+      "recall": 0.5,
+      "complete": false,
+      "rr": null,
+      "ms": 49.355
+    },
+    {
+      "id": "D035",
+      "kind": "unanswerable",
+      "ranked": [
+        "request-files:47-67",
+        "request-files:69-92",
+        "request-files:92-108",
+        "request-files:144-164",
+        "request-files:21-51"
+      ],
+      "recall": null,
+      "complete": null,
+      "rr": null,
+      "ms": 40.043
+    },
+    {
+      "id": "D036",
+      "kind": "unanswerable",
+      "ranked": [
+        "background-tasks:72-82",
+        "background-tasks:82-86",
+        "background-tasks:14-20",
+        "background-tasks:16-32",
+        "background-tasks:58-74"
+      ],
+      "recall": null,
+      "complete": null,
+      "rr": null,
+      "ms": 45.291
+    },
+    {
+      "id": "D037",
+      "kind": "unanswerable",
+      "ranked": [
+        "header-params:47-85",
+        "header-params:63-91",
+        "cors:57-64",
+        "cors:23-33",
+        "response-status-code:64-69"
+      ],
+      "recall": null,
+      "complete": null,
+      "rr": null,
+      "ms": 46.34
+    },
+    {
+      "id": "D038",
+      "kind": "unanswerable",
+      "ranked": [
+        "middleware:52-64",
+        "cors:66-70",
+        "background-tasks:1-12",
+        "response-status-code:64-95",
+        "first-steps:61-75"
+      ],
+      "recall": null,
+      "complete": null,
+      "rr": null,
+      "ms": 43.489
+    },
+    {
+      "id": "D039",
+      "kind": "unanswerable",
+      "ranked": [
+        "response-model:98-122",
+        "response-model:68-104",
+        "response-model:150-158",
+        "body-fields:1-3",
+        "response-status-code:1-38"
+      ],
+      "recall": null,
+      "complete": null,
+      "rr": null,
+      "ms": 38.677
+    },
+    {
+      "id": "D040",
+      "kind": "unanswerable",
+      "ranked": [
+        "request-files:144-164",
+        "request-files:130-138",
+        "request-files:47-67",
+        "request-files:92-108",
+        "request-files:69-92"
+      ],
+      "recall": null,
+      "complete": null,
+      "rr": null,
+      "ms": 50.213
+    },
+    {
+      "id": "D041",
+      "kind": "unanswerable",
+      "ranked": [
+        "body-fields:34-53",
+        "body-fields:1-3",
+        "request-files:130-138",
+        "body-fields:5-14",
+        "body-fields:48-61"
+      ],
+      "recall": null,
+      "complete": null,
+      "rr": null,
+      "ms": 47.607
+    },
+    {
+      "id": "D042",
+      "kind": "unanswerable",
+      "ranked": [
+        "query-params-str-validations:1-15",
+        "query-params-str-validations:391-405",
+        "path-params:247-258",
+        "path-params:82-102",
+        "query-params-str-validations:209-221"
+      ],
+      "recall": null,
+      "complete": null,
+      "rr": null,
+      "ms": 53.152
+    },
+    {
+      "id": "D043",
+      "kind": "ambiguous",
+      "ranked": [
+        "metadata:97-118",
+        "metadata:95-105",
+        "metadata:73-85",
+        "metadata:19-37",
+        "first-steps:71-83"
+      ],
+      "recall": null,
+      "complete": null,
+      "rr": null,
+      "ms": 39.509
+    },
+    {
+      "id": "D044",
+      "kind": "ambiguous",
+      "ranked": [
+        "metadata:19-37",
+        "body:60-77",
+        "body:1-17",
+        "body-updates:3-11",
+        "body:38-64"
+      ],
+      "recall": null,
+      "complete": null,
+      "rr": null,
+      "ms": 46.571
+    },
+    {
+      "id": "D045",
+      "kind": "ambiguous",
+      "ranked": [
+        "response-status-code:83-101",
+        "response-status-code:64-95",
+        "handling-errors:100-118",
+        "handling-errors:120-155",
+        "query-params-str-validations:149-173"
+      ],
+      "recall": null,
+      "complete": null,
+      "rr": null,
+      "ms": 40.553
+    },
+    {
+      "id": "D046",
+      "kind": "ambiguous",
+      "ranked": [
+        "body-fields:48-61",
+        "body-fields:7-40",
+        "body-fields:34-53",
+        "body-fields:5-14",
+        "body-fields:1-3"
+      ],
+      "recall": null,
+      "complete": null,
+      "rr": null,
+      "ms": 43.831
+    },
+    {
+      "id": "D047",
+      "kind": "ambiguous",
+      "ranked": [
+        "query-params-str-validations:273-306",
+        "body-multiple-params:62-97",
+        "body-multiple-params:74-122",
+        "request-files:144-164",
+        "body-multiple-params:19-64"
+      ],
+      "recall": null,
+      "complete": null,
+      "rr": null,
+      "ms": 36.918
+    },
+    {
+      "id": "D048",
+      "kind": "ambiguous",
+      "ranked": [
+        "dependencies/index:141-155",
+        "dependencies/index:147-163",
+        "first-steps:279-303",
+        "background-tasks:24-46",
+        "background-tasks:16-32"
+      ],
+      "recall": null,
+      "complete": null,
+      "rr": null,
+      "ms": 44.027
+    },
+    {
+      "id": "D049",
+      "kind": "ambiguous",
+      "ranked": [
+        "header-params:47-85",
+        "dependencies/index:13-26",
+        "header-params:63-91",
+        "body-nested-models:54-68",
+        "response-status-code:64-95"
+      ],
+      "recall": null,
+      "complete": null,
+      "rr": null,
+      "ms": 42.159
+    },
+    {
+      "id": "D050",
+      "kind": "ambiguous",
+      "ranked": [
+        "first-steps:285-315",
+        "response-model:1-20",
+        "response-model:44-56",
+        "response-model:182-190",
+        "response-model:22-44"
+      ],
+      "recall": null,
+      "complete": null,
+      "rr": null,
+      "ms": 41.412
+    }
+  ],
+  "layout": "context",
+  "max_chars": 1200,
+  "sibling_chars": 400
+}

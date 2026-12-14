@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f9fa" />
+    <title>FastAPI Docs Q&amp;A</title>
+    <link rel="icon" href="/assets/book.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/assets/style.css" />
+    <script defer src="/assets/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <div class="brand">
+          <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+            <rect width="32" height="32" rx="10" fill="#00796f" />
+            <path d="M18 4 7 18h8l-1 10 11-15h-8z" fill="#fff" />
+          </svg>
+          <strong>FastAPI</strong> Docs Q&amp;A
+        </div>
+        <span id="version"></span>
+        <a href="/docs" target="_blank" rel="noopener"
+          >Service API
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M4 12 12 4M4 4h8v8" /></svg
+        ></a>
+        <button id="clear" hidden>New chat</button>
+      </div>
+    </header>
+    <main>
+      <section id="intro">
+        <div>
+          <h1>Ask the FastAPI docs</h1>
+          <p>
+            Get answers from the tutorial and check the exact lines behind each
+            one.
+          </p>
+        </div>
+        <img src="/assets/book.svg" alt="" width="216" height="160" />
+      </section>
+      <div
+        id="thread"
+        role="log"
+        aria-label="Questions and answers"
+        aria-live="polite"
+      ></div>
+      <div id="composer">
+        <form>
+          <label for="question" class="sr">Ask a FastAPI question</label>
+          <textarea
+            id="question"
+            rows="2"
+            maxlength="512"
+            placeholder="How do I handle file uploads?"
+            required
+          ></textarea>
+          <div class="controls">
+            <span id="count">0 / 512</span>
+            <span class="tip">Shift + Enter for a new line</span>
+            <button id="ask" type="submit" disabled>
+              Ask
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M10 17V3m-6 6 6-6 6 6" />
+              </svg>
+            </button>
+          </div>
+        </form>
+        <p class="note" id="notice" role="status"></p>
+      </div>
+      <section id="examples" aria-labelledby="sample-title">
+        <h2 id="sample-title">Try a question</h2>
+        <button>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 4l-4 16" /></svg
+          >Can I return a response body with HTTP 204?<span aria-hidden="true"
+            >↗</span
+          >
+        </button>
+        <button>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6" /></svg
+          >Why use UploadFile instead of bytes for large files?<span
+            aria-hidden="true"
+            >↗</span
+          >
+        </button>
+        <button>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v6m0 3v.2" /></svg
+          >What happens when I raise HTTPException inside a helper?<span
+            aria-hidden="true"
+            >↗</span
+          >
+        </button>
+      </section>
+      <noscript
+        >Enable JavaScript to ask questions or open the Service API.</noscript
+      >
+    </main>
+    <dialog aria-labelledby="source-title">
+      <div class="dialog-top">
+        <span id="source-number"></span>
+        <button id="close" aria-label="Close preview">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="m5 5 10 10M5 15 15 5" />
+          </svg>
+        </button>
+      </div>
+      <h2 id="source-title"></h2>
+      <code id="ref"></code>
+      <div id="passage"></div>
+      <a target="_blank" rel="noopener noreferrer"
+        >Open cited lines on GitHub ↗</a
+      >
+    </dialog>
+  </body>
+</html>

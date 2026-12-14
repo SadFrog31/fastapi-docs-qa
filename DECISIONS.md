@@ -1,0 +1,113 @@
+# Evaluation decisions
+
+**Corpus.** [FastAPI tutorial](https://github.com/fastapi/fastapi/tree/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial), release 0.115.12, [MIT notice](data/FASTAPI-LICENSE). Only raw Markdown listed in the inventory counts. Ignore include directives, code in other files, images and external links. Each inventory entry records the Git blob and line count.
+
+**Labels.** Each JSON line has an ID, review status, kind, question, rubric and evidence. Use `page:start-end` with inclusive source lines. A single question requires one fact. A multi-passage question needs two independent facts with disjoint evidence in rubric order. Cite the smallest sufficient ranges. Unanswerable questions explain the missing information. Ambiguous ones specify which distinction the user must resolve. Neither has required evidence.
+
+**Retrieval.** For each answerable question measure the fraction of required ranges contained in the first k passages. Same-file matches, partial overlaps and repeats earn no extra credit. Average over answerable questions and report multi-passage complete coverage separately. Record the cutoff and chunking configuration. An equivalent passage absent from the labels is a possible annotation error.
+
+**Response review.** First grade factual correctness against every rubric item. Then inspect the cited lines for every material claim, including extra claims. Require both judgments and a valid citation inside retrieved context for an answer to pass. Report each separately. Declining succeeds only for unanswerable requests. A clarification must resolve the labeled ambiguity. Count errors separately and keep them in the denominator. Report false declines on answerable cases and unsupported answers on negatives.
+
+**Split discipline.** Use only human-verified development cases for iteration. The owner writes private test cases with T-prefixed IDs, keeping paraphrase families and repeated facts out of development. Target 100 cases across the same categories. Use `python3 evaluation.py test-template` once in a new checkout. It refuses to overwrite an existing file. There is no test-set reader here. Agree on thresholds after baselines and freeze the design before any held-out scoring.
+
+**Complete coverage.** [The coverage check](exercise.py) returns true when recall reaches 100% and preserves `None` for questions without required evidence. Run `python3 exercise.py` to check the contract.
+
+## Retrieval baselines
+
+Use heading boundaries and at most 1,200 body characters per passage. Keep one line of overlap when it fits. Headings provide context for ranking. Cite the original line range even when Markdown markup or include directives were removed. The parser targets these tutorial pages. It aborts on oversized lines.
+
+The default `original` layout starts citations at the first body line. Six labeled spans start on headings and one crosses a section boundary. With `--layout context`, the first window cites its indexed heading. It also includes up to 400 characters of whole lines from the immediately preceding sibling when they fit with the intervening heading and the full window. This covers the comparison of bytes and spooled uploads in D017. Later windows stay unchanged.
+
+SQLite FTS5 combines non-stopwords with OR and uses Porter stemming and BM25. Nomic uses the [model card's task prefixes](https://huggingface.co/nomic-ai/nomic-embed-text-v1.5), masked mean pooling, layer normalization and unit vectors. Exact cosine ranking is cheap for this corpus. Neither branch uses a relevance threshold. In particular, a nonempty result on an unsupported question does not count as a correct answer.
+
+## Hybrid retrieval
+
+Before comparing candidates we set three development targets at k=5. Mean recall must reach 80%, complete coverage must reach 5/10 multi questions, and mean query latency must stay at or below 150 ms.
+
+`hybrid` pools the top 50 from each engine. Reciprocal rank fusion avoids comparing unrelated score scales. At one-based rank r, Nomic adds 1/(1+r) and BM25 adds 0.5/(1+r). Nomic had higher baseline recall. Ties follow first appearance, dense first.
+
+`rerank` keeps that pool. For questions containing “and” or “but”, split at those words and sentence boundaries. Batch up to four distinct fragments of three or more words with the full query. Add each fragment’s fusion scores to existing candidates. This can surface a second topic but can also strip context. The same local model handles every query.
+
+We explored rank offsets, clause weights and penalties for repeated pages on development data. Page penalties displaced useful same-page evidence. These results reflect tuning on 50 cases and need independent validation.
+
+**Exercise.** Implement [weighted_rrf](hybrid_exercise.py) and run `python3 hybrid_exercise.py` to check agreement, ties and empty lists.
+
+## Local Nomic setup
+
+The optional CPU adapter reads only the exact F16 GGUF identified by SHA-256 in [nomic.py](nomic.py). It converts the wordpiece vocabulary and maps the weights into Transformers NomicBertModel in memory. All weights must match. This avoids starting a server, executing model code from a download or changing the installed Ollama model. Numerical equivalence with Ollama has not been established.
+
+Use an environment with the optional dependencies in [pyproject.toml](pyproject.toml). For a clean setup, install the matching CPU PyTorch wheel and run `python -m pip install '.[dense]'`. For an existing installation, point NOMIC_GGUF at the local Ollama model blob. The following example assumes WSL with the Windows user directory mounted.
+
+```bash
+export HF_HUB_OFFLINE=1 OMP_NUM_THREADS=4 TOKENIZERS_PARALLELISM=false
+export NOMIC_GGUF="/mnt/c/Users/$WINDOWS_USER/.ollama/models/blobs/sha256-970aa74c0a90ef7482477cf803618e776e173c007bf957f635f1015bfcfef0e6"
+python -m unittest -v tests.test_nomic
+python retrieval.py probe --engine bm25
+python retrieval.py probe --engine nomic
+python retrieval.py evaluate --engine nomic --layout context -k 5
+```
+
+Set WINDOWS_USER first. The last command requires human-reviewed labels. Probes operate on a separate text file. Inspect the returned rankings alongside the [pinned pages](data/sources.json). Build and timing values vary. No source text, model weights or private test labels are included in the saved results.
+
+## Development failures
+
+All six incomplete cases in the [reranked top five](results/dev-rerank-context.json). Causes are hypotheses.
+
+| Case | Observed miss | Likely cause |
+|---|---|---|
+| D009 | Updates and nesting displaced `Body(embed=True)`. | “Removing” suggests editing an existing item. |
+| D013 | Header examples missed the conversion rule at lines 41–43. | The identifier matches examples more closely than the rule. |
+| D025 | Neither requiredness nor the numeric bound appeared. | “Limit” suggests pagination and the second clause loses the number. |
+| D030 | Cookie retrieved, header conversion missed. | The header fragment names an ID without saying “header”. |
+| D032 | Hybrid found the schema rule, reranking lost it. | Splitting separated “dependency” from “schema”. |
+| D034 | Set retrieved, query list missed. | “Tags” favors nested models and API metadata. |
+
+**Review exercise.** Implement `first_complete_rank` in [retrieval_exercise.py](retrieval_exercise.py) to measure how far down the ranking the last required fact appears. Run it directly. The optional exercise is independent of baseline scoring.
+
+## Generation and review
+
+The extractive baseline ranks cleaned lines from the top five by query overlap divided by the square root of the line’s distinct term count plus five. With fewer than three query terms it asks for detail unless a nonempty query has no matches. Otherwise it quotes up to two lines and declines below two matched terms or 35% coverage. These are initial heuristics. The run averaged 74.78 ms including retrieval after index construction.
+
+Five unsupported answers illustrate the limits of matching words. D035 found spooling but no byte threshold. D036 found scheduling but no crash retry policy. D037 found repeated headers but no proxy limit. D039 confused an example response with deployed routes. D042 treated deprecation history as a release forecast.
+
+For optional synthesis use `python3 answer.py ask --engine bm25 --model qwen "How do I declare repeated headers?"` with `qwen3.5:9b` running in Ollama on localhost. Only the question and indexed evidence accompany the instructions. Each claim must reference a supplied line. Invalid output and connection failures produce errors. Only the adapter contract was tested with a mock.
+
+Review checks correctness before showing cited lines for support. Score all cases, including errors. A matching action or valid citation alone cannot establish success. Try the [citation exercise](answer_exercise.py) with `python3 answer_exercise.py`.
+
+### Guided extraction
+
+We tuned these rules on development questions. Decline requests about deployment state, forecasts and benchmarks. For quantities require a number next to the requested unit. For short questions ask a topic-specific clarification unless the wording supplies a concrete identifier or measurement. Prefer lines with identifiers, rule language and additional query terms. Return up to three lines. These heuristics may reject valid questions or miss unfamiliar wording.
+
+A span is counted as touched if any cited line falls inside it. This diagnostic can overstate support for multi-line facts and miss equivalent evidence elsewhere. The original scorer and review criteria remain unchanged.
+
+Five cases to inspect in the guided report are D001 (a path example displaced ordering), D005 (JSON body terms favored forms), D013 (alias examples displaced header conversion), D025 (a default of 100 matched instead of an upper bound) and D027 (a multipart question fell below the word overlap threshold).
+
+### Semantic line selection
+
+We kept the four action and citation targets and required at least 30/44 labeled spans touched with at most four quoted lines per answer. Retrieval stayed fixed. The guided overlap check can use four lines. Declines, clarifications and explicit quantity checks bypass semantic ranking.
+
+For other answers, reuse Nomic to rank distinct lines in the five retrieved passages. Weight the full question 75% and its most similar clause 25%, using the full question alone when there are no clauses. Add 0.04 for rule wording and 0.05 for a shared number. Keep up to four lines within 0.10 of the highest score. Cache line vectors in memory during the run. We chose the weights and cutoff on development data after trying cosine alone, clause scoring and page diversity.
+
+Review these misses in the semantic report. D005 favored form encoding over the explicit Query rule. D011 found Field usage but missed the import. D027 favored slow processing over spooled uploads. D028 lost the async callable rule when middleware timing dominated. D031 retrieved credentials settings without the wildcard restriction.
+
+## Service behavior
+
+Load the pinned context index once per process. A single worker owns SQLite and the model cache. Startup fails on missing or changed pages or unavailable required weights. The service never fetches pages. `GET /health` checks the event loop. `GET /ready` reports the loaded engine and documentation revision, including while busy.
+
+Both POST routes accept a trimmed question of 1–512 characters. Search allows an integer k from 1 to 100 and defaults to 5. Answers always retrieve five. Declines and clarifications return 200 without citations.
+
+Errors include `error.code` and `error.message`. Invalid encoding returns 400. Invalid JSON, fields and ranges return 422. Internal failures return 500 without exception details. Concurrent work receives 503 with `Retry-After: 1`. After 30 seconds the caller receives 504 and the worker remains reserved until completion.
+
+**Exercise.** Implement [retry_delay](service_exercise.py) and run `python3 service_exercise.py`.
+
+## Web interface
+
+The existing service serves the app and returns a `sources` array alongside citations and links in the same order. Each preview carries the cleaned passage and a zero-based `line_index` for the cited line. A second search could return different passages. The browser renders questions and excerpts as text with limited inline formatting. Chat history stays in the tab and the API receives only the current question.
+
+**Exercise.** Implement [sourceForLine](ui_exercise.cjs) and run `node ui_exercise.cjs`.
+
+## Feedback
+
+Store one SQLite row per rated response with the request ID, revision, engine, action, cited ranges, rating, optional category and update time. The server supplies the context. Questions and generated text stay out of the database. Review repeated source references as possible issues. Voluntary ratings are subject to selection bias and cannot establish answer accuracy.
+
+**Exercise.** Implement [helpful_fraction](feedback_exercise.py) and run `python3 feedback_exercise.py`.

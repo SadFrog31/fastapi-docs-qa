@@ -1,0 +1,58 @@
+# Local operations
+
+Run from the checkout with Python 3.12. Keep this unauthenticated service on loopback. Use one Uvicorn worker so the model, SQLite index, and counters share one process.
+
+## Start
+
+```bash
+python3 retrieval.py fetch
+docker compose config -q
+docker compose up --build -d --wait
+```
+
+This starts BM25 with guided extraction. The image includes the pinned Markdown and license. Labels, reports, virtual environments and model weights stay outside. Building requires package and image downloads. Startup verifies the corpus locally.
+
+For semantic answers, set [NOMIC_GGUF](DECISIONS.md#local-nomic-setup) to an absolute file path readable by container UID 10001. The override installs CPU dependencies and mounts the file read-only. Allow time for indexing.
+
+```bash
+docker compose -f compose.yaml -f compose.dense.yaml config -q
+docker compose -f compose.yaml -f compose.dense.yaml up --build -d --wait
+```
+
+Use the same file flags for subsequent commands in dense mode. Set `QA_PORT` to change the host port or `QA_TIMEOUT_SECONDS` to change the positive, finite response deadline (default 30). For a [native launch](README.md#local-http-service), use the same deadline and `--no-access-log`.
+
+## Verify and observe
+
+```bash
+base="http://127.0.0.1:${QA_PORT:-8000}"
+curl -fsS "$base/health"
+curl -fsS "$base/ready"
+curl -isS "$base/v1/answers" --json '{"question":"What does HTTP status code 204 mean?"}'
+curl -fsS "$base/metrics"
+docker compose logs --tail 30 qa
+```
+
+Expect 200 from each route. Check the engine and documentation revision in readiness, the source links in the answer and the incremented answer count. Match `X-Request-ID` with `request_id` in the application log. It records route, status, action, engine and milliseconds. It omits question text, query strings, response bodies and caller-supplied IDs. Successful probes skip logging.
+
+JSON metrics reset on restart. Each API route reports lifetime HTTP status counts and nearest-rank p50 and p95 in milliseconds over its latest 256 calls, including errors. Empty windows return null. Check status counts alongside percentiles because fast rejections can lower latency. Actions count successful answer requests, including declines and clarifications. They do not measure correctness.
+
+## Triage
+
+| Signal | Likely cause | Response |
+|---|---|---|
+| Startup fails during digest verification | Missing or modified source | Run `python3 retrieval.py fetch`. If a page fails its digest, move that page aside, fetch again and rebuild. |
+| Dense startup fails | Missing, unreadable or wrong weights | Verify the mount, UID permissions and SHA-256 against `nomic.py`. |
+| 422 | Invalid payload | Check the schema at `/docs` before retrying. |
+| 503 with busy worker | Another request owns the worker | Honor `Retry-After` and reduce concurrency. |
+| 504 followed by 503 | The original job is still running | Check `busy` and wait for completion. Review p95 before changing the deadline. |
+| 500 | Processing failed | Locate the request ID, check readiness and reproduce with a non-sensitive example. |
+
+To fall back from dense to BM25, run the base `docker compose up --build -d --wait` and confirm the engine at `/ready`. Stop with `docker compose down`.
+
+**Exercise.** Implement [p95_ms](operations_exercise.py) and run `python3 operations_exercise.py`.
+
+## Feedback storage
+
+The first vote creates `.local/feedback.sqlite3`. Set `QA_FEEDBACK_DIR` to choose another writable directory. Compose stores it under `/var/lib/qa` on the named `ratings` volume. Use `docker compose exec qa python feedback.py` to summarize it. Keep the volume when rebuilding. Saved votes remain until you remove the database or volume.
+
+Send `PUT /v1/feedback` with the answer’s `X-Request-ID` as `response_id`, a `rating` of `helpful` or `unhelpful` and an optional negative `reason` from the API schema. A retry or edit replaces the vote for that response. The last 256 successful answer responses in the current process can be rated. A restart expires those IDs and keeps stored ratings. A 404 means the user must ask again. For a 500 check directory permissions and free space.

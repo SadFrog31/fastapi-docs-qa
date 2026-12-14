@@ -1,0 +1,19 @@
+services:
+  qa:
+    build:
+      args:
+        DENSE: "1"
+    environment:
+      QA_ENGINE: rerank
+      NOMIC_GGUF: /models/nomic.gguf
+      OMP_NUM_THREADS: "4"
+      HF_HUB_OFFLINE: "1"
+      TOKENIZERS_PARALLELISM: "false"
+      HF_HOME: /tmp/huggingface
+    volumes:
+      - type: bind
+        source: ${NOMIC_GGUF:?Set NOMIC_GGUF to the pinned model file}
+        target: /models/nomic.gguf
+        read_only: true
+        bind:
+          create_host_path: false

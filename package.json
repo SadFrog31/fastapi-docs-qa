@@ -1,0 +1,12 @@
+{
+  "name": "fastapi-docs-qa-ui",
+  "private": true,
+  "scripts": {
+    "test": "node tests/ui.test.cjs",
+    "test:browser": "node tests/browser.cjs"
+  },
+  "devDependencies": {
+    "jsdom": "27.4.0",
+    "playwright-core": "1.61.1"
+  }
+}
