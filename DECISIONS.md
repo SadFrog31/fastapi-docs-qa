@@ -176,6 +176,21 @@ The ranges apply the Wilson interval of the sampled rate to the unsampled respon
 
 **Decision.** The default stays the semantic baseline, as fixed in the protocol. Before the design freeze (M7), improve retrieval for the six misses and clarification quality. Neither arm passed a miss question or a sampled clarification.
 
+## Retrieval follow-up: wider answer context
+
+After M5, we tried to recover the six retrieval misses. A top-50 diagnostic placed the missing spans at these ranks: D032 at 6, D013 at 9, D009 at 13, D034 at 30, D025 at 49, and D030 outside the top 50. Complete coverage of the 34 answerable questions is 28 at k=5, 29 at k=8, 30 at k=10 and 31 at k=15. This diagnostic was run on development data.
+
+**Candidate 1: give the semantic selector 10 passages instead of 5** (`qa answer evaluate --context-k 10`). Retrieval and the four-line limit stay unchanged. The targets were set before the run: spans touched ≥33/44, expected action ≥44/50, unanswerable answered ≤6/8, no false declines, at most four lines.
+
+| Development run | Spans in context | Spans touched | Expected action | Unanswerable answered | False declines | Citations in context | p50 / p95 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [Semantic baseline, k=5](results/dev-rerank-semantic-baseline.json) | 37/44 | 31/44 | 44/50 | 6/8 | 0 | 40/40 | 0.8 / 2.2 s |
+| [Candidate 1, k=10](results/dev-clause-fusion-semantic-k10.json) | 40/44 | **25/44** | 43/50 | 7/8 | 0 | 41/41 | 0.9 / 3.1 s |
+
+**Candidate 1 failed every target except false declines.** It touched the D013 span, but lost spans on D007, D008, D014, D015, D021, D029 and D031. 37 of 156 quoted lines came from passages 6–10 and displaced better lines. D038, an unanswerable question, changed from a decline to an answer. More context helps only if the line selector can rank it, and this one cannot. The default stays at five passages.
+
+While running it we found that the answer summary counted citations and retrieved spans only within the first five passages. It now uses the whole answer context. Saved reports have exactly five passages, so their numbers are unchanged, and the dense replay matches all eight reports.
+
 ## Service behavior
 
 Load the pinned context index once per process. A single worker owns SQLite and the model cache. Startup fails on missing or changed pages or unavailable required weights. The service never fetches pages. `GET /health` checks the event loop. `GET /ready` reports the loaded engine and documentation revision, including while busy.

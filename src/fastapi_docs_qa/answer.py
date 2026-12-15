@@ -287,7 +287,20 @@ def generate(question, passages, model=extract) -> dict[str, Any]:
         return response("error", "Generation failed or returned invalid evidence.")
 
 
-def run_dev(factory, model):
+CONTEXT_K = 5  # passages given to the selector; the evaluated default
+MAX_CONTEXT_K = 20
+
+
+def check_context_k(k):
+    require(
+        type(k) is int and 1 <= k <= MAX_CONTEXT_K,
+        f"Answer context must be 1–{MAX_CONTEXT_K} passages",
+    )
+    return k
+
+
+def run_dev(factory, model, k=CONTEXT_K):
+    check_context_k(k)
     cases = load_dev()
     require(
         all(c["status"] == "verified" for c in cases),
@@ -300,7 +313,7 @@ def run_dev(factory, model):
     for case in cases:
         question = case["question"]
         start = perf_counter()
-        ranked = index.search(question, 5)
+        ranked = index.search(question, k)
         result = generate(question, [passages[r] for r in ranked], model)
         row = {
             "id": case["id"],
@@ -337,7 +350,7 @@ def summarize(rows, cases):
         )
         counts["errors"] += action == "error"
         counts["spans_retrieved"] += sum(
-            any(contains(hit, gold) for hit in row["ranked"][:5])
+            any(contains(hit, gold) for hit in row["ranked"])
             for gold in case["evidence"]
         )
         if action == "answer":
@@ -351,13 +364,14 @@ def summarize(rows, cases):
                 0 < touched == len(case["evidence"])
             )
             counts["citation_valid"] += bool(row["citations"]) and all(
-                any(contains(h, r) for h in row["ranked"][:5]) for r in row["citations"]
+                any(contains(h, r) for h in row["ranked"]) for r in row["citations"]
             )
         if pending(row):
             counts["pending"] += 1
             continue
         result = score(
             case,
+            k=len(row["ranked"]) or CONTEXT_K,  # the whole answer context
             **{
                 key: row.get(key)
                 for key in (
@@ -475,6 +489,12 @@ def main():
     parser.add_argument(
         "--output", type=Path, help="Report file to read or write (default: results/)"
     )
+    parser.add_argument(
+        "--context-k",
+        type=int,
+        default=CONTEXT_K,
+        help=f"Passages retrieved for answering (default {CONTEXT_K})",
+    )
     args = parser.parse_intermixed_args()
     args.engine = canonical(args.engine)
     if args.model is None:
@@ -499,7 +519,7 @@ def main():
             index = factory()
             model = bind_model(index, model)
             passages = {p.ref: p for p in index.rows}
-            refs = index.search(args.question, 5)
+            refs = index.search(args.question, check_context_k(args.context_k))
             result = generate(args.question, [passages[r] for r in refs], model)
             print(json.dumps(result, indent=2, ensure_ascii=False))
             if result["action"] == "error":
@@ -517,7 +537,7 @@ def main():
             "dev_sha256": hashlib.sha256(DEV.read_bytes()).hexdigest(),
             "engine": args.engine,
             "layout": "context",
-            "k": 5,
+            "k": args.context_k,
             "model": args.model,
         }
         if args.model == "verified":
@@ -526,7 +546,7 @@ def main():
             require(
                 not path.exists(), f"Report exists at {path}. Move it before rerunning."
             )
-            rows = run_dev(factory, model)
+            rows = run_dev(factory, model, args.context_k)
             with path.open("x") as f:
                 json.dump({**config, "rows": rows}, f, indent=2, ensure_ascii=False)
                 f.write("\n")

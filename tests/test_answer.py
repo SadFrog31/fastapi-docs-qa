@@ -101,6 +101,23 @@ class GenerationTests(unittest.TestCase):
         rows[0].update(correct=True, supported=False)
         self.assertEqual(summarize(rows, cases)["success_rate"], 0)
 
+    def test_citations_count_against_the_whole_answer_context(self):
+        from fastapi_docs_qa.evaluation import load_dev
+
+        cases = load_dev()
+        context = [f"body:{n}-{n}" for n in range(1, 11)]  # ten passages
+        rows = [
+            {"id": c["id"], "action": "error", "text": "", "citations": [],
+             "ranked": context}
+            for c in cases
+        ]  # fmt: skip
+        rows[0].update(action="answer", text="A claim", citations=["body:7-7"])
+        report = summarize(rows, cases)
+        self.assertEqual(report["citation_valid"], 1)
+        rows[0].update(correct=True, supported=True)
+        report = summarize(rows, cases)
+        self.assertEqual(report["citation_valid"], 1)
+
     def test_local_model_receives_only_question_and_visible_evidence(self):
         import json
 
@@ -408,3 +425,31 @@ class SemanticTests(unittest.TestCase):
         encoder.reset_mock()
         self.assertEqual(first, model(question, lines))
         encoder.assert_called_once_with(["search_query: " + question])
+
+
+class ContextDepthTests(unittest.TestCase):
+    def setUp(self):
+        self.case = {"id": "D001", "status": "verified", "question": "Body?"}
+        self.rows = list(
+            chunks("body", "# Input\nUse a model for the request body.", "context")
+        )
+        self.index = Mock(rows=self.rows)
+        self.index.search.return_value = [self.rows[0].ref]
+
+    def run_with(self, **kw):
+        with patch("fastapi_docs_qa.answer.load_dev", return_value=[self.case]):
+            return run_dev(lambda: self.index, extract, **kw)
+
+    def test_default_answer_context_stays_five_passages(self):
+        self.run_with()
+        self.index.search.assert_called_once_with("Body?", 5)
+
+    def test_answer_context_depth_is_passed_to_search(self):
+        rows = self.run_with(k=10)
+        self.index.search.assert_called_once_with("Body?", 10)
+        self.assertEqual(rows[0]["ranked"], [self.rows[0].ref])
+
+    def test_invalid_depth_is_refused_before_building(self):
+        for k in (0, 21, 2.5):
+            with self.assertRaises(ValueError):
+                run_dev(lambda: self.fail("index built"), extract, k=k)  # pyright: ignore[reportArgumentType]
