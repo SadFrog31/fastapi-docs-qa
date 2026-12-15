@@ -1,17 +1,44 @@
 # FastAPI Docs QA
 
-Developers maintaining an older API need answers that match their installed version. The web app, CLI and HTTP service retrieve FastAPI 0.115.12 documentation and can quote cited lines, decline or ask for clarification.
+Developers maintaining an older API need answers that match their installed version. This web app, CLI and HTTP service answer questions from the pinned **FastAPI 0.115.12** tutorial. Each response quotes cited source lines, asks for clarification or declines. Everything runs locally.
 
-## Project overview
+![Answer with numbered source buttons in the web app](docs/screenshots/desktop.png)
 
-On 34 answerable development questions, hybrid retrieval with clause-based rank fusion reached **86.76% mean recall@5**, up from 69.12% for BM25 on identical passages. The final quotes touched 31 of 44 required evidence spans. A blinded human review of a 31-item subset estimates that only about 17 of 50 baseline responses are fully correct; see [human review results](DECISIONS.md#human-review-results).
+**Status:** development results only. The design is [frozen](docs/protocol.md) (tag `freeze-v1`) for a one-time held-out evaluation that has not run yet. See [STATUS.md](STATUS.md). [Mobile view](docs/screenshots/mobile.png).
 
 ```text
-Web UI / CLI → BM25 + Nomic → rank fusion → clause-based rank fusion
-             → answer with line citations, clarify, or decline
+Web UI / CLI / API → BM25 + Nomic embeddings → rank fusion → clause fusion (top 5 passages)
+                   → semantic line selection → answer with line citations, clarify, or decline
 ```
 
-[Retrieval results](#verified-development-results) · [Evaluation design](DECISIONS.md) · [Runbook](OPERATIONS.md)
+## Results (development set)
+
+The 50 hand-labeled questions are 24 single-fact, 10 two-fact, 8 unanswerable and 8 ambiguous. Retrieval and line selection were **tuned on them**, so these numbers are optimistic. Intervals are Wilson 95%.
+
+| Measure | Result |
+|---|---|
+| Retrieval recall@5 (34 answerable) | **86.8%**, against 69.1% for BM25 on the same passages |
+| All required evidence in the top 5 | 28/34 (95% CI 66–92%), two-fact questions 6/10 |
+| Expected action: answer, clarify or decline | 44/50 (76–94%) |
+| **Human review:** fully correct, supported and cited | **estimated 17.4/50** (about 13–23) for the default. Blinded, one grader, a 31-item subset |
+| Opt-in strict mode (local Qwen evidence check), same review | estimated 22.4/50 (about 18–26). The paired sample shows no difference (2 against 2, p = 1.0) |
+| Answer latency, CPU, including retrieval | p50 0.8 s, p95 2.2 s |
+
+Sources: [retrieval](results/dev-rerank-context.json), [answers](results/dev-rerank-semantic-baseline.json), [human review](review/m5/scores.json). Full tables and methods are in [DECISIONS.md](DECISIONS.md).
+
+## What the evaluation changed
+
+- **The action score overstated quality.** Picking the expected action 44/50 times looked strong. Blinded human grading estimates only about 17/50 fully correct responses. All six answers given without retrieved evidence were wrong ([review](DECISIONS.md#human-review-results)).
+- **An LLM verifier was not made the default.** It declined every unanswerable question, but it fell to 33/50 expected actions (17 questions right only for the baseline, 6 only for the verifier, McNemar p = 0.035), and its targets were fixed before the run. It ships as opt-in strict mode ([evidence verification](DECISIONS.md#evidence-verification)).
+- **More context made answers worse.** Giving the line selector 10 passages instead of 5 cut evidence spans touched from 31 to 25 of 44 ([follow-up](DECISIONS.md#retrieval-follow-up-wider-answer-context)).
+- **The review itself had a flaw.** "Every claim supported by its cited lines?" is always true for quoted answers (27/27). The held-out protocol asks whether the citations establish the answer instead.
+
+## How the numbers are protected
+
+- Candidates are judged against targets stated in advance; the verifier reused the baseline's published targets. Every run is reported, including failed and invalid ones. Post-hoc choices are labeled.
+- Human review is blinded and shuffled, with a fixed seed. The packet is committed before grading. The subset draw never reads responses or grades, and DECISIONS discloses the one item graded before the draw. Scoring refuses partial grading or changed inputs.
+- `scripts/replay.py` reproduces the saved reports. CI runs lint, types, unit and UI tests, the replay and a Docker smoke test.
+- **Design freeze:** [freeze-manifest.json](docs/freeze-manifest.json) hashes 31 code, config and data files plus the model and prompt pins. CI and the held-out runner refuse any change. The private held-out set runs once and only aggregates are published ([protocol](docs/protocol.md)).
 
 ## Try it locally
 
@@ -24,23 +51,17 @@ uv sync --locked --extra service --extra test
 .venv/bin/python -m unittest -q
 ```
 
-The example returns the HTTP status code section. The output includes cleaned text and a GitHub link to the raw Markdown lines. To try the dense baseline, use the [local Nomic setup](DECISIONS.md#local-nomic-setup).
+The search returns the HTTP status code section with cleaned text and a GitHub link to the raw Markdown lines. For the dense pipeline, follow the [local Nomic setup](DECISIONS.md#local-nomic-setup).
 
 ## Local HTTP service
 
-See [local operations](OPERATIONS.md) for Docker Compose, request IDs, JSON metrics and troubleshooting.
-
-Run from this checkout after fetching the pages. The lightweight example uses BM25 and guided extraction.
+See [local operations](OPERATIONS.md) for Docker Compose, request IDs, JSON metrics, the live check and troubleshooting. The lightweight example uses BM25 and guided extraction.
 
 ```bash
 QA_ENGINE=bm25 .venv/bin/qa serve
 ```
 
-Open the [web app](http://127.0.0.1:8000/) and ask a question. Select **Source** to see the cited line highlighted in its retrieved passage. The GitHub link opens the pinned Markdown. Each question stands alone. **New chat** or a page reload clears the in-memory thread.
-
-The app uses local assets. Node is only needed for UI tests. With Node 24, run `npm ci` and `npm test`. For desktop and mobile checks, run `npx playwright-core install chromium` and `npm run test:browser` with the BM25 service running.
-
-Open [interactive API docs](http://127.0.0.1:8000/docs) or use another terminal.
+Open the [web app](http://127.0.0.1:8000/) and ask a question. Select **Source** to see the cited line highlighted in its passage, with a link to the pinned Markdown. Each question stands alone, and **New chat** clears the thread.
 
 ```bash
 curl -s http://127.0.0.1:8000/ready
@@ -48,25 +69,17 @@ curl -s http://127.0.0.1:8000/v1/answers --json '{"question":"What happens when 
 curl -s http://127.0.0.1:8000/v1/search --json '{"question":"What response body goes with 204?","k":2}'
 ```
 
-For the evaluated semantic pipeline, run `uv sync --locked --extra dense --extra service --extra test`, follow the [Nomic setup](DECISIONS.md#local-nomic-setup) and omit `QA_ENGINE=bm25`. Run `python -m unittest -q tests.test_service` to test the API. Keep this unauthenticated service on loopback.
+For the evaluated semantic pipeline, run `uv sync --locked --extra dense --extra service --extra test`, follow the [Nomic setup](DECISIONS.md#local-nomic-setup) and omit `QA_ENGINE=bm25`. Keep this unauthenticated service on loopback.
 
-Answers use `answer`, `clarify` or `decline`. Match citation number 1 to the first entry in both `citations` and `links`. See [service behavior](DECISIONS.md#service-behavior) for limits and errors.
+Answers use `answer`, `clarify` or `decline`. Citation number 1 matches the first entry in both `citations` and `links`. See [service behavior](DECISIONS.md#service-behavior) for limits and errors. [Interactive API docs](http://127.0.0.1:8000/docs) are served too.
 
-## Feedback
+**Strict mode (experimental, opt-in).** Run `qa answer ask --model verified`, or start the dense service natively with `QA_VERIFY=1`. A local Qwen model must find cited evidence for every requested fact before the service answers. It needs the [local Ollama setup](DECISIONS.md#generation-and-review) and takes about 4 s per answer.
 
-Choose **Helpful** or **Not helpful** on an answer, clarification or decline. Negative ratings accept an optional reason. Changing your vote replaces it. **New chat** clears the screen and keeps saved ratings.
+**Feedback.** **Helpful** and **Not helpful** ratings, with an optional reason, are stored in local SQLite without question text. `qa feedback` summarizes them ([storage](OPERATIONS.md#feedback-storage)). Ratings never change the evaluation set.
 
-Run `qa feedback` for aggregate counts and the most frequent source references in negatively rated responses. See [storage and retention](OPERATIONS.md#feedback-storage). Ratings do not alter the evaluation set.
+The UI uses local assets. Node 24 is only needed for its tests: `npm ci && npm test`. Run `npm run test:browser` against a running service for desktop, mobile and keyboard checks.
 
-## Cited responses
-
-```bash
-qa answer ask --engine bm25 "What happens when I raise HTTPException inside a helper?"
-qa answer summary
-qa answer review
-```
-
-### Current development baseline
+## Current development baseline
 
 | Development check | [Guided](results/dev-rerank-guided-baseline.json) | [Semantic](results/dev-rerank-semantic-baseline.json) | Target |
 |---|---:|---:|---:|
@@ -77,21 +90,9 @@ qa answer review
 | Evidence spans touched | 20/44 | 31/44 | ≥30/44 |
 | Maximum lines quoted | 3 | 4 | ≤4 |
 
-The default semantic pipeline touched every required span on 22/34 answerable questions. BM25 defaults to guided extraction. The table uses the same hybrid retrieval with clause scoring for both selectors.
+BM25 defaults to guided extraction. The dense default uses semantic selection. Both use the same clause-fusion retrieval here. Archived reports ([original extraction](results/dev-rerank-extract.json), [historical guided](results/dev-rerank-guided.json), [historical semantic](results/dev-rerank-semantic.json)) predate removing development-specific rules, which cut action matches from 49 to 43 (guided) and from 50 to 44 (semantic).
 
-**Human review (subset of 31 items, one grader).** The action score overstates quality. An estimated 17.4/50 baseline responses are correct, supported and cited, against 22.4/50 for strict mode. The ranges overlap. All six answers on retrieval misses were wrong. See [human review results](DECISIONS.md#human-review-results). Semantic selection produced 40 answers and 8 generic clarifications. A citation can point to a real line while failing to establish the requested fact. The action score gives credit for choosing to clarify even when the prompt may be too vague.
-
-**Strict mode (experimental, opt-in).** A local Qwen check can require cited evidence for every requested fact before it answers. Run `qa answer ask --model verified` or start the dense service with `QA_VERIFY=1`. Both need the [local Ollama setup](DECISIONS.md#generation-and-review). In development it declined 8/8 unanswerable questions but met only 33/50 expected actions, with 10 false declines, so the default is unchanged. See [evidence verification](DECISIONS.md#evidence-verification).
-
-The [original extraction](results/dev-rerank-extract.json), [historical guided](results/dev-rerank-guided.json) and [historical semantic](results/dev-rerank-semantic.json) reports remain archived. Removing development-specific rules reduced guided action matches from 49 to 43 and semantic matches from 50 to 44. Retrieval rankings stayed identical across all 50 questions. Other ranking choices were tuned on development data.
-
-For guided and semantic models, `summary`, `evaluate` and `review` use files ending in `-baseline.json`. Review writes each judgment to the selected file. Pass `--output` to read or write another file and keep the saved reports unchanged. New runs are named `dev-clause-fusion-*.json`; the archived `dev-rerank-*` reports predate the rename and are still found. Enter `quit` to pause. To reproduce in a checkout without the baseline files, use `qa answer evaluate` with the [local Nomic setup](DECISIONS.md#local-nomic-setup). Add `--model guided` for the other selector.
-
-## Verified development results
-
-Both layouts produce 251 passages from 24 pages. The original layout can contain 37 of 44 required spans. Context includes headings and bounded sibling overlap, making all 44 reachable.
-
-| Engine and layout | Recall@5 | Multi complete@5 | Single MRR@5 | Mean query ms |
+| Engine and layout | Recall@5 | Two-fact complete@5 | Single MRR@5 | Mean query ms |
 |---|---:|---:|---:|---:|
 | [BM25 original](results/dev-bm25.json) | 60.29% | 1/10 | 0.550 | 0.14 |
 | [BM25 context](results/dev-bm25-context.json) | 69.12% | 2/10 | 0.633 | 0.15 |
@@ -100,30 +101,30 @@ Both layouts produce 251 passages from 24 pages. The original layout can contain
 | [Hybrid context](results/dev-hybrid-context.json) | 83.82% | 4/10 | 0.696 | 52.81 |
 | [Clause fusion context](results/dev-rerank-context.json) | **86.76%** | **6/10** | **0.719** | 72.36 |
 
-Only clause fusion met all [three development targets](DECISIONS.md#hybrid-retrieval). It gained complete coverage on D027, D031 and D033 over hybrid and lost D032. The local index took 57 seconds to build.
+Only clause fusion met all [three retrieval targets](DECISIONS.md#hybrid-retrieval). The context layout makes all 44 labeled spans reachable, against 37 for the original layout. CPU timings exclude index builds. See the [six retrieval misses](DECISIONS.md#development-failures).
 
-Recall averages 24 single and 10 multi questions. All runs returned hits for all 8 unanswerable questions. Retrieval alone cannot decide when to abstain or clarify the 8 ambiguous questions. CPU timings exclude index builds and vary by run. See [clause-fusion misses](DECISIONS.md#development-failures).
-
-Use `--layout context` with search, inspect or evaluate. The default is `original`. The saved `summary` probes are ungraded.
-
-With the [local Nomic setup](DECISIONS.md#local-nomic-setup), compare the two candidates using the same interpreter.
+## Reproduce and review
 
 ```bash
-qa retrieval evaluate --engine hybrid --layout context -k 5
-qa retrieval evaluate --engine clause-fusion --layout context -k 5
-```
-
-## Review and evaluate
-
-```bash
+qa answer summary                         # baseline from the saved report
+python scripts/replay.py                  # BM25 replay; add --dense with NOMIC_GGUF set
+qa retrieval evaluate --engine clause-fusion --layout context -k 5   # needs NOMIC_GGUF
+qa freeze check                           # the design still matches freeze-v1
 qa labels check
-qa labels review
-qa labels ready
-qa retrieval evaluate --engine bm25 --layout context -k 5
 ```
 
-The blinded answer review uses `qa review packet`, `qa review subset`, `qa review grade` (resumable, enter `quit` to pause; `--all` for every item) and `qa review score`. See the [review protocol](DECISIONS.md#human-review-protocol).
+New runs need `--output` with a new file name, because saved reports are never overwritten. The blinded review uses `qa review packet`, `subset`, `grade` (resumable; `--all` for every item) and `score` ([protocol](DECISIONS.md#human-review-protocol)). `qa labels review` walks through development labels. The private held-out set stays outside version control, and only `qa heldout` reads it, after the freeze check.
 
-`python scripts/replay.py` reruns the BM25 evaluations and checks them against the saved reports, ignoring timing. Add `--dense` with the [local Nomic setup](DECISIONS.md#local-nomic-setup) to replay the dense, hybrid, clause-fusion and answer baselines too. [CI](.github/workflows/ci.yml) runs Ruff, Pyright, the unit and UI tests, the BM25 replay and a Docker smoke test on every push.
+## Limits
 
-Use `open sources` to inspect the proposed evidence, `verify` to confirm one complete label, `skip` to defer, or `quit` to stop. Quit before editing [dev.jsonl](data/dev.jsonl). Reset any edited case to draft. Verify negative cases against the whole selected corpus. Scoring refuses drafts. The private test set remains outside version control.
+- **Development data only so far.** The held-out run is pending.
+- **One grader**, the author, with partial blinding.
+- **Retrieval misses:** six of 34 answerable questions lack full evidence in the top 5, and no answer recovers from that.
+- **Clarifications:** none of the sampled clarifications passed human review.
+- **Scope:** the corpus is the tutorial only, at one pinned FastAPI version.
+
+## Documentation
+
+[STATUS.md](STATUS.md) (state and evidence) · [DECISIONS.md](DECISIONS.md) (evaluation design and results) · [OPERATIONS.md](OPERATIONS.md) (runbook) · [docs/protocol.md](docs/protocol.md) (held-out protocol)
+
+MIT license. The FastAPI tutorial text is © Sebastián Ramírez, under the [MIT license](data/FASTAPI-LICENSE).
