@@ -13,9 +13,25 @@ from statistics import mean, median
 from time import perf_counter
 from urllib.request import urlopen
 
-from evaluation import DATA, SOURCE, contains, link, load_dev, recall_at_k, require
-from exercise import complete_at_k
-from hybrid import DEPTH, LEXICAL_WEIGHT, MAX_CLAUSES, Hybrid
+from .evaluation import (
+    DATA,
+    SOURCE,
+    complete_at_k,
+    contains,
+    link,
+    load_dev,
+    recall_at_k,
+    require,
+)
+from .hybrid import (
+    ALIASES,
+    CLAUSE_FUSION,
+    DEPTH,
+    LEXICAL_WEIGHT,
+    MAX_CLAUSES,
+    Hybrid,
+    canonical,
+)
 
 CACHE = DATA.parent / ".cache" / "tutorial"
 LIMIT = 1200
@@ -328,17 +344,18 @@ def evaluate(build, k):
 
 
 def build(engine, layout="original"):
+    engine = canonical(engine)
     rows = corpus(layout=layout)
     if engine == "bm25":
         return BM25(rows)
-    from nomic import load_encoder
+    from .nomic import load_encoder
 
     require(bool(os.getenv("NOMIC_GGUF")), "Set NOMIC_GGUF to the pinned model file")
     dense = Dense(rows, load_encoder(Path(os.environ["NOMIC_GGUF"])))
     if engine == "nomic":
         return dense
-    require(engine in ("hybrid", "rerank"), "Unknown engine")
-    return Hybrid(BM25(rows), dense, rerank=engine == "rerank")
+    require(engine in ("hybrid", CLAUSE_FUSION), "Unknown engine")
+    return Hybrid(BM25(rows), dense, use_clauses=engine == CLAUSE_FUSION)
 
 
 def main():
@@ -348,12 +365,15 @@ def main():
         choices=["fetch", "inspect", "search", "probe", "summary", "evaluate"],
     )
     parser.add_argument(
-        "--engine", choices=["bm25", "nomic", "hybrid", "rerank"], default="bm25"
+        "--engine",
+        choices=["bm25", "nomic", "hybrid", CLAUSE_FUSION, *ALIASES],
+        default="bm25",
     )
     parser.add_argument("--layout", choices=["original", "context"], default="original")
     parser.add_argument("-k", type=int, default=5)
     parser.add_argument("question", nargs="?")
     args = parser.parse_intermixed_args()
+    args.engine = canonical(args.engine)
     try:
         require(1 <= args.k <= 100, "Choose k between 1 and 100")
         if args.command == "fetch":
@@ -404,12 +424,12 @@ def main():
                 max_chars=LIMIT,
                 sibling_chars=TAIL_LIMIT if args.layout == "context" else 0,
             )
-            if report.get("engine") in ("hybrid", "rerank"):
+            if report.get("engine") in ("hybrid", CLAUSE_FUSION):
                 report.update(
                     candidate_depth=max(DEPTH, args.k),
                     lexical_weight=LEXICAL_WEIGHT,
                     rrf_constant=1,
-                    max_clauses=MAX_CLAUSES if args.engine == "rerank" else 0,
+                    max_clauses=MAX_CLAUSES if args.engine == CLAUSE_FUSION else 0,
                 )
         print(json.dumps(report, indent=2, ensure_ascii=False))
     except (ValueError, OSError, ImportError, sqlite3.Error) as exc:

@@ -4,10 +4,10 @@ Developers maintaining an older API need answers that match their installed vers
 
 ## Project overview
 
-On 34 answerable development questions, hybrid retrieval with clause reranking reached **86.76% mean recall@5**, up from 69.12% for BM25 on identical passages. The final quotes touched 31 of 44 required evidence spans. Human review of answer quality is pending.
+On 34 answerable development questions, hybrid retrieval with clause-based rank fusion reached **86.76% mean recall@5**, up from 69.12% for BM25 on identical passages. The final quotes touched 31 of 44 required evidence spans. Human review of answer quality is pending.
 
 ```text
-Web UI / CLI → BM25 + Nomic → rank fusion → clause reranking
+Web UI / CLI → BM25 + Nomic → rank fusion → clause-based rank fusion
              → answer with line citations, clarify, or decline
 ```
 
@@ -18,9 +18,10 @@ Web UI / CLI → BM25 + Nomic → rank fusion → clause reranking
 Use Python 3.12 with SQLite FTS5. Fetch verifies each page against the [pinned inventory](data/sources.json) and reuses local files. Only missing pages require network access.
 
 ```bash
-python3 retrieval.py fetch
-python3 retrieval.py search "What response body goes with 204?" -k 1
-python3 -m unittest -q
+uv sync --locked --extra service --extra test
+.venv/bin/qa retrieval fetch
+.venv/bin/qa retrieval search "What response body goes with 204?" -k 1
+.venv/bin/python -m unittest -q
 ```
 
 The example returns the HTTP status code section. The output includes cleaned text and a GitHub link to the raw Markdown lines. To try the dense baseline, use the [local Nomic setup](DECISIONS.md#local-nomic-setup).
@@ -32,8 +33,7 @@ See [local operations](OPERATIONS.md) for Docker Compose, request IDs, JSON metr
 Run from this checkout after fetching the pages. The lightweight example uses BM25 and guided extraction.
 
 ```bash
-python -m pip install -e '.[service,test]'
-QA_ENGINE=bm25 python -m uvicorn service:app --host 127.0.0.1 --port 8000 --no-access-log
+QA_ENGINE=bm25 .venv/bin/qa serve
 ```
 
 Open the [web app](http://127.0.0.1:8000/) and ask a question. Select **Source** to see the cited line highlighted in its retrieved passage. The GitHub link opens the pinned Markdown. Each question stands alone. **New chat** or a page reload clears the in-memory thread.
@@ -48,7 +48,7 @@ curl -s http://127.0.0.1:8000/v1/answers --json '{"question":"What happens when 
 curl -s http://127.0.0.1:8000/v1/search --json '{"question":"What response body goes with 204?","k":2}'
 ```
 
-For the evaluated semantic pipeline, install `.[dense,service,test]`, follow the [Nomic setup](DECISIONS.md#local-nomic-setup) and omit `QA_ENGINE=bm25`. Run `python -m unittest -q tests.test_service` to test the API. Keep this unauthenticated service on loopback.
+For the evaluated semantic pipeline, run `uv sync --locked --extra dense --extra service --extra test`, follow the [Nomic setup](DECISIONS.md#local-nomic-setup) and omit `QA_ENGINE=bm25`. Run `python -m unittest -q tests.test_service` to test the API. Keep this unauthenticated service on loopback.
 
 Answers use `answer`, `clarify` or `decline`. Match citation number 1 to the first entry in both `citations` and `links`. See [service behavior](DECISIONS.md#service-behavior) for limits and errors.
 
@@ -56,14 +56,14 @@ Answers use `answer`, `clarify` or `decline`. Match citation number 1 to the fir
 
 Choose **Helpful** or **Not helpful** on an answer, clarification or decline. Negative ratings accept an optional reason. Changing your vote replaces it. **New chat** clears the screen and keeps saved ratings.
 
-Run `python3 feedback.py` for aggregate counts and the most frequent source references in negatively rated responses. See [storage and retention](OPERATIONS.md#feedback-storage). Ratings do not alter the evaluation set.
+Run `qa feedback` for aggregate counts and the most frequent source references in negatively rated responses. See [storage and retention](OPERATIONS.md#feedback-storage). Ratings do not alter the evaluation set.
 
 ## Cited responses
 
 ```bash
-python3 answer.py ask --engine bm25 "What happens when I raise HTTPException inside a helper?"
-python3 answer.py summary
-python3 answer.py review
+qa answer ask --engine bm25 "What happens when I raise HTTPException inside a helper?"
+qa answer summary
+qa answer review
 ```
 
 ### Current development baseline
@@ -83,7 +83,7 @@ The default semantic pipeline touched every required span on 22/34 answerable qu
 
 The [original extraction](results/dev-rerank-extract.json), [historical guided](results/dev-rerank-guided.json) and [historical semantic](results/dev-rerank-semantic.json) reports remain archived. Removing development-specific rules reduced guided action matches from 49 to 43 and semantic matches from 50 to 44. Retrieval rankings stayed identical across all 50 questions. Other ranking choices were tuned on development data.
 
-For guided and semantic models, `summary`, `evaluate` and `review` use files ending in `-baseline.json`. Review writes each judgment to the selected file. Use a separate working copy to preserve raw reports. Enter `quit` to pause. To reproduce in a checkout without the baseline files, use `python answer.py evaluate` with the [local Nomic setup](DECISIONS.md#local-nomic-setup). Add `--model guided` for the other selector.
+For guided and semantic models, `summary`, `evaluate` and `review` use files ending in `-baseline.json`. Review writes each judgment to the selected file. Pass `--output` to read or write another file and keep the saved reports unchanged. New runs are named `dev-clause-fusion-*.json`; the archived `dev-rerank-*` reports predate the rename and are still found. Enter `quit` to pause. To reproduce in a checkout without the baseline files, use `qa answer evaluate` with the [local Nomic setup](DECISIONS.md#local-nomic-setup). Add `--model guided` for the other selector.
 
 ## Verified development results
 
@@ -96,28 +96,28 @@ Both layouts produce 251 passages from 24 pages. The original layout can contain
 | [Nomic original](results/dev-nomic.json) | 67.65% | 1/10 | 0.643 | 37.93 |
 | [Nomic context](results/dev-nomic-context.json) | 76.47% | 2/10 | 0.653 | 45.29 |
 | [Hybrid context](results/dev-hybrid-context.json) | 83.82% | 4/10 | 0.696 | 52.81 |
-| [Rerank context](results/dev-rerank-context.json) | **86.76%** | **6/10** | **0.719** | 72.36 |
+| [Clause fusion context](results/dev-rerank-context.json) | **86.76%** | **6/10** | **0.719** | 72.36 |
 
-Only reranking met all [three development targets](DECISIONS.md#hybrid-retrieval). It gained complete coverage on D027, D031 and D033 over hybrid and lost D032. The local index took 57 seconds to build.
+Only clause fusion met all [three development targets](DECISIONS.md#hybrid-retrieval). It gained complete coverage on D027, D031 and D033 over hybrid and lost D032. The local index took 57 seconds to build.
 
-Recall averages 24 single and 10 multi questions. All runs returned hits for all 8 unanswerable questions. Retrieval alone cannot decide when to abstain or clarify the 8 ambiguous questions. CPU timings exclude index builds and vary by run. See [reranker misses](DECISIONS.md#development-failures).
+Recall averages 24 single and 10 multi questions. All runs returned hits for all 8 unanswerable questions. Retrieval alone cannot decide when to abstain or clarify the 8 ambiguous questions. CPU timings exclude index builds and vary by run. See [clause-fusion misses](DECISIONS.md#development-failures).
 
 Use `--layout context` with search, inspect or evaluate. The default is `original`. The saved `summary` probes are ungraded.
 
 With the [local Nomic setup](DECISIONS.md#local-nomic-setup), compare the two candidates using the same interpreter.
 
 ```bash
-python retrieval.py evaluate --engine hybrid --layout context -k 5
-python retrieval.py evaluate --engine rerank --layout context -k 5
+qa retrieval evaluate --engine hybrid --layout context -k 5
+qa retrieval evaluate --engine clause-fusion --layout context -k 5
 ```
 
 ## Review and evaluate
 
 ```bash
-python3 evaluation.py check
-python3 evaluation.py review
-python3 evaluation.py ready
-python3 retrieval.py evaluate --engine bm25 --layout context -k 5
+qa labels check
+qa labels review
+qa labels ready
+qa retrieval evaluate --engine bm25 --layout context -k 5
 ```
 
 Use `open sources` to inspect the proposed evidence, `verify` to confirm one complete label, `skip` to defer, or `quit` to stop. Quit before editing [dev.jsonl](data/dev.jsonl). Reset any edited case to draft. Verify negative cases against the whole selected corpus. Scoring refuses drafts. The private test set remains outside version control.

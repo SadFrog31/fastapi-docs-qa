@@ -1,8 +1,15 @@
 [project]
 name = "fastapi-docs-qa"
 version = "0.1.0"
+description = "Local question answering over the pinned FastAPI 0.115.12 tutorial with cited answers"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = []
+
+[project.scripts]
+qa = "fastapi_docs_qa.cli:main"
 
 [project.optional-dependencies]
 service = ["fastapi==0.139.2", "uvicorn==0.51.0"]
@@ -26,9 +33,9 @@ explicit = true
 [tool.ruff]
 target-version = "py312"
 
-[tool.setuptools]
-packages = ["webui"]
-py-modules = ["answer", "retrieval", "evaluation", "exercise", "feedback", "hybrid", "nomic", "qa_metrics", "service"]
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
 
-[tool.setuptools.package-data]
-webui = ["*.html", "*.css", "*.js", "*.svg"]
+[tool.hatch.build.targets.wheel]
+packages = ["src/fastapi_docs_qa"]

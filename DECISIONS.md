@@ -8,9 +8,9 @@
 
 **Response review.** First grade factual correctness against every rubric item. Then inspect the cited lines for every material claim, including extra claims. Require both judgments and a valid citation inside retrieved context for an answer to pass. Report each separately. Declining succeeds only for unanswerable requests. A clarification must resolve the labeled ambiguity. Count errors separately and keep them in the denominator. Report false declines on answerable cases and unsupported answers on negatives.
 
-**Split discipline.** Use only human-verified development cases for iteration. The owner writes private test cases with T-prefixed IDs, keeping paraphrase families and repeated facts out of development. Target 100 cases across the same categories. Use `python3 evaluation.py test-template` once in a new checkout. It refuses to overwrite an existing file. There is no test-set reader here. Agree on thresholds after baselines and freeze the design before any held-out scoring.
+**Split discipline.** Use only human-verified development cases for iteration. The owner writes private test cases with T-prefixed IDs, keeping paraphrase families and repeated facts out of development. Target 100 cases across the same categories. Use `qa labels test-template` once in a new checkout. It refuses to overwrite an existing file. There is no test-set reader here. Agree on thresholds after baselines and freeze the design before any held-out scoring.
 
-**Complete coverage.** [The coverage check](exercise.py) returns true when recall reaches 100% and preserves `None` for questions without required evidence. Run `python3 exercise.py` to check the contract.
+**Complete coverage.** `complete_at_k` returns true when recall reaches 100% and preserves `None` for questions without required evidence.
 
 ## Retrieval baselines
 
@@ -26,32 +26,30 @@ Before comparing candidates we set three development targets at k=5. Mean recall
 
 `hybrid` pools the top 50 from each engine. Reciprocal rank fusion avoids comparing unrelated score scales. At one-based rank r, Nomic adds 1/(1+r) and BM25 adds 0.5/(1+r). Nomic had higher baseline recall. Ties follow first appearance, dense first.
 
-`rerank` keeps that pool. For questions containing “and” or “but”, split at those words and sentence boundaries. Batch up to four distinct fragments of three or more words with the full query. Add each fragment’s fusion scores to existing candidates. This can surface a second topic but can also strip context. The same local model handles every query.
+`clause-fusion` (formerly `rerank`) keeps that pool. It is rank fusion over clauses, not a learned reranker. For questions containing “and” or “but”, split at those words and sentence boundaries. Batch up to four distinct fragments of three or more words with the full query. Add each fragment’s fusion scores to existing candidates. This can surface a second topic but can also strip context. The same local model handles every query.
 
 We explored rank offsets, clause weights and penalties for repeated pages on development data. Page penalties displaced useful same-page evidence. These results reflect tuning on 50 cases and need independent validation.
 
-**Exercise.** Implement [weighted_rrf](hybrid_exercise.py) and run `python3 hybrid_exercise.py` to check agreement, ties and empty lists.
-
 ## Local Nomic setup
 
-The optional CPU adapter reads only the exact F16 GGUF identified by SHA-256 in [nomic.py](nomic.py). It converts the wordpiece vocabulary and maps the weights into Transformers NomicBertModel in memory. All weights must match. This avoids starting a server, executing model code from a download or changing the installed Ollama model. Numerical equivalence with Ollama has not been established.
+The optional CPU adapter reads only the exact F16 GGUF identified by SHA-256 in [nomic.py](src/fastapi_docs_qa/nomic.py). It converts the wordpiece vocabulary and maps the weights into Transformers NomicBertModel in memory. All weights must match. This avoids starting a server, executing model code from a download or changing the installed Ollama model. Numerical equivalence with Ollama has not been established.
 
-Use an environment with the optional dependencies in [pyproject.toml](pyproject.toml). For a clean setup, install the matching CPU PyTorch wheel and run `python -m pip install '.[dense]'`. For an existing installation, point NOMIC_GGUF at the local Ollama model blob. The following example assumes WSL with the Windows user directory mounted.
+Use an environment with the optional dependencies in [pyproject.toml](pyproject.toml). For a clean setup, run `uv sync --locked --extra dense`, which takes PyTorch from the CPU index. For an existing installation, point NOMIC_GGUF at the local Ollama model blob. The following example assumes WSL with the Windows user directory mounted.
 
 ```bash
 export HF_HUB_OFFLINE=1 OMP_NUM_THREADS=4 TOKENIZERS_PARALLELISM=false
 export NOMIC_GGUF="/mnt/c/Users/$WINDOWS_USER/.ollama/models/blobs/sha256-970aa74c0a90ef7482477cf803618e776e173c007bf957f635f1015bfcfef0e6"
 python -m unittest -v tests.test_nomic
-python retrieval.py probe --engine bm25
-python retrieval.py probe --engine nomic
-python retrieval.py evaluate --engine nomic --layout context -k 5
+qa retrieval probe --engine bm25
+qa retrieval probe --engine nomic
+qa retrieval evaluate --engine nomic --layout context -k 5
 ```
 
 Set WINDOWS_USER first. The last command requires human-reviewed labels. Probes operate on a separate text file. Inspect the returned rankings alongside the [pinned pages](data/sources.json). Build and timing values vary. No source text, model weights or private test labels are included in the saved results.
 
 ## Development failures
 
-All six incomplete cases in the [reranked top five](results/dev-rerank-context.json). Causes are hypotheses.
+All six incomplete cases in the [clause-fusion top five](results/dev-rerank-context.json). Causes are hypotheses.
 
 | Case | Observed miss | Likely cause |
 |---|---|---|
@@ -59,10 +57,9 @@ All six incomplete cases in the [reranked top five](results/dev-rerank-context.j
 | D013 | Header examples missed the conversion rule at lines 41–43. | The identifier matches examples more closely than the rule. |
 | D025 | Neither requiredness nor the numeric bound appeared. | “Limit” suggests pagination and the second clause loses the number. |
 | D030 | Cookie retrieved, header conversion missed. | The header fragment names an ID without saying “header”. |
-| D032 | Hybrid found the schema rule, reranking lost it. | Splitting separated “dependency” from “schema”. |
+| D032 | Hybrid found the schema rule, clause fusion lost it. | Splitting separated “dependency” from “schema”. |
 | D034 | Set retrieved, query list missed. | “Tags” favors nested models and API metadata. |
 
-**Review exercise.** Implement `first_complete_rank` in [retrieval_exercise.py](retrieval_exercise.py) to measure how far down the ranking the last required fact appears. Run it directly. The optional exercise is independent of baseline scoring.
 
 ## Generation and review
 
@@ -70,9 +67,9 @@ The extractive baseline ranks cleaned lines from the top five by query overlap d
 
 Five unsupported answers illustrate the limits of matching words. D035 found spooling but no byte threshold. D036 found scheduling but no crash retry policy. D037 found repeated headers but no proxy limit. D039 confused an example response with deployed routes. D042 treated deprecation history as a release forecast.
 
-For optional synthesis use `python3 answer.py ask --engine bm25 --model qwen "How do I declare repeated headers?"` with `qwen3.5:9b` running in Ollama on localhost. Only the question and indexed evidence accompany the instructions. Each claim must reference a supplied line. Invalid output and connection failures produce errors. Only the adapter contract was tested with a mock.
+For optional synthesis use `qa answer ask --engine bm25 --model qwen "How do I declare repeated headers?"` with `qwen3.5:9b` running in Ollama on localhost. Only the question and indexed evidence accompany the instructions. Each claim must reference a supplied line. Invalid output and connection failures produce errors. Only the adapter contract was tested with a mock.
 
-Review checks correctness before showing cited lines for support. Score all cases, including errors. A matching action or valid citation alone cannot establish success. Try the [citation exercise](answer_exercise.py) with `python3 answer_exercise.py`.
+Review checks correctness before showing cited lines for support. Score all cases, including errors. A matching action or valid citation alone cannot establish success.
 
 ### Current development baseline
 
@@ -102,16 +99,10 @@ Both POST routes accept a trimmed question of 1–512 characters. Search allows 
 
 Errors include `error.code` and `error.message`. Invalid encoding returns 400. Invalid JSON, fields and ranges return 422. Internal failures return 500 without exception details. Concurrent work receives 503 with `Retry-After: 1`. After 30 seconds the caller receives 504 and the worker remains reserved until completion.
 
-**Exercise.** Implement [retry_delay](service_exercise.py) and run `python3 service_exercise.py`.
-
 ## Web interface
 
 The existing service serves the app and returns a `sources` array alongside citations and links in the same order. Each preview carries the cleaned passage and a zero-based `line_index` for the cited line. A second search could return different passages. The browser renders questions and excerpts as text with limited inline formatting. Chat history stays in the tab and the API receives only the current question.
 
-**Exercise.** Implement [sourceForLine](ui_exercise.cjs) and run `node ui_exercise.cjs`.
-
 ## Feedback
 
 Store one SQLite row per rated response with the request ID, revision, engine, action, cited ranges, rating, optional category and update time. The server supplies the context. Questions and generated text stay out of the database. Review repeated source references as possible issues. Voluntary ratings are subject to selection bias and cannot establish answer accuracy.
-
-**Exercise.** Implement [helpful_fraction](feedback_exercise.py) and run `python3 feedback_exercise.py`.

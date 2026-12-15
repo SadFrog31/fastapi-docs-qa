@@ -1,6 +1,6 @@
 import unittest
 
-from hybrid import Hybrid, clauses, fuse
+from fastapi_docs_qa.hybrid import CLAUSE_FUSION, Hybrid, canonical, clauses, fuse
 
 
 class HybridTests(unittest.TestCase):
@@ -9,13 +9,13 @@ class HybridTests(unittest.TestCase):
         self.assertEqual(list(scores), ["c", "a", "b"])
         self.assertEqual(list(fuse([(["x"], 1), ([], 1)])), ["x"])
 
-    def test_rerank_only_promotes_existing_candidates(self):
+    def test_clause_fusion_only_promotes_existing_candidates(self):
         from unittest.mock import Mock
 
         dense, lexical = Mock(), Mock()
         dense.search_many.return_value = [["a", "b"], ["b", "c"], ["c", "b"]]
         lexical.search.return_value = []
-        index = Hybrid(lexical, dense, rerank=True)
+        index = Hybrid(lexical, dense, use_clauses=True)
         self.assertEqual(
             index.search("Read the cookie and send a header.", 5), ["b", "a"]
         )
@@ -32,7 +32,7 @@ class HybridTests(unittest.TestCase):
         self.assertEqual(clauses("A and B"), [])
 
     def test_batch_keeps_query_order_and_uses_query_prefix(self):
-        from retrieval import Dense, Passage
+        from fastapi_docs_qa.retrieval import Dense, Passage
 
         calls = []
 
@@ -61,3 +61,8 @@ class HybridTests(unittest.TestCase):
     def test_clause_count_is_bounded(self):
         question = " and ".join(f"read item {i}" for i in range(10))
         self.assertEqual(len(clauses(question)), 4)
+
+    def test_rerank_is_a_deprecated_alias(self):
+        self.assertEqual(canonical("rerank"), CLAUSE_FUSION)
+        self.assertEqual(canonical(CLAUSE_FUSION), CLAUSE_FUSION)
+        self.assertEqual(canonical("bm25"), "bm25")

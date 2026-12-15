@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from answer import evidence, extract, generate, run_dev, summarize
-from retrieval import chunks
+from fastapi_docs_qa.answer import evidence, extract, generate, run_dev, summarize
+from fastapi_docs_qa.retrieval import chunks
 
 
 class GenerationTests(unittest.TestCase):
@@ -70,13 +70,15 @@ class GenerationTests(unittest.TestCase):
 
     def test_drafts_block_retrieval(self):
         with (
-            patch("answer.load_dev", return_value=[{"status": "draft"}]),
+            patch(
+                "fastapi_docs_qa.answer.load_dev", return_value=[{"status": "draft"}]
+            ),
             self.assertRaisesRegex(ValueError, "verified"),
         ):
             run_dev(lambda: self.fail("index built"), extract)
 
     def test_errors_count_and_unreviewed_answers_are_pending(self):
-        from evaluation import load_dev
+        from fastapi_docs_qa.evaluation import load_dev
 
         cases = load_dev()
         rows = [
@@ -102,9 +104,9 @@ class GenerationTests(unittest.TestCase):
     def test_local_model_receives_only_question_and_visible_evidence(self):
         import json
 
-        from answer import qwen
+        from fastapi_docs_qa.answer import qwen
 
-        with patch("answer.HTTPConnection") as factory:
+        with patch("fastapi_docs_qa.answer.HTTPConnection") as factory:
             connection = factory.return_value
             reply = connection.getresponse.return_value
             reply.status = 200
@@ -135,7 +137,7 @@ class GenerationTests(unittest.TestCase):
             connection.close.assert_called()
 
     def test_review_checks_citations_even_before_grading(self):
-        from evaluation import load_dev
+        from fastapi_docs_qa.evaluation import load_dev
 
         case = load_dev()[0]
         row = {
@@ -151,8 +153,8 @@ class GenerationTests(unittest.TestCase):
         self.assertIsNone(summary["correct"])
 
     def test_review_resumes_and_preserves_partial_judgments(self):
-        from answer import review
-        from evaluation import load_dev
+        from fastapi_docs_qa.answer import review
+        from fastapi_docs_qa.evaluation import load_dev
 
         case = load_dev()[0]
         row = {
@@ -177,8 +179,8 @@ class GenerationTests(unittest.TestCase):
     def test_ask_accepts_options_before_question(self):
         import sys
 
-        from answer import main
-        from retrieval import BM25
+        from fastapi_docs_qa.answer import main
+        from fastapi_docs_qa.retrieval import BM25
 
         with (
             patch.object(
@@ -192,7 +194,7 @@ class GenerationTests(unittest.TestCase):
                     "Which model handles the request body?",
                 ],
             ),
-            patch("answer.build", return_value=BM25(self.rows)),
+            patch("fastapi_docs_qa.answer.build", return_value=BM25(self.rows)),
             patch("builtins.print") as output,
         ):
             main()
@@ -201,7 +203,7 @@ class GenerationTests(unittest.TestCase):
 
 class GuidedTests(unittest.TestCase):
     def setUp(self):
-        from answer import guided
+        from fastapi_docs_qa.answer import guided
 
         self.model = guided
         self.lines = {
@@ -252,7 +254,7 @@ class GuidedTests(unittest.TestCase):
         self.assertEqual(self.model("What does 204 mean?", lines)["action"], "answer")
 
     def test_action_and_citation_checks_are_separate_from_human_results(self):
-        from evaluation import load_dev
+        from fastapi_docs_qa.evaluation import load_dev
 
         case = load_dev()[0]
         ref = case["evidence"][0]
@@ -278,7 +280,7 @@ class GuidedTests(unittest.TestCase):
 
 class EvidenceDiagnostics(unittest.TestCase):
     def test_separates_retrieval_and_quote_misses(self):
-        from evaluation import load_dev
+        from fastapi_docs_qa.evaluation import load_dev
 
         case = next(c for c in load_dev() if c["kind"] == "multi")
         first, second = case["evidence"]
@@ -303,7 +305,7 @@ class EvidenceDiagnostics(unittest.TestCase):
         self.assertIsNone(report["success_rate"])
 
     def test_no_evidence_is_not_complete(self):
-        from evaluation import load_dev
+        from fastapi_docs_qa.evaluation import load_dev
 
         case = next(c for c in load_dev() if c["kind"] == "unanswerable")
         row = {
@@ -320,7 +322,7 @@ class EvidenceDiagnostics(unittest.TestCase):
 
 class SemanticTests(unittest.TestCase):
     def test_selects_semantic_matches_only_from_visible_lines(self):
-        from answer import Semantic
+        from fastapi_docs_qa.answer import Semantic
 
         def encode(texts):
             return [
@@ -353,7 +355,7 @@ class SemanticTests(unittest.TestCase):
         )
 
     def test_nonanswers_skip_encoding(self):
-        from answer import Semantic
+        from fastapi_docs_qa.answer import Semantic
 
         encode = Mock()
         model = Semantic(encode)
@@ -363,7 +365,7 @@ class SemanticTests(unittest.TestCase):
         encode.assert_not_called()
 
     def test_quantity_questions_use_semantic_ranking(self):
-        from answer import Semantic
+        from fastapi_docs_qa.answer import Semantic
 
         def encode(texts):
             return [[0, 1] if "60 seconds" in t else [1, 0] for t in texts]
@@ -378,7 +380,7 @@ class SemanticTests(unittest.TestCase):
         self.assertEqual([c["ref"] for c in result["claims"]], ["body:4-4"])
 
     def test_exact_numbers_stable_ties_and_reused_vectors(self):
-        from answer import Semantic
+        from fastapi_docs_qa.answer import Semantic
 
         encoder = Mock(side_effect=lambda texts: [[1, 0] for _ in texts])
         model = Semantic(encoder)

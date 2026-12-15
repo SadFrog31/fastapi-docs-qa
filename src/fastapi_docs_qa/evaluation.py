@@ -2,13 +2,22 @@
 
 import argparse
 import json
+import os
 import re
 from collections import Counter
 from pathlib import Path
 
-DATA = Path(__file__).resolve().parent / "data"
+# Data, the page cache, reports and the private split live in the project
+# checkout, not in the installed package. QA_ROOT points at it (default: cwd).
+ROOT = Path(os.environ.get("QA_ROOT") or Path.cwd()).resolve()
+DATA = ROOT / "data"
 DEV = DATA / "dev.jsonl"
-SOURCE = json.loads((DATA / "sources.json").read_text())
+try:
+    SOURCE = json.loads((DATA / "sources.json").read_text())
+except FileNotFoundError:
+    raise SystemExit(
+        f"Missing {DATA / 'sources.json'}. Run from the project checkout or set QA_ROOT."
+    ) from None
 KINDS = {"single": 1, "multi": 2, "unanswerable": 0, "ambiguous": 0}
 ACTIONS = {
     "single": "answer",
@@ -112,6 +121,16 @@ def recall_at_k(required, ranked, k):
     return sum(
         any(contains(row, gold) for row in ranked[:k]) for gold in required
     ) / len(required)
+
+
+def complete_at_k(required, ranked, k):
+    """Whether the first k passages cover every required span.
+
+    One passage can cover several spans; partial overlaps do not count.
+    Return None for a question without required evidence.
+    """
+    recall = recall_at_k(required, ranked, k)
+    return None if recall is None else recall == 1
 
 
 def score(case, *, ranked, action, text, citations, correct=None, supported=None, k=5):

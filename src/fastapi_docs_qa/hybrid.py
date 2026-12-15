@@ -1,12 +1,23 @@
-"""Weighted reciprocal rank fusion and optional clause-based reranking."""
+"""Weighted reciprocal rank fusion, optionally with clause-based rank fusion.
+
+`clause-fusion` fuses rankings for the full question and for each of its
+clauses. It reorders the same candidate pool; it is not a learned reranker.
+"""
 
 import re
 
-from evaluation import require
+from .evaluation import require
 
 DEPTH = 50
 LEXICAL_WEIGHT = 0.5
 MAX_CLAUSES = 4
+CLAUSE_FUSION = "clause-fusion"
+# Deprecated engine names accepted on input. Archived reports keep them.
+ALIASES = {"rerank": CLAUSE_FUSION}
+
+
+def canonical(engine):
+    return ALIASES.get(engine, engine)
 
 
 def clauses(question):
@@ -26,17 +37,17 @@ def fuse(rankings):
 
 
 class Hybrid:
-    def __init__(self, lexical, dense, rerank=False):
+    def __init__(self, lexical, dense, use_clauses=False):
         self.rows = dense.rows
         self.lexical = lexical
         self.dense = dense
-        self.rerank = rerank
+        self.use_clauses = use_clauses
 
     def search(self, question, k):
         require(type(k) is int and k > 0, "Invalid cutoff")
         depth = max(k, DEPTH)
         queries = [question]
-        if self.rerank:
+        if self.use_clauses:
             queries.extend(clauses(question))
         dense_hits = self.dense.search_many(queries, depth)
         scores = {}

@@ -5,7 +5,7 @@ Run from the checkout with Python 3.12. Keep this unauthenticated service on loo
 ## Start
 
 ```bash
-python3 retrieval.py fetch
+uv run --locked qa retrieval fetch
 docker compose config -q
 docker compose up --build -d --wait
 ```
@@ -40,8 +40,8 @@ JSON metrics reset on restart. Each API route reports lifetime HTTP status count
 
 | Signal | Likely cause | Response |
 |---|---|---|
-| Startup fails during digest verification | Missing or modified source | Run `python3 retrieval.py fetch`. If a page fails its digest, move that page aside, fetch again and rebuild. |
-| Dense startup fails | Missing, unreadable or wrong weights | Verify the mount, UID permissions and SHA-256 against `nomic.py`. |
+| Startup fails during digest verification | Missing or modified source | Run `qa retrieval fetch`. If a page fails its digest, move that page aside, fetch again and rebuild. |
+| Dense startup fails | Missing, unreadable or wrong weights | Verify the mount, UID permissions and SHA-256 against `src/fastapi_docs_qa/nomic.py`. |
 | 422 | Invalid payload | Check the schema at `/docs` before retrying. |
 | 503 with busy worker | Another request owns the worker | Honor `Retry-After` and reduce concurrency. |
 | 504 followed by 503 | The original job is still running | Check `busy` and wait for completion. Review p95 before changing the deadline. |
@@ -49,10 +49,8 @@ JSON metrics reset on restart. Each API route reports lifetime HTTP status count
 
 To fall back from dense to BM25, run the base `docker compose up --build -d --wait` and confirm the engine at `/ready`. Stop with `docker compose down`.
 
-**Exercise.** Implement [p95_ms](operations_exercise.py) and run `python3 operations_exercise.py`.
-
 ## Feedback storage
 
-The first vote creates `.local/feedback.sqlite3`. Set `QA_FEEDBACK_DIR` to choose another writable directory. Compose stores it under `/var/lib/qa` on the named `ratings` volume. Use `docker compose exec qa python feedback.py` to summarize it. Keep the volume when rebuilding. Saved votes remain until you remove the database or volume.
+The first vote creates `.local/feedback.sqlite3`. Set `QA_FEEDBACK_DIR` to choose another writable directory. Compose stores it under `/var/lib/qa` on the named `ratings` volume. Use `docker compose exec qa qa feedback` to summarize it. Keep the volume when rebuilding. Saved votes remain until you remove the database or volume.
 
 Send `PUT /v1/feedback` with the answer’s `X-Request-ID` as `response_id`, a `rating` of `helpful` or `unhelpful` and an optional negative `reason` from the API schema. A retry or edit replaces the vote for that response. The last 256 successful answer responses in the current process can be rated. A restart expires those IDs and keeps stored ratings. A 404 means the user must ask again. For a 500 check directory permissions and free space.

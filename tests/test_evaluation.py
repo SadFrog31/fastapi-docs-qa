@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import evaluation as ev
+from fastapi_docs_qa import evaluation as ev
 
 
 def fixture(kind="single"):
@@ -143,3 +143,20 @@ class Grading(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             ev.score(fixture("ambiguous"), **row)
+
+
+class CompleteCoverageTests(unittest.TestCase):
+    def test_coverage(self):
+        need = ["body:21-23", "body:36-36"]
+        ranked = ["body:20-25", "body:20-25", "body:36-42"]
+        self.assertIs(ev.complete_at_k(need, ranked, 2), False)
+        self.assertIs(ev.complete_at_k(need, ranked, 3), True)
+        self.assertIs(ev.complete_at_k(need, ["body:20-40"], 1), True)
+        self.assertIs(ev.complete_at_k(need, ["body:22-40"], 1), False)
+        self.assertIs(ev.complete_at_k(need, ["metadata:20-40"], 1), False)
+        self.assertIsNone(ev.complete_at_k([], [], 1))
+
+    def test_invalid_cutoff(self):
+        for k in (0, -1, True, 1.5):
+            with self.assertRaises(ValueError):
+                ev.complete_at_k([], [], k)

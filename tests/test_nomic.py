@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from nomic import load_encoder
+from fastapi_docs_qa.nomic import load_encoder
 
 
 class LocalModelTests(unittest.TestCase):

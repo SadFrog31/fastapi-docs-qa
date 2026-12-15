@@ -4,7 +4,15 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from retrieval import BM25, Dense, Passage, chunks, corpus, evaluate, search_results
+from fastapi_docs_qa.retrieval import (
+    BM25,
+    Dense,
+    Passage,
+    chunks,
+    corpus,
+    evaluate,
+    search_results,
+)
 
 
 class RetrievalTests(unittest.TestCase):
@@ -77,7 +85,9 @@ class RetrievalTests(unittest.TestCase):
 
     def test_no_draft_scoring_or_provider_call(self):
         with (
-            patch("retrieval.load_dev", return_value=[{"status": "draft"}]),
+            patch(
+                "fastapi_docs_qa.retrieval.load_dev", return_value=[{"status": "draft"}]
+            ),
             self.assertRaisesRegex(ValueError, "draft"),
         ):
             evaluate(lambda: self.fail("loaded model for drafts"), 5)
@@ -106,7 +116,7 @@ class RetrievalTests(unittest.TestCase):
                 "evidence": [],
             },
         ]
-        with patch("retrieval.load_dev", return_value=cases):
+        with patch("fastapi_docs_qa.retrieval.load_dev", return_value=cases):
             result = evaluate(lambda: BM25(self.rows), 5)
         self.assertEqual(result["mean_recall"], 0.75)
         self.assertEqual(result["multi_complete"], 0)
@@ -133,9 +143,12 @@ class RepeatableBaselines(unittest.TestCase):
         self.assertEqual(Dense(rows, encode).search("flowers", 1), ["body:8-9"])
 
     def test_diagnostics_do_not_use_the_dev_labels(self):
-        from retrieval import probes
+        from fastapi_docs_qa.retrieval import probes
 
-        with patch("retrieval.load_dev", side_effect=AssertionError("labels accessed")):
+        with patch(
+            "fastapi_docs_qa.retrieval.load_dev",
+            side_effect=AssertionError("labels accessed"),
+        ):
             report = probes(
                 BM25([Passage("body:4-6", "Images", "pictures")]),
                 ["pictures", "absent"],
@@ -152,7 +165,7 @@ class RepeatableBaselines(unittest.TestCase):
 
 class RecordedProbes(unittest.TestCase):
     def test_summary_does_not_consume_changed_probes(self):
-        from retrieval import summarize_probes
+        from fastapi_docs_qa.retrieval import summarize_probes
 
         report = {
             "mode": "ungraded",
@@ -166,8 +179,8 @@ class RecordedProbes(unittest.TestCase):
     def test_all_recorded_rankings_match_sources(self):
         import json
 
-        from evaluation import DATA, SOURCE, span
-        from retrieval import summarize_probes
+        from fastapi_docs_qa.evaluation import DATA, SOURCE, span
+        from fastapi_docs_qa.retrieval import summarize_probes
 
         questions = (DATA / "probes.txt").read_text().splitlines()
         for engine in ("bm25", "nomic"):
@@ -213,11 +226,11 @@ class ContextTests(unittest.TestCase):
         import sys
         from io import StringIO
 
-        from retrieval import main
+        from fastapi_docs_qa.retrieval import main
 
         def run(*args):
             with (
-                patch.object(sys, "argv", ["retrieval.py", *args]),
+                patch.object(sys, "argv", ["fastapi_docs_qa.retrieval.py", *args]),
                 patch("sys.stdout", new_callable=StringIO) as out,
             ):
                 main()
@@ -233,12 +246,12 @@ class ContextTests(unittest.TestCase):
         for layout, score in (("original", 0), ("context", 1)):
             with (
                 patch(
-                    "retrieval.corpus",
+                    "fastapi_docs_qa.retrieval.corpus",
                     side_effect=lambda layout: list(
                         chunks("body", "# A\nflowers", layout=layout)
                     ),
                 ),
-                patch("retrieval.load_dev", return_value=[case]),
+                patch("fastapi_docs_qa.retrieval.load_dev", return_value=[case]),
             ):
                 report = run("evaluate", "--layout", layout)
                 hit = run("search", "flowers", "--layout", layout)[0]

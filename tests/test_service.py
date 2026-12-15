@@ -14,8 +14,8 @@ if not find_spec("fastapi") or not find_spec("httpx"):
 
 import httpx
 
-from retrieval import BM25, chunks
-from service import create_app
+from fastapi_docs_qa.retrieval import BM25, chunks
+from fastapi_docs_qa.service import create_app
 
 
 def index():
@@ -46,7 +46,7 @@ class ServiceTests(AsyncTests):
     async def asyncSetUp(self):
         await super().asyncSetUp()
         self.build = self.enterContext(
-            patch("service.build", side_effect=lambda *_: index())
+            patch("fastapi_docs_qa.service.build", side_effect=lambda *_: index())
         )
         self.app = create_app("bm25", timeout=1)
         await self.enterAsyncContext(self.app.router.lifespan_context(self.app))
@@ -185,7 +185,9 @@ class ServiceTests(AsyncTests):
             result = await self.client.post("/v1/answers", json=self.question)
             self.assertEqual(result.status_code, 500)
             self.assertNotIn("secret", result.text)
-        with patch("service.generate", return_value={"action": "error"}):
+        with patch(
+            "fastapi_docs_qa.service.generate", return_value={"action": "error"}
+        ):
             result = await self.client.post("/v1/answers", json=self.question)
             self.assertEqual(result.status_code, 500)
         self.assertEqual(
@@ -264,7 +266,9 @@ class FeedbackTests(AsyncTests):
     async def asyncSetUp(self):
         await super().asyncSetUp()
         self.path = Path(self.enterContext(TemporaryDirectory())) / "votes.sqlite3"
-        self.enterContext(patch("service.build", side_effect=lambda *_: index()))
+        self.enterContext(
+            patch("fastapi_docs_qa.service.build", side_effect=lambda *_: index())
+        )
         self.app = create_app("bm25", feedback_path=self.path)
         await self.enterAsyncContext(self.app.router.lifespan_context(self.app))
         self.client = await self.enterAsyncContext(
@@ -279,7 +283,7 @@ class FeedbackTests(AsyncTests):
         return result.headers["x-request-id"], result.json()
 
     async def test_retries_and_edits_keep_one_private_record(self):
-        from feedback import summary
+        from fastapi_docs_qa.feedback import summary
 
         rid, answer = await self.ask()
         self.assertFalse(self.path.exists())
@@ -342,7 +346,7 @@ class FeedbackTests(AsyncTests):
                 ).status_code,
                 404,
             )
-        with patch("service.RECENT_LIMIT", 2):
+        with patch("fastapi_docs_qa.service.RECENT_LIMIT", 2):
             await self.ask()
             latest, _ = await self.ask()
         self.assertIn(latest, self.app.state.recent)
@@ -353,7 +357,7 @@ class FeedbackTests(AsyncTests):
         self.assertFalse(self.path.exists())
 
     async def test_nonanswers_are_distinct_and_feedback_failures_recover(self):
-        from feedback import summary
+        from fastapi_docs_qa.feedback import summary
 
         votes = []
         for q in ["Which response?", "How do I refuel an airplane?"]:
@@ -392,7 +396,7 @@ class LocalServiceTests(AsyncTests):
             }
             result = await client.post("/v1/answers", json=payload)
             self.assertEqual(result.status_code, 200)
-            self.assertEqual(result.json()["engine"], "rerank")
+            self.assertEqual(result.json()["engine"], "clause-fusion")
             self.assertIn("response-status-code:60-60", result.json()["citations"])
             self.assertEqual(
                 result.json(), (await client.post("/v1/answers", json=payload)).json()
@@ -401,7 +405,7 @@ class LocalServiceTests(AsyncTests):
 
 class WindowTests(unittest.TestCase):
     def test_percentiles_use_only_last_window_counts_keep_history(self):
-        from qa_metrics import RouteStats
+        from fastapi_docs_qa.metrics import RouteStats
 
         stats = RouteStats()
         self.assertIsNone(stats.snapshot()["p95_ms"])

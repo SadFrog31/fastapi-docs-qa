@@ -16,7 +16,7 @@ const answer = {
   sources: [source],
 };
 async function mount(reply, rate = () => ({})) {
-  const { window: w } = new JSDOM(fs.readFileSync("webui/index.html", "utf8"), {
+  const { window: w } = new JSDOM(fs.readFileSync("src/fastapi_docs_qa/webui/index.html", "utf8"), {
     url: "http://localhost",
     runScripts: "outside-only",
   });
@@ -33,7 +33,7 @@ async function mount(reply, rate = () => ({})) {
     if (url === "/ready")
       return {
         ok: true,
-        json: async () => ({ version: "0.115.12", engine: "rerank" }),
+        json: async () => ({ version: "0.115.12", engine: "clause-fusion" }),
       };
     if (url === "/v1/feedback") {
       assert.equal(options.method, "PUT");
@@ -52,7 +52,7 @@ async function mount(reply, rate = () => ({})) {
       json: async () => data,
     };
   };
-  w.eval(fs.readFileSync("webui/app.js", "utf8"));
+  w.eval(fs.readFileSync("src/fastapi_docs_qa/webui/app.js", "utf8"));
   await tick();
   const $ = (s) => w.document.querySelector(s);
   function type(value) {

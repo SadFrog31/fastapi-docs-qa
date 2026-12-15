@@ -4,7 +4,7 @@ services:
       args:
         DENSE: "1"
     environment:
-      QA_ENGINE: rerank
+      QA_ENGINE: clause-fusion
       NOMIC_GGUF: /models/nomic.gguf
       OMP_NUM_THREADS: "4"
       HF_HUB_OFFLINE: "1"

@@ -18,11 +18,12 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from starlette.exceptions import HTTPException
 
-import feedback
-from answer import Semantic, bind_model, generate, guided
-from evaluation import SOURCE, contains, span
-from qa_metrics import Metrics, Observe
-from retrieval import build, search_results
+from . import feedback
+from .answer import Semantic, bind_model, generate, guided
+from .evaluation import SOURCE, contains, span
+from .hybrid import CLAUSE_FUSION, canonical
+from .metrics import Metrics, Observe
+from .retrieval import build, search_results
 
 RECENT_LIMIT = 256
 
@@ -39,7 +40,7 @@ class Search(Question):
 class Source(BaseModel):
     version: str = SOURCE["version"]
     commit: str = SOURCE["commit"]
-    engine: Literal["bm25", "rerank"]
+    engine: Literal["bm25", "clause-fusion"]
 
 
 class Hit(BaseModel):
@@ -120,7 +121,9 @@ class Worker:
     def __init__(self, engine):
         self.engine = engine
         self.index = build(engine, "context")
-        self.model = bind_model(self.index, Semantic if engine == "rerank" else guided)
+        self.model = bind_model(
+            self.index, Semantic if engine == CLAUSE_FUSION else guided
+        )
         self.passages = {p.ref: p for p in self.index.rows}
 
     def run(self, payload):
@@ -153,15 +156,16 @@ class Worker:
         return Answer(engine=self.engine, sources=sources, **result)
 
     def close(self):
-        lexical = self.index.lexical if self.engine == "rerank" else self.index
+        lexical = self.index.lexical if self.engine == CLAUSE_FUSION else self.index
         lexical.db.close()
 
 
-def create_app(engine="rerank", *, timeout=30, feedback_path=feedback.DEFAULT_DB):
+def create_app(engine=CLAUSE_FUSION, *, timeout=30, feedback_path=feedback.DEFAULT_DB):
     if not math.isfinite(timeout) or timeout <= 0:
         raise ValueError("QA_TIMEOUT_SECONDS must be positive and finite")
-    if engine not in ("rerank", "bm25"):
-        raise ValueError("QA_ENGINE must be rerank or bm25")
+    engine = canonical(engine)
+    if engine not in (CLAUSE_FUSION, "bm25"):
+        raise ValueError("QA_ENGINE must be clause-fusion or bm25")
 
     @asynccontextmanager
     async def lifespan(app):
@@ -329,6 +333,6 @@ def create_app(engine="rerank", *, timeout=30, feedback_path=feedback.DEFAULT_DB
 
 
 app = create_app(
-    os.getenv("QA_ENGINE", "rerank"),
+    os.getenv("QA_ENGINE", CLAUSE_FUSION),
     timeout=float(os.getenv("QA_TIMEOUT_SECONDS", "30")),
 )

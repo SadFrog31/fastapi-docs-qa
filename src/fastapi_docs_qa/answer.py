@@ -7,10 +7,11 @@ import math
 import re
 from collections import Counter
 from http.client import HTTPConnection, HTTPException
+from pathlib import Path
 from statistics import mean
 from time import perf_counter
 
-from evaluation import (
+from .evaluation import (
     ACTIONS,
     DATA,
     DEV,
@@ -21,8 +22,8 @@ from evaluation import (
     require,
     score,
 )
-from hybrid import clauses
-from retrieval import STOP, build, corpus, normalized
+from .hybrid import ALIASES, CLAUSE_FUSION, canonical, clauses
+from .retrieval import STOP, build, corpus, normalized
 
 DECLINE = (
     "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages."
@@ -210,7 +211,10 @@ class Semantic:
 
 def bind_model(index, model):
     if model is Semantic:
-        require(hasattr(index, "dense"), "Semantic selection requires --engine rerank")
+        require(
+            hasattr(index, "dense"),
+            "Semantic selection requires --engine clause-fusion",
+        )
         return Semantic(index.dense.encode)
     return model
 
@@ -460,15 +464,33 @@ def review(rows, cases, lines, save):
                     break
 
 
+def report_path(engine, name):
+    return DATA.parent / "results" / f"dev-{engine}-{name}.json"
+
+
+def existing_report(engine, name):
+    """Prefer the current file name; fall back to archived names for an engine."""
+    for alias in (engine, *(old for old, new in ALIASES.items() if new == engine)):
+        if (path := report_path(alias, name)).exists():
+            return path
+    return report_path(engine, name)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["ask", "evaluate", "review", "summary"])
     parser.add_argument("question", nargs="?")
-    parser.add_argument("--engine", choices=["bm25", "rerank"], default="rerank")
+    parser.add_argument(
+        "--engine", choices=["bm25", CLAUSE_FUSION, *ALIASES], default=CLAUSE_FUSION
+    )
     parser.add_argument("--model", choices=["extract", "guided", "semantic", "qwen"])
+    parser.add_argument(
+        "--output", type=Path, help="Report file to read or write (default: results/)"
+    )
     args = parser.parse_intermixed_args()
+    args.engine = canonical(args.engine)
     if args.model is None:
-        args.model = "semantic" if args.engine == "rerank" else "guided"
+        args.model = "semantic" if args.engine == CLAUSE_FUSION else "guided"
     model = {"extract": extract, "guided": guided, "semantic": Semantic, "qwen": qwen}[
         args.model
     ]
@@ -494,7 +516,9 @@ def main():
                 )
             return
         suffix = "-baseline" if args.model in ("guided", "semantic") else ""
-        path = DATA.parent / "results" / f"dev-{args.engine}-{args.model}{suffix}.json"
+        path = args.output or report_path(args.engine, args.model + suffix)
+        if args.command != "evaluate":
+            path = args.output or existing_report(args.engine, args.model + suffix)
         cases = load_dev()
         config = {
             "commit": SOURCE["commit"],
@@ -515,7 +539,11 @@ def main():
         else:
             report = json.loads(path.read_text())
             require(
-                all(report.get(k) == v for k, v in config.items()), "Mismatched report"
+                all(
+                    (canonical(report.get(k)) if k == "engine" else report.get(k)) == v
+                    for k, v in config.items()
+                ),
+                "Mismatched report",
             )
             rows = report["rows"]
             summarize(rows, cases)
