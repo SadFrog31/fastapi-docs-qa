@@ -126,6 +126,20 @@ v3 met the unanswerable target (0/8) and the citation target (29/29 answers cite
 
 **Next.** Improve retrieval for the six misses before more verifier work. The verifier cannot answer a question whose evidence was never retrieved.
 
+## Human review protocol
+
+Written before any grading. The owner grades the [semantic baseline](results/dev-rerank-semantic-baseline.json) and the first [verifier v3 run](results/dev-clause-fusion-verified-v3.json) with [review.py](src/fastapi_docs_qa/review.py). The Qwen-only reference is excluded.
+
+`qa review packet` writes `review/m5/packet.json` with 67 items. These are answers to answerable questions (58) and clarifications of ambiguous ones (9). Identical responses are merged, but none were identical across arms. Items are shuffled with seed 20261215. Each item shows the question, kind, rubric, response and the cited source lines, without arm, timing or trace. The arm mapping and the SHA-256 of both reports and the labels are in `review/m5/key.json`. Both files are committed before grading starts.
+
+`qa review grade` asks two questions. Is it correct? For an answer, every rubric item must hold. For a clarification, it must resolve the labeled ambiguity. Is every claim supported by its cited lines? This is asked for answers only. Judgments go to `review/m5/judgments.json`, bound to the packet's hash.
+
+The other 33 responses are scored by rule, as in the action score. A decline succeeds only on an unanswerable question. An answer to an unanswerable question (6 baseline) or to an ambiguous one (5 v3) fails. Declines of answerable questions (10 v3) are false declines. Success for an answer requires a correct grade, a supported grade and every citation inside the retrieved passages. Success for a clarification requires a correct grade.
+
+`qa review score` refuses incomplete grading or changed inputs. It reports, per arm, success out of 50 with a Wilson 95% interval, correct and supported counts, and success on the six retrieval misses. It adds an exact McNemar test on paired success.
+
+**Limits.** There is one grader, who knows both systems. Blinding is partial: the baseline's eight clarifications share one generic text, and v3's single clarification is specific. The defaults do not change in M5. Any change waits for the design freeze.
+
 ## Service behavior
 
 Load the pinned context index once per process. A single worker owns SQLite and the model cache. Startup fails on missing or changed pages or unavailable required weights. The service never fetches pages. `GET /health` checks the event loop. `GET /ready` reports the loaded engine and documentation revision, including while busy.

@@ -122,6 +122,8 @@ qa labels ready
 qa retrieval evaluate --engine bm25 --layout context -k 5
 ```
 
+The blinded answer review uses `qa review packet`, `qa review grade` (resumable, enter `quit` to pause) and `qa review score`. See the [review protocol](DECISIONS.md#human-review-protocol).
+
 `python scripts/replay.py` reruns the BM25 evaluations and checks them against the saved reports, ignoring timing. Add `--dense` with the [local Nomic setup](DECISIONS.md#local-nomic-setup) to replay the dense, hybrid, clause-fusion and answer baselines too. [CI](.github/workflows/ci.yml) runs Ruff, Pyright, the unit and UI tests, the BM25 replay and a Docker smoke test on every push.
 
 Use `open sources` to inspect the proposed evidence, `verify` to confirm one complete label, `skip` to defer, or `quit` to stop. Quit before editing [dev.jsonl](data/dev.jsonl). Reset any edited case to draft. Verify negative cases against the whole selected corpus. Scoring refuses drafts. The private test set remains outside version control.

@@ -11,6 +11,7 @@ import sys
 COMMANDS = {
     "retrieval": ("retrieval", "Fetch pages, search and evaluate retrieval"),
     "answer": ("answer", "Ask, evaluate, summarize or review cited answers"),
+    "review": ("review", "Build, grade and score the blinded answer review"),
     "labels": ("evaluation", "Check and review development labels"),
     "feedback": ("feedback", "Summarize stored ratings"),
     "model": ("ollama", "Check the local Ollama model (model check)"),

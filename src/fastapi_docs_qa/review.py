@@ -1,0 +1,337 @@
+"""Blinded human review of two answer arms (M5).
+
+`packet` merges both arms' answers to answerable questions and clarifications of
+ambiguous ones, drops identical duplicates and shuffles them with a fixed seed.
+The packet shows no arm, timing or trace; the arm mapping lives in a separate key.
+`grade` asks the owner for judgments and saves after each item. `score` refuses
+partial grading or changed inputs, then unblinds.
+
+Everything else is scored by rule, following DECISIONS.md: a decline succeeds only
+on an unanswerable question; an answer to an unanswerable or ambiguous question,
+a clarification of a non-ambiguous question and an error all fail. The expected
+action for an ambiguous question is a clarification, as in the action score.
+"""
+
+import argparse
+import hashlib
+import json
+import math
+import random
+from pathlib import Path
+from typing import Any
+
+from .evaluation import ROOT, contains, link, require
+
+SEED = 20261215
+ARMS = {
+    "baseline": "results/dev-rerank-semantic-baseline.json",
+    "verifier-v3": "results/dev-clause-fusion-verified-v3.json",
+}
+DIR = ROOT / "review" / "m5"
+ANSWERABLE = ("single", "multi")
+
+
+def reviewed(row, case):
+    """True when the response needs a human judgment."""
+    return (row["action"] == "answer" and case["kind"] in ANSWERABLE) or (
+        row["action"] == "clarify" and case["kind"] == "ambiguous"
+    )
+
+
+def build_packet(arms, cases, lines, seed=SEED):
+    merged: dict[str, dict[str, Any]] = {}
+    for arm, rows in arms.items():
+        for cid, case in cases.items():
+            row = rows[cid]
+            if not reviewed(row, case):
+                continue
+            body = {"case": cid, "action": row["action"], "text": row["text"],
+                    "citations": row["citations"]}  # fmt: skip
+            digest = hashlib.sha256(
+                json.dumps(body, sort_keys=True).encode()
+            ).hexdigest()
+            if digest not in merged:
+                for ref in row["citations"]:
+                    require(ref in lines, f"Citation {ref} missing from evidence")
+                merged[digest] = {"body": body, "arms": []}
+            merged[digest]["arms"].append(arm)
+    order = sorted(merged)
+    random.Random(seed).shuffle(order)
+    width = max(2, len(str(len(order))))
+    items, key = [], {}
+    for n, digest in enumerate(order, 1):
+        body, case = merged[digest]["body"], cases[merged[digest]["body"]["case"]]
+        item = f"R{n:0{width}d}"
+        items.append(
+            {
+                "item": item,
+                "case": body["case"],
+                "kind": case["kind"],
+                "question": case["question"],
+                "rubric": case["rubric"],
+                "action": body["action"],
+                "text": body["text"],
+                "citations": [
+                    {"ref": r, "link": link(r), "line": lines[r]}
+                    for r in body["citations"]
+                ],
+            }
+        )
+        key[item] = {"case": body["case"], "arms": merged[digest]["arms"]}
+    return {"seed": seed, "items": items}, {"seed": seed, "items": key}
+
+
+def done(item, judgment):
+    return (
+        judgment is not None
+        and isinstance(judgment.get("correct"), bool)
+        and (item["action"] != "answer" or isinstance(judgment.get("supported"), bool))
+        and "note" in judgment
+    )
+
+
+def pending(packet, judgments):
+    return [
+        i["item"]
+        for i in packet["items"]
+        if not done(i, judgments["items"].get(i["item"]))
+    ]
+
+
+QUIT = object()
+
+
+def yes_no(ask, prompt):
+    while True:
+        reply = ask(prompt + " [yes/no/quit] ").strip().lower()
+        if reply == "quit":
+            return QUIT
+        if reply in ("yes", "no"):
+            return reply == "yes"
+
+
+def grade(packet, judgments, ask, show, save):
+    """Ask for each pending item; an item is saved only once it is complete."""
+    todo = set(pending(packet, judgments))
+    total = len(packet["items"])
+    for item in packet["items"]:
+        if item["item"] not in todo:
+            continue
+        left = len(pending(packet, judgments))
+        show(
+            f"\n{item['item']} ({total - left + 1}/{total}) {item['case']} {item['kind']}"
+        )
+        show(f"Question: {item['question']}")
+        show("Rubric:\n" + "\n".join(f"  - {r}" for r in item["rubric"]))
+        show(f"Response ({item['action']}):\n{item['text']}")
+        for n, c in enumerate(item["citations"], 1):
+            show(f"[{n}] {c['ref']} {c['link']}\n    {c['line']}")
+        question = (
+            "All rubric items correct?"
+            if item["action"] == "answer"
+            else "Does it resolve the labeled ambiguity?"
+        )
+        correct = yes_no(ask, question)
+        if correct is QUIT:
+            return
+        supported = None
+        if item["action"] == "answer":
+            supported = yes_no(ask, "Every claim supported by its cited lines?")
+            if supported is QUIT:
+                return
+        note = ask("Note (optional, Enter to skip) ").strip()
+        if note.lower() == "quit":
+            return
+        judgments["items"][item["item"]] = {
+            "correct": correct,
+            "supported": supported,
+            "note": note,
+        }
+        save()
+
+
+def wilson(k, n, z=1.959964):
+    if n == 0:
+        return (None, None)
+    p = k / n
+    denom = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / denom
+    margin = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denom
+    return (round(centre - margin, 4), round(centre + margin, 4))
+
+
+def mcnemar(b, c):
+    """Exact two-sided McNemar test on discordant pairs."""
+    n = b + c
+    if n == 0:
+        return 1.0
+    tail = sum(math.comb(n, j) for j in range(min(b, c) + 1))
+    return min(1.0, 2 * tail / 2**n)
+
+
+def outcome(row, case, judgment):
+    """Return (success, correct, supported, rule_scored) for one response."""
+    if judgment is None:
+        ok = row["action"] == "decline" and case["kind"] == "unanswerable"
+        return ok, ok, None, True
+    if row["action"] == "clarify":
+        return judgment["correct"], judgment["correct"], None, False
+    cited = bool(row["citations"]) and all(
+        any(contains(p, c) for p in row["ranked"]) for c in row["citations"]
+    )
+    ok = judgment["correct"] and judgment["supported"] and cited
+    return ok, judgment["correct"], judgment["supported"], False
+
+
+def score(packet, key, judgments, arms, cases):
+    require(not pending(packet, judgments), "Grading is incomplete")
+    require(key["seed"] == packet["seed"], "Key does not match packet")
+    by_arm: dict[str, dict[str, Any]] = {arm: {} for arm in arms}
+    for item, entry in key["items"].items():
+        for arm in entry["arms"]:
+            by_arm[arm][entry["case"]] = judgments["items"][item]
+    miss = sorted(
+        cid
+        for cid, case in cases.items()
+        if case["kind"] in ANSWERABLE
+        and not all(
+            any(contains(p, g) for p in next(iter(arms.values()))[cid]["ranked"])
+            for g in case["evidence"]
+        )
+    )
+    results, success = {}, {}
+    for arm, rows in arms.items():
+        stats: dict[str, Any] = {"n": 0, "success": 0, "correct": 0, "answers_reviewed": 0,
+                 "supported": 0, "rule_scored": 0, "false_declines": 0,
+                 "retrieval_miss_success": 0}  # fmt: skip
+        success[arm] = {}
+        for cid, case in cases.items():
+            row = rows[cid]
+            judgment = by_arm[arm].get(cid)
+            require(
+                (judgment is not None) == reviewed(row, case), f"Key mismatch {cid}"
+            )
+            ok, correct, supported, rule = outcome(row, case, judgment)
+            stats["n"] += 1
+            stats["success"] += ok
+            stats["correct"] += correct
+            stats["rule_scored"] += rule
+            if supported is not None:
+                stats["answers_reviewed"] += 1
+                stats["supported"] += supported
+            stats["false_declines"] += (
+                row["action"] == "decline" and case["kind"] in ANSWERABLE
+            )
+            stats["retrieval_miss_success"] += ok and cid in miss
+            success[arm][cid] = ok
+        stats["success_ci95"] = wilson(stats["success"], stats["n"])
+        results[arm] = stats
+    names = list(arms)
+    only = {
+        a: sum(success[a][c] and not success[b][c] for c in cases)
+        for a, b in (names, names[::-1])
+    }
+    return {
+        "arms": results,
+        "retrieval_miss": miss,
+        "paired": {"only": only, "mcnemar_p": round(mcnemar(*only.values()), 4)},
+    }
+
+
+def sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def load_rows(path):
+    return {r["id"]: r for r in json.loads(Path(path).read_text())["rows"]}
+
+
+def write_json(path, data, exclusive=False):
+    text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    if exclusive:
+        with Path(path).open("x") as f:
+            f.write(text)
+        return
+    tmp = Path(path).with_suffix(".tmp")
+    tmp.write_text(text)
+    tmp.replace(path)
+
+
+def write_packet(out, reports, dev, cases, lines, seed=SEED):
+    out = Path(out)
+    require(not (out / "packet.json").exists(), f"Packet exists in {out}")
+    arms = {name: load_rows(path) for name, path in reports.items()}
+    packet, key = build_packet(arms, cases, lines, seed)
+    key["files"] = {str(p): sha256(p) for p in [*reports.values(), dev]}
+    key["reports"] = {name: str(p) for name, p in reports.items()}
+    key["dev"] = str(dev)
+    out.mkdir(parents=True, exist_ok=True)
+    write_json(out / "packet.json", packet, exclusive=True)
+    write_json(out / "key.json", key, exclusive=True)
+    return packet
+
+
+def load_judgments(out):
+    out = Path(out)
+    digest = sha256(out / "packet.json")
+    path = out / "judgments.json"
+    if not path.exists():
+        return {"packet_sha256": digest, "items": {}}
+    judgments = json.loads(path.read_text())
+    require(judgments["packet_sha256"] == digest, "Judgments belong to another packet")
+    return judgments
+
+
+def run_grade(out, ask=input, show=print):
+    out = Path(out)
+    packet = json.loads((out / "packet.json").read_text())
+    judgments = load_judgments(out)
+    grade(
+        packet,
+        judgments,
+        ask,
+        show,
+        lambda: write_json(out / "judgments.json", judgments),
+    )
+    left = len(pending(packet, judgments))
+    show(f"\n{len(packet['items']) - left}/{len(packet['items'])} graded.")
+
+
+def write_scores(out, cases):
+    out = Path(out)
+    require(not (out / "scores.json").exists(), f"Scores exist in {out}")
+    packet = json.loads((out / "packet.json").read_text())
+    key = json.loads((out / "key.json").read_text())
+    for path, digest in key["files"].items():
+        require(sha256(path) == digest, f"Changed since the packet was built: {path}")
+    judgments = load_judgments(out)
+    arms = {name: load_rows(p) for name, p in key["reports"].items()}
+    result = score(packet, key, judgments, arms, cases)
+    result["inputs"] = {**key["files"], "packet": judgments["packet_sha256"],
+                        "judgments": sha256(out / "judgments.json")}  # fmt: skip
+    write_json(out / "scores.json", result, exclusive=True)
+    return result
+
+
+def main():
+    from .answer import evidence
+    from .evaluation import DEV, load_dev
+    from .retrieval import corpus
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=["packet", "grade", "score"])
+    parser.add_argument("--dir", type=Path, default=DIR)
+    args = parser.parse_args()
+    cases = {c["id"]: c for c in load_dev()}
+    try:
+        if args.command == "packet":
+            reports = {name: ROOT / p for name, p in ARMS.items()}
+            lines = evidence(corpus(layout="context"))
+            packet = write_packet(args.dir, reports, DEV, cases, lines)
+            print(f"{len(packet['items'])} items written to {args.dir}")
+        elif args.command == "grade":
+            run_grade(args.dir)
+        else:
+            print(json.dumps(write_scores(args.dir, cases), indent=2))
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from None

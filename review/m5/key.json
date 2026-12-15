@@ -1,0 +1,417 @@
+{
+  "seed": 20261215,
+  "items": {
+    "R01": {
+      "case": "D013",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R02": {
+      "case": "D015",
+      "arms": [
+        "verifier-v3"
+      ]
+    },
+    "R03": {
+      "case": "D048",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R04": {
+      "case": "D033",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R05": {
+      "case": "D030",
+      "arms": [
+        "verifier-v3"
+      ]
+    },
+    "R06": {
+      "case": "D024",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R07": {
+      "case": "D047",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R08": {
+      "case": "D019",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R09": {
+      "case": "D049",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R10": {
+      "case": "D018",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R11": {
+      "case": "D010",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R12": {
+      "case": "D008",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R13": {
+      "case": "D026",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R14": {
+      "case": "D009",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R15": {
+      "case": "D005",
+      "arms": [
+        "verifier-v3"
+      ]
+    },
+    "R16": {
+      "case": "D023",
+      "arms": [
+        "verifier-v3"
+      ]
+    },
+    "R17": {
+      "case": "D002",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R18": {
+      "case": "D045",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R19": {
+      "case": "D028",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R20": {
+      "case": "D031",
+      "arms": [
+        "verifier-v3"
+      ]
+    },
+    "R21": {
+      "case": "D030",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R22": {
+      "case": "D034",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R23": {
+      "case": "D017",
+      "arms": [
+        "verifier-v3"
+      ]
+    },
+    "R24": {
+      "case": "D003",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R25": {
+      "case": "D046",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R26": {
+      "case": "D027",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R27": {
+      "case": "D044",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R28": {
+      "case": "D023",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R29": {
+      "case": "D004",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R30": {
+      "case": "D001",
+      "arms": [
+        "verifier-v3"
+      ]
+    },
+    "R31": {
+      "case": "D004",
+      "arms": [
+        "verifier-v3"
+      ]
+    },
+    "R32": {
+      "case": "D043",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R33": {
+      "case": "D027",
+      "arms": [
+        "verifier-v3"
+      ]
+    },
+    "R34": {
+      "case": "D003",
+      "arms": [
+        "verifier-v3"
+      ]
+    },
+    "R35": {
+      "case": "D018",
+      "arms": [
+        "verifier-v3"
+      ]
+    },
+    "R36": {
+      "case": "D017",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R37": {
+      "case": "D007",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R38": {
+      "case": "D014",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R39": {
+      "case": "D012",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R40": {
+      "case": "D006",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R41": {
+      "case": "D031",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R42": {
+      "case": "D019",
+      "arms": [
+        "verifier-v3"
+      ]
+    },
+    "R43": {
+      "case": "D032",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R44": {
+      "case": "D050",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R45": {
+      "case": "D021",
+      "arms": [
+        "verifier-v3"
+      ]
+    },
+    "R46": {
+      "case": "D033",
+      "arms": [
+        "verifier-v3"
+      ]
+    },
+    "R47": {
+      "case": "D028",
+      "arms": [
+        "verifier-v3"
+      ]
+    },
+    "R48": {
+      "case": "D020",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R49": {
+      "case": "D029",
+      "arms": [
+        "verifier-v3"
+      ]
+    },
+    "R50": {
+      "case": "D049",
+      "arms": [
+        "verifier-v3"
+      ]
+    },
+    "R51": {
+      "case": "D022",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R52": {
+      "case": "D011",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R53": {
+      "case": "D008",
+      "arms": [
+        "verifier-v3"
+      ]
+    },
+    "R54": {
+      "case": "D026",
+      "arms": [
+        "verifier-v3"
+      ]
+    },
+    "R55": {
+      "case": "D021",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R56": {
+      "case": "D022",
+      "arms": [
+        "verifier-v3"
+      ]
+    },
+    "R57": {
+      "case": "D006",
+      "arms": [
+        "verifier-v3"
+      ]
+    },
+    "R58": {
+      "case": "D005",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R59": {
+      "case": "D002",
+      "arms": [
+        "verifier-v3"
+      ]
+    },
+    "R60": {
+      "case": "D016",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R61": {
+      "case": "D015",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R62": {
+      "case": "D001",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R63": {
+      "case": "D024",
+      "arms": [
+        "verifier-v3"
+      ]
+    },
+    "R64": {
+      "case": "D014",
+      "arms": [
+        "verifier-v3"
+      ]
+    },
+    "R65": {
+      "case": "D029",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R66": {
+      "case": "D025",
+      "arms": [
+        "baseline"
+      ]
+    },
+    "R67": {
+      "case": "D011",
+      "arms": [
+        "verifier-v3"
+      ]
+    }
+  },
+  "files": {
+    "/home/sadfrog/projects/fastapi-docs-qa/results/dev-rerank-semantic-baseline.json": "377331fc5d1c401e77db710bab1ee941faea4861ad0608512b4a86cb248bd492",
+    "/home/sadfrog/projects/fastapi-docs-qa/results/dev-clause-fusion-verified-v3.json": "858c9098841a3a446a6a48357cb8a6bfd4af152ad3af62550a81202e6224e658",
+    "/home/sadfrog/projects/fastapi-docs-qa/data/dev.jsonl": "754637dfed379d6a2ff1b47edac5e292d58254009c6a7594409247ca3e6dbabe"
+  },
+  "reports": {
+    "baseline": "/home/sadfrog/projects/fastapi-docs-qa/results/dev-rerank-semantic-baseline.json",
+    "verifier-v3": "/home/sadfrog/projects/fastapi-docs-qa/results/dev-clause-fusion-verified-v3.json"
+  },
+  "dev": "/home/sadfrog/projects/fastapi-docs-qa/data/dev.jsonl"
+}
