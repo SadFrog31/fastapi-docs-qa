@@ -104,37 +104,49 @@ class GenerationTests(unittest.TestCase):
     def test_local_model_receives_only_question_and_visible_evidence(self):
         import json
 
+        from fastapi_docs_qa import ollama
         from fastapi_docs_qa.answer import qwen
 
-        with patch("fastapi_docs_qa.answer.HTTPConnection") as factory:
-            connection = factory.return_value
-            reply = connection.getresponse.return_value
-            reply.status = 200
-            reply.read.return_value = json.dumps(
+        tags = {
+            "models": [
                 {
-                    "done": True,
-                    "message": {
-                        "content": json.dumps(
-                            {
-                                "action": "answer",
-                                "claims": [{"text": "Use a model", "ref": "body:3-3"}],
-                            }
-                        )
-                    },
+                    "name": ollama.MODEL,
+                    "digest": ollama.DIGEST,
+                    "details": {"format": "gguf"},
                 }
-            ).encode()
+            ]
+        }
+        reply = {
+            "done": True,
+            "message": {
+                "content": json.dumps(
+                    {
+                        "action": "answer",
+                        "claims": [{"text": "Use a model", "ref": "body:3-3"}],
+                    }
+                )
+            },
+        }
+        with patch(
+            "fastapi_docs_qa.ollama.request", side_effect=[tags, reply]
+        ) as request:
             self.assertEqual(
                 generate("What is needed?", self.rows, qwen)["action"], "answer"
             )
-            factory.assert_called_once_with("127.0.0.1", 11434, timeout=120)
-            body = json.loads(connection.request.call_args.args[2])
-            self.assertEqual(
-                json.loads(body["messages"][1]["content"]),
-                {"question": "What is needed?", "evidence": evidence(self.rows)},
-            )
-            reply.read.return_value = b"{}"
+        path, payload = request.call_args.args
+        self.assertEqual(path, "/api/chat")
+        self.assertEqual(payload["model"], ollama.MODEL)
+        self.assertEqual(
+            json.loads(payload["messages"][1]["content"]),
+            {"question": "What is needed?", "evidence": evidence(self.rows)},
+        )
+        with patch("fastapi_docs_qa.ollama.request", side_effect=[tags, {}]):
             self.assertEqual(generate("What?", self.rows, qwen)["action"], "error")
-            connection.close.assert_called()
+        with patch(
+            "fastapi_docs_qa.ollama.request",
+            side_effect=ollama.OllamaError("transport_unavailable"),
+        ):
+            self.assertEqual(generate("What?", self.rows, qwen)["action"], "error")
 
     def test_review_checks_citations_even_before_grading(self):
         from fastapi_docs_qa.evaluation import load_dev

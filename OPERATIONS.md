@@ -46,6 +46,7 @@ JSON metrics reset on restart. Each API route reports lifetime HTTP status count
 | 503 with busy worker | Another request owns the worker | Honor `Retry-After` and reduce concurrency. |
 | 504 followed by 503 | The original job is still running | Check `busy` and wait for completion. Review p95 before changing the deadline. |
 | 500 | Processing failed | Locate the request ID, check readiness and reproduce with a non-sensitive example. |
+| Qwen answers return `error` | Ollama unreachable, wrong model or digest | Run `qa model check`. From WSL with Ollama on Windows, set `QA_OLLAMA_TRANSPORT=windows`. Never pull or retag models to make the check pass. |
 
 To fall back from dense to BM25, run the base `docker compose up --build -d --wait` and confirm the engine at `/ready`. Stop with `docker compose down`.
 

@@ -13,6 +13,7 @@ COMMANDS = {
     "answer": ("answer", "Ask, evaluate, summarize or review cited answers"),
     "labels": ("evaluation", "Check and review development labels"),
     "feedback": ("feedback", "Summarize stored ratings"),
+    "model": ("ollama", "Check the local Ollama model (model check)"),
     "serve": (None, "Run the HTTP service on loopback (one worker)"),
 }
 
