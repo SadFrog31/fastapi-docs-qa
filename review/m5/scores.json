@@ -1,0 +1,63 @@
+{
+  "mode": "subset",
+  "note": "Estimates: rule outcomes and the retrieval-miss census are exact; unsampled reviewable responses take the arm's sampled pass rate.",
+  "arms": {
+    "baseline": {
+      "known_success": 2,
+      "sample": {
+        "success": 6,
+        "n": 14,
+        "unsampled": 22,
+        "ci95": [
+          0.2138,
+          0.6741
+        ]
+      },
+      "estimated_success": 17.4,
+      "retrieval_miss": {
+        "success": 0,
+        "n": 6
+      }
+    },
+    "verifier-v3": {
+      "known_success": 8,
+      "sample": {
+        "success": 6,
+        "n": 10,
+        "unsampled": 14,
+        "ci95": [
+          0.3127,
+          0.8318
+        ]
+      },
+      "estimated_success": 22.4,
+      "retrieval_miss": {
+        "success": 0,
+        "n": 6
+      }
+    }
+  },
+  "retrieval_miss": [
+    "D009",
+    "D013",
+    "D025",
+    "D030",
+    "D032",
+    "D034"
+  ],
+  "paired": {
+    "questions": 14,
+    "only": {
+      "baseline": 2,
+      "verifier-v3": 2
+    },
+    "mcnemar_p": 1.0
+  },
+  "inputs": {
+    "results/dev-rerank-semantic-baseline.json": "377331fc5d1c401e77db710bab1ee941faea4861ad0608512b4a86cb248bd492",
+    "results/dev-clause-fusion-verified-v3.json": "858c9098841a3a446a6a48357cb8a6bfd4af152ad3af62550a81202e6224e658",
+    "data/dev.jsonl": "754637dfed379d6a2ff1b47edac5e292d58254009c6a7594409247ca3e6dbabe",
+    "packet": "eafbcb3f5ca98d466ed2597d5017bea00bb7860e975d5c3ea3929b632490ec3d",
+    "judgments": "a9cbf19fc11072d6e0d0e8c26b4a3a90fa9c3c2f61d722afa28384d5c04906f7"
+  }
+}

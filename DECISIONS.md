@@ -73,7 +73,7 @@ Review checks correctness before showing cited lines for support. Score all case
 
 ### Current development baseline
 
-We removed the external-topic veto, the quantity filter and its semantic bypass, and the topic-specific clarification table. Short questions still receive the generic prompt when the existing identifier and overlap checks allow it. Retrieval and line scoring remain unchanged. Both selectors answered six unsupported questions. For example, D035 retrieved upload types without establishing a byte threshold. The [current results](README.md#current-development-baseline) measure action selection and evidence overlap. Human judgments are pending.
+We removed the external-topic veto, the quantity filter and its semantic bypass, and the topic-specific clarification table. Short questions still receive the generic prompt when the existing identifier and overlap checks allow it. Retrieval and line scoring remain unchanged. Both selectors answered six unsupported questions. For example, D035 retrieved upload types without establishing a byte threshold. The [current results](README.md#current-development-baseline) measure action selection and evidence overlap. See the [human review results](#human-review-results) for answer quality.
 
 ### Guided extraction (historical)
 
@@ -93,7 +93,7 @@ Review these misses in the semantic report. D005 favored form encoding over the 
 
 ## Evidence verification
 
-**Outcome: the verifier failed its targets, so the semantic baseline stays the default.** It remains available as an opt-in strict mode (`--model verified`, `QA_VERIFY=1`). All results are development runs on the 50 labels. Human review is pending.
+**Outcome: the verifier failed its targets, so the semantic baseline stays the default.** It remains available as an opt-in strict mode (`--model verified`, `QA_VERIFY=1`). All results are development runs on the 50 labels. See the [human review results](#human-review-results) for graded answer quality.
 
 **Method.** [verify.py](src/fastapi_docs_qa/verify.py) keeps retrieval and the semantic candidate lines unchanged. The pinned local Qwen model lists the facts the question asks for and, for each, the evidence keys that state it, and then picks answer, clarify or decline. Code enforces the contract. Unknown keys count as no support. An answer must support every fact or it becomes a decline. A clarification is 1–300 characters. The answer text quotes the cited lines. Each row records a `verifier` trace. The prompt names no development case.
 
@@ -149,6 +149,32 @@ The other 33 responses are scored by rule, as in the action score. A decline suc
 One item (R01, the first in the packet) was graded in full mode before the subset was drawn. It lies inside the subset, and the draw does not read judgments. The packet was rebuilt only to make the key's paths relative and is byte-identical. The full 67-item review remains possible with `qa review grade --all`. The sample is small (20 baseline and 11 verifier items), so the intervals are wide.
 
 **Limits.** There is one grader, who knows both systems. Blinding is partial: the baseline's eight clarifications share one generic text, and v3's single clarification is specific. The defaults do not change in M5. Any change waits for the design freeze.
+
+## Human review results
+
+The owner graded all 31 subset items on 2026-12-15 and left no notes. Scores are in [scores.json](review/m5/scores.json) and the judgments in [judgments.json](review/m5/judgments.json). These are development results from a single grader.
+
+| | Baseline | Verifier v3 |
+|---|---:|---:|
+| Retrieval-miss questions passed (census) | 0/6 | 0/6 |
+| Sampled reviewable responses passed | 6/14 (43%, CI 21–67%) | 6/10 (60%, CI 31–83%) |
+| Sampled answers correct | 6/11 | 6/9 |
+| Sampled clarifications that resolve the ambiguity | 0/3 | 0/1 |
+| Exact rule-scored successes | 2 | 8 |
+| **Estimated success out of 50** | **17.4** (about 13–23) | **22.4** (about 18–26) |
+| Paired, sampled questions: passed only by this arm | 2 | 2 |
+
+The ranges apply the Wilson interval of the sampled rate to the unsampled responses. They are approximate. McNemar on the 14 sampled questions gives p = 1.0.
+
+**Findings.**
+- **The action score overstated quality.** The baseline matched the expected action on 44/50 questions, but an estimated 17 of 50 responses are correct, supported and cited.
+- **Answers on missing evidence are wrong.** All six baseline answers on the retrieval misses were graded incorrect. v3 declined five of them, which counts as a false decline, and answered D030 incorrectly. Neither arm can succeed there without better retrieval.
+- **No clarification passed.** That includes v3's specific D049 question.
+- **The estimate favors v3, but the evidence is weak.** v3 scores 22.4 against 17.4. The ranges overlap, and the paired sample shows no difference (2 against 2). Most of v3's advantage comes from declining unanswerable questions by rule.
+
+**Post-hoc observation: the support question did not discriminate.** Every graded answer was marked supported (27/27). Both arms answer by quoting the cited lines verbatim, so “every claim supported by its cited lines?” is true by construction. Correctness carried all the signal. Future reviews of extractive answers should ask whether the cited lines answer the question, not whether they back the quoted text. The frozen protocol was not changed for this review.
+
+**Decision.** The default stays the semantic baseline, as fixed in the protocol. Before the design freeze (M7), improve retrieval for the six misses and clarification quality. Neither arm passed a miss question or a sampled clarification.
 
 ## Service behavior
 

@@ -1,0 +1,160 @@
+{
+  "packet_sha256": "eafbcb3f5ca98d466ed2597d5017bea00bb7860e975d5c3ea3929b632490ec3d",
+  "items": {
+    "R01": {
+      "correct": false,
+      "supported": true,
+      "note": ""
+    },
+    "R02": {
+      "correct": true,
+      "supported": true,
+      "note": ""
+    },
+    "R05": {
+      "correct": false,
+      "supported": true,
+      "note": ""
+    },
+    "R07": {
+      "correct": false,
+      "supported": null,
+      "note": ""
+    },
+    "R09": {
+      "correct": false,
+      "supported": null,
+      "note": ""
+    },
+    "R10": {
+      "correct": true,
+      "supported": true,
+      "note": ""
+    },
+    "R12": {
+      "correct": true,
+      "supported": true,
+      "note": ""
+    },
+    "R14": {
+      "correct": false,
+      "supported": true,
+      "note": ""
+    },
+    "R16": {
+      "correct": true,
+      "supported": true,
+      "note": ""
+    },
+    "R21": {
+      "correct": false,
+      "supported": true,
+      "note": ""
+    },
+    "R22": {
+      "correct": false,
+      "supported": true,
+      "note": ""
+    },
+    "R26": {
+      "correct": false,
+      "supported": true,
+      "note": ""
+    },
+    "R28": {
+      "correct": false,
+      "supported": true,
+      "note": ""
+    },
+    "R29": {
+      "correct": true,
+      "supported": true,
+      "note": ""
+    },
+    "R30": {
+      "correct": true,
+      "supported": true,
+      "note": ""
+    },
+    "R31": {
+      "correct": true,
+      "supported": true,
+      "note": ""
+    },
+    "R33": {
+      "correct": true,
+      "supported": true,
+      "note": ""
+    },
+    "R35": {
+      "correct": true,
+      "supported": true,
+      "note": ""
+    },
+    "R37": {
+      "correct": false,
+      "supported": true,
+      "note": ""
+    },
+    "R38": {
+      "correct": false,
+      "supported": true,
+      "note": ""
+    },
+    "R43": {
+      "correct": false,
+      "supported": true,
+      "note": ""
+    },
+    "R44": {
+      "correct": false,
+      "supported": null,
+      "note": ""
+    },
+    "R48": {
+      "correct": true,
+      "supported": true,
+      "note": ""
+    },
+    "R49": {
+      "correct": false,
+      "supported": true,
+      "note": ""
+    },
+    "R50": {
+      "correct": false,
+      "supported": null,
+      "note": ""
+    },
+    "R53": {
+      "correct": false,
+      "supported": true,
+      "note": ""
+    },
+    "R61": {
+      "correct": true,
+      "supported": true,
+      "note": ""
+    },
+    "R62": {
+      "correct": true,
+      "supported": true,
+      "note": ""
+    },
+    "R64": {
+      "correct": false,
+      "supported": true,
+      "note": ""
+    },
+    "R65": {
+      "correct": false,
+      "supported": true,
+      "note": ""
+    },
+    "R66": {
+      "correct": false,
+      "supported": true,
+      "note": ""
+    }
+  }
+}

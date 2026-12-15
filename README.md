@@ -4,7 +4,7 @@ Developers maintaining an older API need answers that match their installed vers
 
 ## Project overview
 
-On 34 answerable development questions, hybrid retrieval with clause-based rank fusion reached **86.76% mean recall@5**, up from 69.12% for BM25 on identical passages. The final quotes touched 31 of 44 required evidence spans. Human review of answer quality is pending.
+On 34 answerable development questions, hybrid retrieval with clause-based rank fusion reached **86.76% mean recall@5**, up from 69.12% for BM25 on identical passages. The final quotes touched 31 of 44 required evidence spans. A blinded human review of a 31-item subset estimates that only about 17 of 50 baseline responses are fully correct; see [human review results](DECISIONS.md#human-review-results).
 
 ```text
 Web UI / CLI → BM25 + Nomic → rank fusion → clause-based rank fusion
@@ -79,7 +79,7 @@ qa answer review
 
 The default semantic pipeline touched every required span on 22/34 answerable questions. BM25 defaults to guided extraction. The table uses the same hybrid retrieval with clause scoring for both selectors.
 
-**Human review is pending.** Semantic selection produced 40 answers and 8 generic clarifications. A citation can point to a real line while failing to establish the requested fact. The action score gives credit for choosing to clarify even when the prompt may be too vague.
+**Human review (subset of 31 items, one grader).** The action score overstates quality. An estimated 17.4/50 baseline responses are correct, supported and cited, against 22.4/50 for strict mode. The ranges overlap. All six answers on retrieval misses were wrong. See [human review results](DECISIONS.md#human-review-results). Semantic selection produced 40 answers and 8 generic clarifications. A citation can point to a real line while failing to establish the requested fact. The action score gives credit for choosing to clarify even when the prompt may be too vague.
 
 **Strict mode (experimental, opt-in).** A local Qwen check can require cited evidence for every requested fact before it answers. Run `qa answer ask --model verified` or start the dense service with `QA_VERIFY=1`. Both need the [local Ollama setup](DECISIONS.md#generation-and-review). In development it declined 8/8 unanswerable questions but met only 33/50 expected actions, with 10 false declines, so the default is unchanged. See [evidence verification](DECISIONS.md#evidence-verification).
 
