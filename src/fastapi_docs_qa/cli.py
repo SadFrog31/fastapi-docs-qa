@@ -13,6 +13,8 @@ COMMANDS = {
     "answer": ("answer", "Ask, evaluate, summarize or review cited answers"),
     "review": ("review", "Build, grade and score the blinded answer review"),
     "labels": ("evaluation", "Check and review development labels"),
+    "freeze": ("freeze", "Write or check the design freeze manifest"),
+    "heldout": ("heldout", "Run the frozen held-out evaluation once (M8)"),
     "feedback": ("feedback", "Summarize stored ratings"),
     "model": ("ollama", "Check the local Ollama model (model check)"),
     "serve": (None, "Run the HTTP service on loopback (one worker)"),

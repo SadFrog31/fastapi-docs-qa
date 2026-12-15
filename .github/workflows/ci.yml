@@ -41,6 +41,13 @@ jobs:
         run: uv run --no-sync qa retrieval fetch
       - name: Replay saved BM25 reports
         run: uv run --no-sync python scripts/replay.py
+      - name: Check the design freeze (after sign-off)
+        run: |
+          if [ -f docs/freeze-manifest.json ]; then
+            uv run --no-sync qa freeze check
+          else
+            echo "No freeze manifest yet; skipped until the owner signs off."
+          fi
 
   ui:
     name: Web UI tests

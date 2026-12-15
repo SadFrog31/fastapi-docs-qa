@@ -299,12 +299,13 @@ def check_context_k(k):
     return k
 
 
-def run_dev(factory, model, k=CONTEXT_K):
+def run_dev(factory, model, k=CONTEXT_K, cases=None):
+    """Answer every case. Held-out callers pass their own validated cases."""
     check_context_k(k)
-    cases = load_dev()
+    cases = load_dev() if cases is None else cases
     require(
         all(c["status"] == "verified" for c in cases),
-        "All development labels must be verified",
+        "All labels must be verified",
     )
     index = factory()
     model = bind_model(index, model)

@@ -34,6 +34,18 @@ ARMS = {
 }
 DIR = ROOT / "review" / "m5"
 ANSWERABLE = ("single", "multi")
+# M5 asked whether claims were supported by their cited lines; for quoted answers
+# that was always true (27/27). New packets ask whether the citations establish
+# the answer. Each packet stores its wording; packets without it use M5's.
+M5_QUESTIONS = {
+    "answer": "All rubric items correct?",
+    "clarify": "Does it resolve the labeled ambiguity?",
+    "supported": "Every claim supported by its cited lines?",
+}
+QUESTIONS = {
+    **M5_QUESTIONS,
+    "supported": "Do the cited lines establish the answer to the question?",
+}
 
 
 def reviewed(row, case):
@@ -83,7 +95,8 @@ def build_packet(arms, cases, lines, seed=SEED):
             }
         )
         key[item] = {"case": body["case"], "arms": merged[digest]["arms"]}
-    return {"seed": seed, "items": items}, {"seed": seed, "items": key}
+    packet = {"seed": seed, "questions": QUESTIONS, "items": items}
+    return packet, {"seed": seed, "items": key}
 
 
 def done(item, judgment):
@@ -132,17 +145,14 @@ def grade(packet, judgments, ask, show, save, only=None):
         show(f"Response ({item['action']}):\n{item['text']}")
         for n, c in enumerate(item["citations"], 1):
             show(f"[{n}] {c['ref']} {c['link']}\n    {c['line']}")
-        question = (
-            "All rubric items correct?"
-            if item["action"] == "answer"
-            else "Does it resolve the labeled ambiguity?"
-        )
+        wording = packet.get("questions", M5_QUESTIONS)
+        question = wording["answer" if item["action"] == "answer" else "clarify"]
         correct = yes_no(ask, question)
         if correct is QUIT:
             return
         supported = None
         if item["action"] == "answer":
-            supported = yes_no(ask, "Every claim supported by its cited lines?")
+            supported = yes_no(ask, wording["supported"])
             if supported is QUIT:
                 return
         note = ask("Note (optional, Enter to skip) ").strip()
@@ -475,27 +485,46 @@ def main():
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["packet", "subset", "grade", "score"])
-    parser.add_argument("--dir", type=Path, default=DIR)
+    parser.add_argument(
+        "--split",
+        choices=["dev", "heldout"],
+        default="dev",
+        help="heldout reviews the private M8 reports; files stay in .private/",
+    )
+    parser.add_argument("--dir", type=Path)
     parser.add_argument(
         "--all", action="store_true", help="Grade every item, not only the subset"
     )
     args = parser.parse_args()
-    cases = {c["id"]: c for c in load_dev()}
     try:
-        if args.command == "packet":
+        if args.split == "heldout":
+            from . import heldout
+
+            cases = {c["id"]: c for c in heldout.load_test(heldout.TEST)}
+            reports = {a: heldout.report_path(heldout.OUT, a) for a in heldout.ARMS}
+            labels, folder = heldout.TEST, args.dir or heldout.PRIVATE / "review"
+        else:
+            cases = {c["id"]: c for c in load_dev()}
             reports = {name: ROOT / p for name, p in ARMS.items()}
+            labels, folder = DEV, args.dir or DIR
+        if args.command == "packet":
             lines = evidence(corpus(layout="context"))
-            packet = write_packet(args.dir, reports, DEV, cases, lines)
-            print(f"{len(packet['items'])} items written to {args.dir}")
+            packet = write_packet(folder, reports, labels, cases, lines)
+            print(f"{len(packet['items'])} items written to {folder}")
         elif args.command == "subset":
-            subset = write_subset(args.dir, cases)
+            require(args.split == "dev", "The held-out protocol grades every response")
+            subset = write_subset(folder, cases)
             print(
                 f"{len(subset['items'])} items from {len(subset['forced'])} "
                 f"retrieval-miss and {len(subset['sampled'])} sampled questions"
             )
         elif args.command == "grade":
-            run_grade(args.dir, all_items=args.all)
+            run_grade(folder, all_items=args.all)
         else:
-            print(json.dumps(write_scores(args.dir, cases), indent=2))
+            result = write_scores(folder, cases)
+            if args.split == "dev":
+                print(json.dumps(result, indent=2))
+            else:  # keep held-out IDs off the terminal log
+                print(f"Scores written to {folder / 'scores.json'}")
     except ValueError as exc:
         raise SystemExit(str(exc)) from None

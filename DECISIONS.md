@@ -8,7 +8,7 @@
 
 **Response review.** First grade factual correctness against every rubric item. Then inspect the cited lines for every material claim, including extra claims. Require both judgments and a valid citation inside retrieved context for an answer to pass. Report each separately. Declining succeeds only for unanswerable requests. A clarification must resolve the labeled ambiguity. Count errors separately and keep them in the denominator. Report false declines on answerable cases and unsupported answers on negatives.
 
-**Split discipline.** Use only human-verified development cases for iteration. The owner writes private test cases with T-prefixed IDs, keeping paraphrase families and repeated facts out of development. Target 100 cases across the same categories. Use `qa labels test-template` once in a new checkout. It refuses to overwrite an existing file. There is no test-set reader here. Agree on thresholds after baselines and freeze the design before any held-out scoring.
+**Split discipline.** Use only human-verified development cases for iteration. The owner writes private test cases with T-prefixed IDs, keeping paraphrase families and repeated facts out of development. Target 100 cases across the same categories. Use `qa labels test-template` once in a new checkout. It refuses to overwrite an existing file. The only test-set reader is the one-time held-out runner (`qa heldout`). It checks the design freeze before it opens the labels, and it reports aggregates only. Agree on thresholds after baselines and freeze the design before any held-out scoring; see the [held-out protocol](docs/protocol.md).
 
 **Complete coverage.** `complete_at_k` returns true when recall reaches 100% and preserves `None` for questions without required evidence.
 

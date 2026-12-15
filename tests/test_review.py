@@ -400,3 +400,36 @@ class SubsetTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WordingTests(unittest.TestCase):
+    def answer_first(self, packet):
+        packet["items"].sort(key=lambda i: i["action"] != "answer")
+        return packet
+
+    def test_new_packets_ask_whether_citations_establish_the_answer(self):
+        packet, _ = build_packet(arms(), CASES, LINES, seed=7)
+        self.assertEqual(packet["questions"], review.QUESTIONS)
+        judgments = {"items": {}}
+        asked = []
+        replies = iter(["yes", "no", "", "quit"])
+        grade(self.answer_first(packet), judgments,
+              lambda p: asked.append(p) or next(replies), lambda *a: None,
+              lambda: None)  # fmt: skip
+        self.assertIn("Do the cited lines establish the answer", asked[1])
+
+    def test_m5_packets_without_wording_keep_the_original_questions(self):
+        packet, _ = build_packet(arms(), CASES, LINES, seed=7)
+        del packet["questions"]
+        asked = []
+        replies = iter(["yes", "yes", "", "quit"])
+        grade(self.answer_first(packet), {"items": {}},
+              lambda p: asked.append(p) or next(replies), lambda *a: None,
+              lambda: None)  # fmt: skip
+        self.assertIn("Every claim supported by its cited lines?", asked[1])
+
+    def test_committed_m5_packet_has_no_wording_field(self):
+        m5 = json.loads(
+            (Path(__file__).parents[1] / "review/m5/packet.json").read_text()
+        )
+        self.assertNotIn("questions", m5)

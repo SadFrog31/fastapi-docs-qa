@@ -59,15 +59,16 @@ def nonempty(value):
     return isinstance(value, str) and bool(value.strip())
 
 
-def validate(case):
+def validate(case, prefix="D"):
     require(
         isinstance(case, dict)
         and set(case) == {"id", "status", "kind", "question", "rubric", "evidence"},
         "Invalid fields",
     )
     require(
-        isinstance(case["id"], str) and re.fullmatch(r"D[0-9]{3}", case["id"]),
-        "Development IDs only",
+        isinstance(case["id"], str)
+        and re.fullmatch(prefix + r"[0-9]{3}", case["id"]) is not None,
+        "Development IDs only" if prefix == "D" else f"Expected {prefix}-prefixed IDs",
     )
     require(case["status"] in ("draft", "verified"), "Invalid status")
     require(nonempty(case["question"]), "Empty question")
