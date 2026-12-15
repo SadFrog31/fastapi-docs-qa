@@ -9,6 +9,20 @@ service = ["fastapi==0.139.2", "uvicorn==0.51.0"]
 test = ["httpx==0.28.1"]
 dense = ["torch==2.13.0", "transformers==5.27.1", "tokenizers==0.23.3"]
 
+[dependency-groups]
+dev = ["ruff==0.17.7", "pyright==1.1.414"]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
 [tool.ruff]
 target-version = "py312"
 
