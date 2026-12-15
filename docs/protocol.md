@@ -1,6 +1,6 @@
 # Held-out evaluation protocol (M8)
 
-**Status: draft, awaiting the owner's sign-off.** After sign-off, `qa freeze write` records [freeze-manifest.json](freeze-manifest.json). From then on, every held-out command refuses to run if a frozen file or pin changes.
+**Status: frozen on 2026-12-15 (`freeze-v1`).** [freeze-manifest.json](freeze-manifest.json) records 31 files and the model and prompt pins at commit `833c7bb`. Every held-out command refuses to run if a frozen file or pin changes, and CI runs `qa freeze check` on every push.
 
 ## Purpose
 
@@ -75,4 +75,4 @@ Only aggregates are published: counts, rates, intervals and test statistics. Per
 
 ## Sign-off
 
-Pending. The owner reviews this protocol and the manifest. After sign-off this line records the date, the manifest commit and the `freeze-v1` tag.
+Signed off by the repository owner on 2026-12-15. The design was frozen at commit `833c7bb`, and the manifest and this sign-off are tagged `freeze-v1`. The held-out cases are written after the freeze.
