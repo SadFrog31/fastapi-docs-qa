@@ -193,3 +193,45 @@ test("feedback retries only after user action and reports expired responses", as
   assert.match($(".feedback").textContent, /expired/i);
   assert.equal(button.disabled, true);
 });
+test("limited Markdown renders safely in answers, previews and headings", async () => {
+  const rich = {
+    line_index: 0,
+    heading: "Raise an `HTTPException`",
+    ref: "response-status-code:60-60",
+    url: source.url,
+    text: [
+      "* A list item with *emphasis*.",
+      "- Dash item",
+      "**bold *x* inside**",
+      "Math 2 * 3 * 4 and snake_case_name stay literal.",
+      "*<img src=x onerror=alert(1)>*",
+    ].join("\n"),
+  };
+  const reply = {
+    action: "answer",
+    text: "* Use *path operation* with **`300 - 399`** codes. [1]",
+    sources: [rich],
+  };
+  const { $, type, send, w } = await mount(() => reply);
+  type("Which codes?");
+  send();
+  await tick();
+  const first = $("#thread article p");
+  assert.equal($("#thread em").textContent, "path operation");
+  assert.equal($("#thread strong code").textContent, "300 - 399");
+  assert.doesNotMatch(first.textContent, /[*`]/);
+  $("#thread button[data-source]").click();
+  assert.equal($("#source-title code").textContent, "HTTPException");
+  assert.doesNotMatch($("#source-title").textContent, /`/);
+  const lines = [...w.document.querySelectorAll("#passage p")];
+  assert.ok(lines[0].classList.contains("item") && lines[0].classList.contains("selected"));
+  assert.equal(lines[0].querySelector("em").textContent, "emphasis");
+  assert.doesNotMatch(lines[0].textContent, /\*/);
+  assert.ok(lines[1].classList.contains("item"));
+  assert.equal(lines[1].textContent, "Dash item");
+  assert.equal(lines[2].querySelector("strong em").textContent, "x");
+  assert.equal(lines[3].querySelector("em"), null);
+  assert.match(lines[3].textContent, /2 \* 3 \* 4 and snake_case_name/);
+  assert.equal($("dialog img"), null);
+  assert.equal(lines[4].querySelector("em").textContent, "<img src=x onerror=alert(1)>");
+});

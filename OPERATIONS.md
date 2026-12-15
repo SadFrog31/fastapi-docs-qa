@@ -60,7 +60,7 @@ QA_BASE_URL=http://127.0.0.1:18080 QA_SHOTS=bm25 npm run test:browser
 Dense answer latency over that session's 11 calls, including 4 fast rejections, was p50 41 ms and p95 1.8 s. That sample is too small to set a deadline. Screenshots of every step are in `output/playwright/<mode>/`, which git ignores. Two viewport captures from dense mode are kept in [docs/screenshots](docs/screenshots).
 
 Findings:
-- Raw Markdown shows in places: single-asterisk emphasis, list bullets and backticks in preview headings. Double-asterisk bold renders.
+- Raw Markdown showed in places: single-asterisk emphasis, list bullets, code inside bold, and backticks in preview headings. **Fixed after the run.** The UI now renders these as text nodes only, and `2 * 3 * 4` stays literal. A UI test covers it, the browser check passed again in both modes, and the screenshots were retaken.
 - The question box's focus ring is faint (12.5% opacity), but the form border also turns teal.
 - A full-page capture draws the sticky composer over the feedback row. A real viewport has no overlap at 1280, 390 or 320 px.
 

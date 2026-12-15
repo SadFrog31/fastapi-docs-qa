@@ -20,27 +20,46 @@ function update() {
   $("#clear").disabled = busy;
 }
 
+// Inline code, **bold** and *emphasis*, as text nodes only: never parsed as HTML.
+// Emphasis must hug its text, so "2 * 3 * 4" stays literal.
+const INLINE = /`([^`]+)`|\*\*(\S(?:.*?\S)?)\*\*|\*([^\s*](?:[^*]*?[^\s*])?)\*/g;
+
 function format(parent, text) {
-  // Support inline code and emphasis without interpreting arbitrary HTML.
-  for (const part of text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g)) {
-    if (part.startsWith("`") && part.endsWith("`") && part.length > 2)
-      parent.append(element("code", part.slice(1, -1)));
-    else if (part.startsWith("**") && part.endsWith("**") && part.length > 4)
-      parent.append(element("strong", part.slice(2, -2)));
-    else parent.append(part);
+  let last = 0;
+  for (const match of text.matchAll(INLINE)) {
+    parent.append(text.slice(last, match.index));
+    const [, code, bold, em] = match;
+    if (code !== undefined) parent.append(element("code", code));
+    else {
+      const node = document.createElement(bold !== undefined ? "strong" : "em");
+      format(node, bold !== undefined ? bold : em);
+      parent.append(node);
+    }
+    last = match.index + match[0].length;
   }
+  parent.append(text.slice(last));
+}
+
+function listItem(line) {
+  // "* item" or "- item"; "**bold" is not a list marker.
+  const marker = line.match(/^\s*[*-]\s+/);
+  return marker ? [true, line.slice(marker[0].length)] : [false, line];
 }
 
 function preview(source, number) {
   $("#source-number").textContent = "Source " + number;
-  $("#source-title").textContent = source.heading || "FastAPI tutorial";
+  const title = $("#source-title");
+  title.replaceChildren();
+  format(title, source.heading || "FastAPI tutorial");
   $("#ref").textContent = source.ref;
   const passage = $("#passage");
   passage.replaceChildren();
   for (const [i, line] of source.text.split("\n").entries()) {
     const p = document.createElement("p");
-    format(p, line);
-    if (i === source.line_index) p.className = "selected";
+    const [item, rest] = listItem(line);
+    format(p, rest);
+    if (item) p.classList.add("item");
+    if (i === source.line_index) p.classList.add("selected");
     passage.append(p);
   }
   $("dialog a").href = source.url;
@@ -73,7 +92,7 @@ function render(turn, result) {
     const match = line.match(/ \[(\d+)\]$/);
     const quote = match ? line.slice(0, match.index) : line;
     const p = document.createElement("p");
-    format(p, quote.replace(/^\* /, ""));
+    format(p, listItem(quote)[1]);
     const source = match && result.sources[Number(match[1]) - 1];
     if (source) {
       const button = element("button", "Source " + match[1]);

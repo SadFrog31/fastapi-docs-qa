@@ -383,6 +383,15 @@ dialog h2 {
   background: #fff0c8;
   border-left: 3px solid #c27124;
 }
+#passage .item {
+  padding-left: 28px;
+  text-indent: -14px;
+}
+#passage .item::before {
+  content: "•";
+  display: inline-block;
+  width: 14px;
+}
 @media (max-width: 700px) {
   .bar {
     padding: 0 16px;
