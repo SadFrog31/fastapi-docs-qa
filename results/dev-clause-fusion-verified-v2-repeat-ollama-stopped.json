@@ -1,0 +1,961 @@
+{
+  "commit": "628c34e0cae200564d191c95d7edea78c88c4b5e",
+  "dev_sha256": "754637dfed379d6a2ff1b47edac5e292d58254009c6a7594409247ca3e6dbabe",
+  "engine": "clause-fusion",
+  "layout": "context",
+  "k": 5,
+  "model": "verified",
+  "verifier": "verifier-v2",
+  "rows": [
+    {
+      "id": "D001",
+      "ranked": [
+        "path-params:106-130",
+        "response-model:68-104",
+        "path-params:124-134",
+        "response-status-code:64-95",
+        "response-model:98-122"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1445.595,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D002",
+      "ranked": [
+        "path-params:219-243",
+        "path-params-numeric-validations:127-162",
+        "path-params:106-130",
+        "path-params:209-215",
+        "path-params:96-110"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1397.788,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D003",
+      "ranked": [
+        "query-params-str-validations:265-269",
+        "query-params:123-182",
+        "query-params-str-validations:143-147",
+        "query-params-str-validations:175-185",
+        "query-params-str-validations:1-15"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 2224.113,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D004",
+      "ranked": [
+        "body-updates:110-114",
+        "body:23-56",
+        "body-fields:1-3",
+        "response-model:278-291",
+        "body:158-166"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1062.6,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D005",
+      "ranked": [
+        "query-params-str-validations:273-306",
+        "header-params:47-85",
+        "handling-errors:179-227",
+        "request-forms:37-67",
+        "header-params:63-91"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1833.699,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D006",
+      "ranked": [
+        "query-params-str-validations:209-221",
+        "query-params-str-validations:371-399",
+        "query-params-str-validations:471-492",
+        "query-params-str-validations:391-405",
+        "query-params-str-validations:405-437"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1323.872,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D007",
+      "ranked": [
+        "path-params-numeric-validations:106-117",
+        "path-params-numeric-validations:104-108",
+        "path-params-numeric-validations:114-129",
+        "path-params:106-130",
+        "response-status-code:42-64"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1074.08,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D008",
+      "ranked": [
+        "body-nested-models:135-173",
+        "body-nested-models:167-191",
+        "body-nested-models:179-205",
+        "body-multiple-params:19-64",
+        "body:60-77"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1716.299,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D009",
+      "ranked": [
+        "body-updates:79-110",
+        "body-updates:57-79",
+        "body-nested-models:167-191",
+        "body-nested-models:179-205",
+        "body-updates:47-63"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1085.548,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D010",
+      "ranked": [
+        "body-nested-models:54-68",
+        "body-nested-models:58-78",
+        "header-params:47-85",
+        "body-fields:48-61",
+        "header-params:63-91"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 759.854,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D011",
+      "ranked": [
+        "body-fields:1-3",
+        "body-fields:48-61",
+        "body-fields:7-40",
+        "body-nested-models:115-125",
+        "body-fields:34-53"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 771.283,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D012",
+      "ranked": [
+        "cookie-params:21-35",
+        "cookie-params:7-29",
+        "handling-errors:120-155",
+        "response-status-code:64-95",
+        "cookie-params:1-3"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 832.887,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D013",
+      "ranked": [
+        "header-params:47-85",
+        "header-params:63-91",
+        "query-params-str-validations:355-385",
+        "header-params:7-29",
+        "cors:68-74"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 594.091,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D014",
+      "ranked": [
+        "header-params:63-91",
+        "header-params:47-85",
+        "middleware:22-48",
+        "response-model:68-104",
+        "cors:23-33"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1099.566,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D015",
+      "ranked": [
+        "response-model:60-66",
+        "response-model:124-130",
+        "response-model:170-180",
+        "dependencies/index:28-60",
+        "response-model:182-190"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1489.658,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D016",
+      "ranked": [
+        "response-status-code:42-64",
+        "first-steps:174-229",
+        "handling-errors:1-20",
+        "response-status-code:1-38",
+        "handling-errors:38-68"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1814.995,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D017",
+      "ranked": [
+        "request-files:47-67",
+        "request-files:69-92",
+        "request-files:144-164",
+        "request-files:174-176",
+        "request-files:21-51"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1605.548,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D018",
+      "ranked": [
+        "handling-errors:38-68",
+        "handling-errors:30-40",
+        "handling-errors:22-24",
+        "body-fields:48-61",
+        "handling-errors:229-247"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1115.195,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D019",
+      "ranked": [
+        "handling-errors:30-40",
+        "handling-errors:38-68",
+        "handling-errors:22-24",
+        "handling-errors:229-247",
+        "handling-errors:175-187"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 169.345,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D020",
+      "ranked": [
+        "dependencies/index:141-155",
+        "dependencies/index:147-163",
+        "dependencies/index:68-105",
+        "first-steps:172-194",
+        "dependencies/index:161-183"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1406.345,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D021",
+      "ranked": [
+        "background-tasks:72-82",
+        "background-tasks:82-86",
+        "background-tasks:42-62",
+        "background-tasks:14-20",
+        "background-tasks:24-46"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1106.774,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D022",
+      "ranked": [
+        "cors:5-15",
+        "cors:7-25",
+        "cors:23-33",
+        "cors:1-3",
+        "cors:35-57"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1691.228,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D023",
+      "ranked": [
+        "first-steps:71-83",
+        "metadata:97-118",
+        "first-steps:61-75",
+        "path-params:82-102",
+        "first-steps:53-57"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1025.845,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D024",
+      "ranked": [
+        "static-files:20-26",
+        "path-params:217-223",
+        "dependencies/index:147-163",
+        "dependencies/index:227-250",
+        "first-steps:113-144"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1126.456,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D025",
+      "ranked": [
+        "query-params:37-70",
+        "query-params:182-187",
+        "query-params-str-validations:78-108",
+        "response-model:236-274",
+        "dependencies/index:28-60"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1623.646,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D026",
+      "ranked": [
+        "response-model:98-122",
+        "response-model:68-104",
+        "response-status-code:64-95",
+        "response-status-code:42-64",
+        "response-status-code:1-38"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 357.682,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D027",
+      "ranked": [
+        "background-tasks:1-12",
+        "response-model:98-122",
+        "request-files:144-164",
+        "response-model:60-66",
+        "request-files:47-67"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 608.832,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D028",
+      "ranked": [
+        "middleware:52-64",
+        "background-tasks:42-62",
+        "background-tasks:24-46",
+        "middleware:1-18",
+        "dependencies/index:141-155"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 956.359,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D029",
+      "ranked": [
+        "body-updates:79-110",
+        "body-updates:110-114",
+        "encoder:9-33",
+        "body-updates:47-63",
+        "body-updates:57-79"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 740.73,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D030",
+      "ranked": [
+        "cookie-params:7-29",
+        "cookie-params:21-35",
+        "response-status-code:64-95",
+        "header-params:63-91",
+        "dependencies/index:105-113"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 391.209,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D031",
+      "ranked": [
+        "cors:23-33",
+        "cors:35-57",
+        "cors:57-64",
+        "cors:5-15",
+        "cookie-params:21-35"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 810.792,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D032",
+      "ranked": [
+        "query-params-str-validations:265-269",
+        "query-params:123-182",
+        "dependencies/index:28-60",
+        "dependencies/index:68-105",
+        "body:75-85"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 316.263,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D033",
+      "ranked": [
+        "request-forms:37-67",
+        "request-forms:1-13",
+        "request-files:47-67",
+        "request-files:112-132",
+        "request-files:130-138"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 832.683,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D034",
+      "ranked": [
+        "body-nested-models:54-68",
+        "body-nested-models:58-78",
+        "metadata:35-53",
+        "body-nested-models:135-173",
+        "body-nested-models:119-161"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 811.731,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D035",
+      "ranked": [
+        "request-files:47-67",
+        "request-files:69-92",
+        "request-files:144-164",
+        "request-files:92-108",
+        "request-files:174-176"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 409.281,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D036",
+      "ranked": [
+        "background-tasks:72-82",
+        "background-tasks:82-86",
+        "background-tasks:1-12",
+        "background-tasks:14-20",
+        "background-tasks:58-74"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 273.058,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D037",
+      "ranked": [
+        "header-params:47-85",
+        "header-params:63-91",
+        "cors:57-64",
+        "cors:23-33",
+        "middleware:22-48"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 119.703,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D038",
+      "ranked": [
+        "middleware:52-64",
+        "cors:66-70",
+        "response-model:68-104",
+        "background-tasks:1-12",
+        "first-steps:61-75"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 83.261,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D039",
+      "ranked": [
+        "response-model:98-122",
+        "response-model:68-104",
+        "response-model:150-158",
+        "body-fields:1-3",
+        "response-model:1-20"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1088.629,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D040",
+      "ranked": [
+        "request-files:144-164",
+        "request-files:130-138",
+        "request-files:1-15",
+        "request-files:47-67",
+        "request-files:168-170"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 100.867,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D041",
+      "ranked": [
+        "body-fields:34-53",
+        "body-updates:13-27",
+        "body-fields:1-3",
+        "request-files:130-138",
+        "response-model:222-234"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 633.912,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D042",
+      "ranked": [
+        "query-params-str-validations:1-15",
+        "query-params-str-validations:391-405",
+        "path-params:247-258",
+        "query-params-str-validations:471-492",
+        "query-params-str-validations:209-221"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 334.36,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D043",
+      "ranked": [
+        "metadata:97-118",
+        "metadata:95-105",
+        "metadata:73-85",
+        "metadata:19-37",
+        "first-steps:71-83"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 77.299,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D044",
+      "ranked": [
+        "metadata:19-37",
+        "body-updates:3-11",
+        "body:60-77",
+        "body:1-17",
+        "handling-errors:120-155"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 82.971,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D045",
+      "ranked": [
+        "response-status-code:83-101",
+        "response-status-code:64-95",
+        "handling-errors:100-118",
+        "handling-errors:120-155",
+        "query-params-str-validations:149-173"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 81.425,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D046",
+      "ranked": [
+        "body-fields:48-61",
+        "body-fields:7-40",
+        "body-fields:5-14",
+        "body-fields:34-53",
+        "query-params-str-validations:449-451"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 77.071,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D047",
+      "ranked": [
+        "query-params-str-validations:273-306",
+        "body-multiple-params:62-97",
+        "body-multiple-params:74-122",
+        "query-params-str-validations:265-269",
+        "query-params-str-validations:310-331"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 78.76,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D048",
+      "ranked": [
+        "dependencies/index:141-155",
+        "dependencies/index:147-163",
+        "background-tasks:24-46",
+        "first-steps:279-303",
+        "background-tasks:16-32"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 84.052,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D049",
+      "ranked": [
+        "header-params:47-85",
+        "body-nested-models:54-68",
+        "header-params:63-91",
+        "dependencies/index:13-26",
+        "response-status-code:64-95"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 78.868,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D050",
+      "ranked": [
+        "first-steps:285-315",
+        "response-model:44-56",
+        "response-model:1-20",
+        "response-model:347-349",
+        "response-model:182-190"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 86.027,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    }
+  ]
+}

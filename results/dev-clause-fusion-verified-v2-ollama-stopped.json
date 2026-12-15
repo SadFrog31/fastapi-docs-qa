@@ -1,0 +1,1150 @@
+{
+  "commit": "628c34e0cae200564d191c95d7edea78c88c4b5e",
+  "dev_sha256": "754637dfed379d6a2ff1b47edac5e292d58254009c6a7594409247ca3e6dbabe",
+  "engine": "clause-fusion",
+  "layout": "context",
+  "k": 5,
+  "model": "verified",
+  "verifier": "verifier-v2",
+  "rows": [
+    {
+      "id": "D001",
+      "ranked": [
+        "path-params:106-130",
+        "response-model:68-104",
+        "path-params:124-134",
+        "response-status-code:64-95",
+        "response-model:98-122"
+      ],
+      "action": "answer",
+      "text": "Because *path operations* are evaluated in order, you need to make sure that the path for `/users/me` is declared before the one for `/users/{user_id}`: [1]\nOtherwise, the path for `/users/{user_id}` would match also for `/users/me`, \"thinking\" that it's receiving a parameter `user_id` with a value of `\"me\"`. [2]",
+      "citations": [
+        "path-params:120-120",
+        "path-params:124-124"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/path-params.md?plain=1#L120-L120",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/path-params.md?plain=1#L124-L124"
+      ],
+      "ms": 5227.649,
+      "verifier": {
+        "version": "verifier-v2",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "The correct order of path operation declarations for `/users/me` and `/users/{user_id}`.",
+            "refs": [
+              "path-params:120-120",
+              "path-params:124-124"
+            ]
+          }
+        ],
+        "candidates": [
+          "path-params:124-124",
+          "path-params:120-120",
+          "response-status-code:65-65",
+          "path-params:116-116"
+        ]
+      }
+    },
+    {
+      "id": "D002",
+      "ranked": [
+        "path-params:219-243",
+        "path-params-numeric-validations:127-162",
+        "path-params:106-130",
+        "path-params:209-215",
+        "path-params:96-110"
+      ],
+      "action": "decline",
+      "text": "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages.",
+      "citations": [],
+      "links": [],
+      "ms": 4871.841,
+      "verifier": {
+        "version": "verifier-v2",
+        "verdict": "decline",
+        "facts": [
+          {
+            "need": "Whether the generated schema indicates that the `file_path` parameter accepts paths containing slashes.",
+            "refs": []
+          }
+        ],
+        "downgraded": false,
+        "candidates": [
+          "path-params:96-96",
+          "path-params:124-124",
+          "path-params:223-223",
+          "path-params:120-120"
+        ]
+      }
+    },
+    {
+      "id": "D003",
+      "ranked": [
+        "query-params-str-validations:265-269",
+        "query-params:123-182",
+        "query-params-str-validations:143-147",
+        "query-params-str-validations:175-185",
+        "query-params-str-validations:1-15"
+      ],
+      "action": "answer",
+      "text": "You can declare that a parameter can accept `None`, but that it's still required. This would force clients to send a value, even if the value is `None`. [1]\nTo do that, you can declare that `None` is a valid type but simply do not declare a default value: [2]\nBut when you want to make a query parameter required, you can just not declare any default value: [3]",
+      "citations": [
+        "query-params-str-validations:267-267",
+        "query-params-str-validations:269-269",
+        "query-params:129-129"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/query-params-str-validations.md?plain=1#L267-L267",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/query-params-str-validations.md?plain=1#L269-L269",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/query-params.md?plain=1#L129-L129"
+      ],
+      "ms": 7139.11,
+      "verifier": {
+        "version": "verifier-v2",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "How to force clients to supply a query argument without choosing a sentinel value (like None) as the default.",
+            "refs": [
+              "query-params-str-validations:267-267",
+              "query-params-str-validations:269-269",
+              "query-params:129-129"
+            ]
+          }
+        ],
+        "candidates": [
+          "query-params-str-validations:9-9",
+          "query-params:129-129",
+          "query-params-str-validations:183-183",
+          "query-params-str-validations:267-267"
+        ]
+      }
+    },
+    {
+      "id": "D004",
+      "ranked": [
+        "body-updates:110-114",
+        "body:23-56",
+        "body-fields:1-3",
+        "response-model:278-291",
+        "body:158-166"
+      ],
+      "action": "answer",
+      "text": "The same as when declaring query parameters, when a model attribute has a default value, it is not required. Otherwise, it is required. Use `None` to make it just optional. [1]\nSo, if you want to receive partial updates that can omit all the attributes, you need to have a model with all the attributes marked as optional (with default values or `None`). [2]",
+      "citations": [
+        "body:36-36",
+        "body-updates:112-112"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/body.md?plain=1#L36-L36",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/body-updates.md?plain=1#L112-L112"
+      ],
+      "ms": 4485.133,
+      "verifier": {
+        "version": "verifier-v2",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "What determines whether the body model requires the optional tax field when omitted?",
+            "refs": [
+              "body:36-36",
+              "body-updates:112-112"
+            ]
+          }
+        ],
+        "candidates": [
+          "body-updates:112-112",
+          "body:36-36",
+          "body:49-49",
+          "body-updates:114-114"
+        ]
+      }
+    },
+    {
+      "id": "D005",
+      "ranked": [
+        "query-params-str-validations:273-306",
+        "header-params:47-85",
+        "handling-errors:179-227",
+        "request-forms:37-67",
+        "header-params:63-91"
+      ],
+      "action": "answer",
+      "text": "When you define a query parameter explicitly with `Query` you can also declare it to receive a list of values, or said in another way, to receive multiple values. [1]\nFor example, to declare a query parameter `q` that can appear multiple times in the URL, you can write: [2]\nThen, with a URL like: [3]\nhttp://localhost:8000/items/?q=foo&q=bar [4]",
+      "citations": [
+        "query-params-str-validations:275-275",
+        "query-params-str-validations:277-277",
+        "query-params-str-validations:281-281",
+        "query-params-str-validations:284-284"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/query-params-str-validations.md?plain=1#L275-L275",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/query-params-str-validations.md?plain=1#L277-L277",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/query-params-str-validations.md?plain=1#L281-L281",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/query-params-str-validations.md?plain=1#L284-L284"
+      ],
+      "ms": 9367.215,
+      "verifier": {
+        "version": "verifier-v2",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "How to receive multiple values for a query parameter named 'q' when the client sends it twice in the URL, without reading a JSON body.",
+            "refs": [
+              "query-params-str-validations:275-275",
+              "query-params-str-validations:277-277",
+              "query-params-str-validations:281-281",
+              "query-params-str-validations:284-284",
+              "query-params-str-validations:287-287",
+              "query-params-str-validations:292-292",
+              "query-params-str-validations:293-293",
+              "query-params-str-validations:294-294",
+              "query-params-str-validations:295-295",
+              "query-params-str-validations:296-296",
+              "query-params-str-validations:297-297",
+              "query-params-str-validations:302-302"
+            ]
+          }
+        ],
+        "candidates": [
+          "request-forms:65-65",
+          "query-params-str-validations:287-287",
+          "query-params-str-validations:277-277",
+          "header-params:63-63"
+        ]
+      }
+    },
+    {
+      "id": "D006",
+      "ranked": [
+        "query-params-str-validations:209-221",
+        "query-params-str-validations:371-399",
+        "query-params-str-validations:471-492",
+        "query-params-str-validations:391-405",
+        "query-params-str-validations:405-437"
+      ],
+      "action": "answer",
+      "text": "Before Pydantic version 2 and before FastAPI 0.100.0, the parameter was called `regex` instead of `pattern`, but it's now deprecated. [1]\nBut know that this is deprecated and it should be updated to use the new parameter `pattern`. 🤓 [2]",
+      "citations": [
+        "query-params-str-validations:211-211",
+        "query-params-str-validations:221-221"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/query-params-str-validations.md?plain=1#L211-L211",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/query-params-str-validations.md?plain=1#L221-L221"
+      ],
+      "ms": 4824.786,
+      "verifier": {
+        "version": "verifier-v2",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "The keyword that replaces the deprecated `regex` option for query validation.",
+            "refs": [
+              "query-params-str-validations:211-211",
+              "query-params-str-validations:221-221"
+            ]
+          }
+        ],
+        "candidates": [
+          "query-params-str-validations:211-211",
+          "query-params-str-validations:395-395",
+          "query-params-str-validations:393-393",
+          "query-params-str-validations:435-435"
+        ]
+      }
+    },
+    {
+      "id": "D007",
+      "ranked": [
+        "path-params-numeric-validations:106-117",
+        "path-params-numeric-validations:104-108",
+        "path-params-numeric-validations:114-129",
+        "path-params:106-130",
+        "response-status-code:42-64"
+      ],
+      "action": "decline",
+      "text": "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages.",
+      "citations": [],
+      "links": [],
+      "ms": 3956.413,
+      "verifier": {
+        "version": "verifier-v2",
+        "verdict": "decline",
+        "facts": [
+          {
+            "need": "The lower bound for a path parameter that must be positive but may be a fraction below one.",
+            "refs": []
+          }
+        ],
+        "downgraded": false,
+        "candidates": [
+          "path-params-numeric-validations:127-127",
+          "path-params:124-124",
+          "path-params:120-120",
+          "path-params-numeric-validations:125-125"
+        ]
+      }
+    },
+    {
+      "id": "D008",
+      "ranked": [
+        "body-nested-models:135-173",
+        "body-nested-models:167-191",
+        "body-nested-models:179-205",
+        "body-multiple-params:19-64",
+        "body:60-77"
+      ],
+      "action": "answer",
+      "text": "So, it will then use the parameter names as keys (field names) in the body, and expect a body like: [1]\n{ [2]\n\"item\": { [3]\n}, [4]",
+      "citations": [
+        "body-multiple-params:39-39",
+        "body-multiple-params:42-42",
+        "body-multiple-params:43-43",
+        "body-multiple-params:48-48"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/body-multiple-params.md?plain=1#L39-L39",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/body-multiple-params.md?plain=1#L42-L42",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/body-multiple-params.md?plain=1#L43-L43",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/body-multiple-params.md?plain=1#L48-L48"
+      ],
+      "ms": 6352.279,
+      "verifier": {
+        "version": "verifier-v2",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "The names to use at the top level of the JSON when accepting 'item' and 'user' as separate models in one request.",
+            "refs": [
+              "body-multiple-params:39-39",
+              "body-multiple-params:42-42",
+              "body-multiple-params:43-43",
+              "body-multiple-params:48-48",
+              "body-multiple-params:49-49"
+            ]
+          }
+        ],
+        "candidates": [
+          "body-nested-models:179-179",
+          "body-multiple-params:62-62",
+          "body-multiple-params:39-39",
+          "body-nested-models:203-203"
+        ]
+      }
+    },
+    {
+      "id": "D009",
+      "ranked": [
+        "body-updates:79-110",
+        "body-updates:57-79",
+        "body-nested-models:167-191",
+        "body-nested-models:179-205",
+        "body-updates:47-63"
+      ],
+      "action": "decline",
+      "text": "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages.",
+      "citations": [],
+      "links": [],
+      "ms": 3849.672,
+      "verifier": {
+        "version": "verifier-v2",
+        "verdict": "decline",
+        "facts": [
+          {
+            "need": "How to keep the top-level item key after removing the second body model.",
+            "refs": []
+          }
+        ],
+        "downgraded": false,
+        "candidates": [
+          "body-updates:75-75",
+          "body-updates:57-57",
+          "body-updates:49-49",
+          "body-updates:92-92"
+        ]
+      }
+    },
+    {
+      "id": "D010",
+      "ranked": [
+        "body-nested-models:54-68",
+        "body-nested-models:58-78",
+        "header-params:47-85",
+        "body-fields:48-61",
+        "header-params:63-91"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1118.588,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "request_failed"
+      }
+    },
+    {
+      "id": "D011",
+      "ranked": [
+        "body-fields:1-3",
+        "body-fields:48-61",
+        "body-fields:7-40",
+        "body-nested-models:115-125",
+        "body-fields:34-53"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 960.054,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D012",
+      "ranked": [
+        "cookie-params:21-35",
+        "cookie-params:7-29",
+        "handling-errors:120-155",
+        "response-status-code:64-95",
+        "cookie-params:1-3"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 875.223,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D013",
+      "ranked": [
+        "header-params:47-85",
+        "header-params:63-91",
+        "query-params-str-validations:355-385",
+        "header-params:7-29",
+        "cors:68-74"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 558.622,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D014",
+      "ranked": [
+        "header-params:63-91",
+        "header-params:47-85",
+        "middleware:22-48",
+        "response-model:68-104",
+        "cors:23-33"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1238.772,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D015",
+      "ranked": [
+        "response-model:60-66",
+        "response-model:124-130",
+        "response-model:170-180",
+        "dependencies/index:28-60",
+        "response-model:182-190"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1482.844,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D016",
+      "ranked": [
+        "response-status-code:42-64",
+        "first-steps:174-229",
+        "handling-errors:1-20",
+        "response-status-code:1-38",
+        "handling-errors:38-68"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1849.648,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D017",
+      "ranked": [
+        "request-files:47-67",
+        "request-files:69-92",
+        "request-files:144-164",
+        "request-files:174-176",
+        "request-files:21-51"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1640.573,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D018",
+      "ranked": [
+        "handling-errors:38-68",
+        "handling-errors:30-40",
+        "handling-errors:22-24",
+        "body-fields:48-61",
+        "handling-errors:229-247"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1080.513,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D019",
+      "ranked": [
+        "handling-errors:30-40",
+        "handling-errors:38-68",
+        "handling-errors:22-24",
+        "handling-errors:229-247",
+        "handling-errors:175-187"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 159.726,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D020",
+      "ranked": [
+        "dependencies/index:141-155",
+        "dependencies/index:147-163",
+        "dependencies/index:68-105",
+        "first-steps:172-194",
+        "dependencies/index:161-183"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1419.803,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D021",
+      "ranked": [
+        "background-tasks:72-82",
+        "background-tasks:82-86",
+        "background-tasks:42-62",
+        "background-tasks:14-20",
+        "background-tasks:24-46"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1014.336,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D022",
+      "ranked": [
+        "cors:5-15",
+        "cors:7-25",
+        "cors:23-33",
+        "cors:1-3",
+        "cors:35-57"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1554.038,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D023",
+      "ranked": [
+        "first-steps:71-83",
+        "metadata:97-118",
+        "first-steps:61-75",
+        "path-params:82-102",
+        "first-steps:53-57"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 960.186,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D024",
+      "ranked": [
+        "static-files:20-26",
+        "path-params:217-223",
+        "dependencies/index:147-163",
+        "dependencies/index:227-250",
+        "first-steps:113-144"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1111.27,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D025",
+      "ranked": [
+        "query-params:37-70",
+        "query-params:182-187",
+        "query-params-str-validations:78-108",
+        "response-model:236-274",
+        "dependencies/index:28-60"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1726.638,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D026",
+      "ranked": [
+        "response-model:98-122",
+        "response-model:68-104",
+        "response-status-code:64-95",
+        "response-status-code:42-64",
+        "response-status-code:1-38"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 387.439,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D027",
+      "ranked": [
+        "background-tasks:1-12",
+        "response-model:98-122",
+        "request-files:144-164",
+        "response-model:60-66",
+        "request-files:47-67"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 655.452,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D028",
+      "ranked": [
+        "middleware:52-64",
+        "background-tasks:42-62",
+        "background-tasks:24-46",
+        "middleware:1-18",
+        "dependencies/index:141-155"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1099.028,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D029",
+      "ranked": [
+        "body-updates:79-110",
+        "body-updates:110-114",
+        "encoder:9-33",
+        "body-updates:47-63",
+        "body-updates:57-79"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 774.084,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D030",
+      "ranked": [
+        "cookie-params:7-29",
+        "cookie-params:21-35",
+        "response-status-code:64-95",
+        "header-params:63-91",
+        "dependencies/index:105-113"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 458.071,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D031",
+      "ranked": [
+        "cors:23-33",
+        "cors:35-57",
+        "cors:57-64",
+        "cors:5-15",
+        "cookie-params:21-35"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 753.998,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D032",
+      "ranked": [
+        "query-params-str-validations:265-269",
+        "query-params:123-182",
+        "dependencies/index:28-60",
+        "dependencies/index:68-105",
+        "body:75-85"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 341.238,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D033",
+      "ranked": [
+        "request-forms:37-67",
+        "request-forms:1-13",
+        "request-files:47-67",
+        "request-files:112-132",
+        "request-files:130-138"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 855.073,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D034",
+      "ranked": [
+        "body-nested-models:54-68",
+        "body-nested-models:58-78",
+        "metadata:35-53",
+        "body-nested-models:135-173",
+        "body-nested-models:119-161"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 873.951,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D035",
+      "ranked": [
+        "request-files:47-67",
+        "request-files:69-92",
+        "request-files:144-164",
+        "request-files:92-108",
+        "request-files:174-176"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 418.712,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D036",
+      "ranked": [
+        "background-tasks:72-82",
+        "background-tasks:82-86",
+        "background-tasks:1-12",
+        "background-tasks:14-20",
+        "background-tasks:58-74"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 369.273,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D037",
+      "ranked": [
+        "header-params:47-85",
+        "header-params:63-91",
+        "cors:57-64",
+        "cors:23-33",
+        "middleware:22-48"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 148.674,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D038",
+      "ranked": [
+        "middleware:52-64",
+        "cors:66-70",
+        "response-model:68-104",
+        "background-tasks:1-12",
+        "first-steps:61-75"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 110.406,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D039",
+      "ranked": [
+        "response-model:98-122",
+        "response-model:68-104",
+        "response-model:150-158",
+        "body-fields:1-3",
+        "response-model:1-20"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 1154.693,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D040",
+      "ranked": [
+        "request-files:144-164",
+        "request-files:130-138",
+        "request-files:1-15",
+        "request-files:47-67",
+        "request-files:168-170"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 90.861,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D041",
+      "ranked": [
+        "body-fields:34-53",
+        "body-updates:13-27",
+        "body-fields:1-3",
+        "request-files:130-138",
+        "response-model:222-234"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 700.03,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D042",
+      "ranked": [
+        "query-params-str-validations:1-15",
+        "query-params-str-validations:391-405",
+        "path-params:247-258",
+        "query-params-str-validations:471-492",
+        "query-params-str-validations:209-221"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 352.43,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D043",
+      "ranked": [
+        "metadata:97-118",
+        "metadata:95-105",
+        "metadata:73-85",
+        "metadata:19-37",
+        "first-steps:71-83"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 85.286,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D044",
+      "ranked": [
+        "metadata:19-37",
+        "body-updates:3-11",
+        "body:60-77",
+        "body:1-17",
+        "handling-errors:120-155"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 89.372,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D045",
+      "ranked": [
+        "response-status-code:83-101",
+        "response-status-code:64-95",
+        "handling-errors:100-118",
+        "handling-errors:120-155",
+        "query-params-str-validations:149-173"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 92.923,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D046",
+      "ranked": [
+        "body-fields:48-61",
+        "body-fields:7-40",
+        "body-fields:5-14",
+        "body-fields:34-53",
+        "query-params-str-validations:449-451"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 120.779,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D047",
+      "ranked": [
+        "query-params-str-validations:273-306",
+        "body-multiple-params:62-97",
+        "body-multiple-params:74-122",
+        "query-params-str-validations:265-269",
+        "query-params-str-validations:310-331"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 82.865,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D048",
+      "ranked": [
+        "dependencies/index:141-155",
+        "dependencies/index:147-163",
+        "background-tasks:24-46",
+        "first-steps:279-303",
+        "background-tasks:16-32"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 78.307,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D049",
+      "ranked": [
+        "header-params:47-85",
+        "body-nested-models:54-68",
+        "header-params:63-91",
+        "dependencies/index:13-26",
+        "response-status-code:64-95"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 83.421,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    },
+    {
+      "id": "D050",
+      "ranked": [
+        "first-steps:285-315",
+        "response-model:44-56",
+        "response-model:1-20",
+        "response-model:347-349",
+        "response-model:182-190"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 85.241,
+      "verifier": {
+        "version": "verifier-v2",
+        "error": "transport_unavailable"
+      }
+    }
+  ]
+}
