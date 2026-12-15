@@ -91,6 +91,41 @@ For other answers, reuse Nomic to rank distinct lines in the five retrieved pass
 
 Review these misses in the semantic report. D005 favored form encoding over the explicit Query rule. D011 found Field usage but missed the import. D027 favored slow processing over spooled uploads. D028 lost the async callable rule when middleware timing dominated. D031 retrieved credentials settings without the wildcard restriction.
 
+## Evidence verification
+
+**Outcome: the verifier failed its targets, so the semantic baseline stays the default.** It remains available as an opt-in strict mode (`--model verified`, `QA_VERIFY=1`). All results are development runs on the 50 labels. Human review is pending.
+
+**Method.** [verify.py](src/fastapi_docs_qa/verify.py) keeps retrieval and the semantic candidate lines unchanged. The pinned local Qwen model lists the facts the question asks for and, for each, the evidence keys that state it, and then picks answer, clarify or decline. Code enforces the contract. Unknown keys count as no support. An answer must support every fact or it becomes a decline. A clarification is 1–300 characters. The answer text quotes the cited lines. Each row records a `verifier` trace. The prompt names no development case.
+
+**Revisions.** We allowed two prompt revisions on development data and committed each prompt before its runs. v1 required verbatim statements, split questions into extra facts, never clarified and failed on three invented keys. v2 accepts facts that follow directly from a stated rule, keeps the user's level of detail, defines when to clarify and treats unknown keys as no support. v3 keeps one fact unless the question asks for several, accepts a deciding rule without the user's names, and clarifies instead of answering several interpretations. The revision budget is used up. No further prompt tuning on development data.
+
+**Targets.** The same targets as the [baseline table](README.md#current-development-baseline): expected action ≥45/50, unanswerable answered ≤1/8, false declines ≤4/34, citations inside retrieved context 100%, spans touched ≥30/44.
+
+| Run | Expected action | Unanswerable answered | False declines (evidence in top 5) | Ambiguous clarified | Spans touched | Errors | p50 / p95 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [Semantic baseline](results/dev-rerank-semantic-baseline.json) | 44/50 | 6/8 | 0/34 | 8/8* | 31/44 | 0 | 0.8 / 2.2 s |
+| [Verifier v1](results/dev-clause-fusion-verified-v1.json) | 29/50 | 0/8 | 11/34 (6) | 0/8 | 25/44 | 3 | 4.5 / 6.9 s |
+| [v1 repeat](results/dev-clause-fusion-verified-v1-repeat.json) | 31/50 | 0/8 | 10/34 (5) | 0/8 | 26/44 | 2 | 4.5 / 6.6 s |
+| [Verifier v2](results/dev-clause-fusion-verified-v2.json) | 32/50 | 0/8 | 11/34 (6) | 1/8 | 25/44 | 0 | 4.1 / 6.2 s |
+| [v2 repeat](results/dev-clause-fusion-verified-v2-repeat.json) | 32/50 | 0/8 | 11/34 (6) | 1/8 | 25/44 | 0 | 4.0 / 6.1 s |
+| [Verifier v3](results/dev-clause-fusion-verified-v3.json) | 33/50 | 0/8 | 10/34 (5) | 1/8 | 27/44 | 0 | 4.2 / 7.3 s |
+| [v3 repeat](results/dev-clause-fusion-verified-v3-repeat.json) | 33/50 | 0/8 | 10/34 (5) | 1/8 | 27/44 | 0 | 4.3 / 10.7 s |
+| [Qwen synthesis only](results/dev-clause-fusion-qwen.json) (reference, one run) | 30/50 | 0/8 | 8/34 (4) | 0/8 | 24/44 | 4 | 2.8 / 4.7 s |
+
+\* The baseline asks one generic question for short queries. It is not a specific clarification. v3's one clarification (D049) was specific: “Do you want to prevent duplicate header values or duplicate body field values?”
+
+v3 met the unanswerable target (0/8) and the citation target (29/29 answers cite retrieved lines, at most four lines). It missed expected action (33/50), false declines (10/34) and spans (27/44). Latency is the nearest-rank percentile over 50 questions, including retrieval, and varies with the GPU.
+
+**Paired comparison.** On expected action, 17 questions were correct only for the baseline and 6 only for v3 (exact McNemar p = 0.035). By kind, v3 was better on unanswerable questions (8/8 against 2/8) and worse on ambiguous (1/8 against 8/8), single (17/24 against 24/24) and multi (7/10 against 10/10). Retrieval rankings were identical across all arms.
+
+**Retrieval split.** 6 of 34 answerable questions lack full evidence in the top five (D009, D013, D025, D030, D032, D034; see [development failures](#development-failures)). v3 declined 5 of them, which may be correct behavior. The baseline answered all 6, probably without full support. The other 5 v3 false declines had the evidence retrieved and are verifier errors. Human review (M5) decides which answers are supported.
+
+**Stability.** Each verifier prompt ran twice. v1 changed 2 of 50 actions between runs. v2 and v3 changed none. A repeat of the Qwen-only reference was stopped before it finished and left no report.
+
+**Invalid runs.** [v2](results/dev-clause-fusion-verified-v2-ollama-stopped.json) and [v2 repeat](results/dev-clause-fusion-verified-v2-repeat-ollama-stopped.json) runs ending in `-ollama-stopped` are kept but excluded. Windows Ollama stopped mid-run, and its log showed a GPU discovery watchdog timeout.
+
+**Next.** Improve retrieval for the six misses before more verifier work. The verifier cannot answer a question whose evidence was never retrieved.
+
 ## Service behavior
 
 Load the pinned context index once per process. A single worker owns SQLite and the model cache. Startup fails on missing or changed pages or unavailable required weights. The service never fetches pages. `GET /health` checks the event loop. `GET /ready` reports the loaded engine and documentation revision, including while busy.

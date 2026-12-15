@@ -21,6 +21,10 @@ docker compose -f compose.yaml -f compose.dense.yaml up --build -d --wait
 
 Use the same file flags for subsequent commands in dense mode. Set `QA_PORT` to change the host port or `QA_TIMEOUT_SECONDS` to change the positive, finite response deadline (default 30). For a [native launch](README.md#local-http-service), use the same deadline and `--no-access-log`.
 
+### Strict mode (experimental)
+
+`QA_VERIFY=1` adds the [evidence verifier](DECISIONS.md#evidence-verification) to semantic answers. It applies only to the dense clause-fusion engine and is ignored with `QA_ENGINE=bm25`. It needs a native launch with the [Nomic setup](DECISIONS.md#local-nomic-setup) and a local Ollama with the pinned model. Compose does not pass `QA_VERIFY`, and the containers cannot reach loopback Ollama. Run `qa model check` first, adding `QA_OLLAMA_TRANSPORT=windows` when the code runs in WSL and Ollama on Windows. Expect about 4 s per answer (p50) and 6–11 s at p95 in development runs, within the default 30 s deadline. A failed verifier call returns 500 without a fallback to the baseline.
+
 ## Verify and observe
 
 ```bash
@@ -46,7 +50,8 @@ JSON metrics reset on restart. Each API route reports lifetime HTTP status count
 | 503 with busy worker | Another request owns the worker | Honor `Retry-After` and reduce concurrency. |
 | 504 followed by 503 | The original job is still running | Check `busy` and wait for completion. Review p95 before changing the deadline. |
 | 500 | Processing failed | Locate the request ID, check readiness and reproduce with a non-sensitive example. |
-| Qwen answers return `error` | Ollama unreachable, wrong model or digest | Run `qa model check`. From WSL with Ollama on Windows, set `QA_OLLAMA_TRANSPORT=windows`. Never pull or retag models to make the check pass. |
+| Qwen answers return `error`, or 500 with `QA_VERIFY=1` | Ollama unreachable, wrong model or digest | Run `qa model check`. From WSL with Ollama on Windows, set `QA_OLLAMA_TRANSPORT=windows`. Never pull or retag models to make the check pass. |
+| Ollama stops mid-run and its log shows “GPU discovery watchdog timed out” | GPU or driver on the Windows host, not the request | Restart Ollama, check the GPU driver and rerun `qa model check`. Keep the partial report, mark it invalid and write the rerun to a new file. |
 
 To fall back from dense to BM25, run the base `docker compose up --build -d --wait` and confirm the engine at `/ready`. Stop with `docker compose down`.
 
