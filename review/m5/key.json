@@ -405,13 +405,13 @@
     }
   },
   "files": {
-    "/home/sadfrog/projects/fastapi-docs-qa/results/dev-rerank-semantic-baseline.json": "377331fc5d1c401e77db710bab1ee941faea4861ad0608512b4a86cb248bd492",
-    "/home/sadfrog/projects/fastapi-docs-qa/results/dev-clause-fusion-verified-v3.json": "858c9098841a3a446a6a48357cb8a6bfd4af152ad3af62550a81202e6224e658",
-    "/home/sadfrog/projects/fastapi-docs-qa/data/dev.jsonl": "754637dfed379d6a2ff1b47edac5e292d58254009c6a7594409247ca3e6dbabe"
+    "results/dev-rerank-semantic-baseline.json": "377331fc5d1c401e77db710bab1ee941faea4861ad0608512b4a86cb248bd492",
+    "results/dev-clause-fusion-verified-v3.json": "858c9098841a3a446a6a48357cb8a6bfd4af152ad3af62550a81202e6224e658",
+    "data/dev.jsonl": "754637dfed379d6a2ff1b47edac5e292d58254009c6a7594409247ca3e6dbabe"
   },
   "reports": {
-    "baseline": "/home/sadfrog/projects/fastapi-docs-qa/results/dev-rerank-semantic-baseline.json",
-    "verifier-v3": "/home/sadfrog/projects/fastapi-docs-qa/results/dev-clause-fusion-verified-v3.json"
+    "baseline": "results/dev-rerank-semantic-baseline.json",
+    "verifier-v3": "results/dev-clause-fusion-verified-v3.json"
   },
-  "dev": "/home/sadfrog/projects/fastapi-docs-qa/data/dev.jsonl"
+  "dev": "data/dev.jsonl"
 }

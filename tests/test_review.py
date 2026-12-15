@@ -4,7 +4,16 @@ import unittest
 from pathlib import Path
 
 from fastapi_docs_qa import review
-from fastapi_docs_qa.review import build_packet, grade, mcnemar, pending, score, wilson
+from fastapi_docs_qa.review import (
+    build_packet,
+    choose_subset,
+    grade,
+    mcnemar,
+    pending,
+    score,
+    score_subset,
+    wilson,
+)
 
 LINES = {f"path-params:{n}-{n}": f"line {n}" for n in range(1, 41)}
 CASES = {
@@ -247,9 +256,13 @@ class FileTests(unittest.TestCase):
             dev.write_text("\n".join(json.dumps(c) for c in CASES.values()))
             before = {p: p.read_bytes() for p in [*reports.values(), dev]}
             out = root / "review"
-            review.write_packet(out, reports, dev, CASES, LINES)
+            review.write_packet(out, reports, dev, CASES, LINES, root=root)
             with self.assertRaises(ValueError):
-                review.write_packet(out, reports, dev, CASES, LINES)
+                review.write_packet(out, reports, dev, CASES, LINES, root=root)
+            key = json.loads((out / "key.json").read_text())
+            self.assertEqual(
+                sorted(key["files"]), ["baseline.json", "dev.jsonl", "verifier-v3.json"]
+            )  # relative to the root, no home directory
             packet = json.loads((out / "packet.json").read_text())
             judgments = review.load_judgments(out)
             replies = []
@@ -258,11 +271,11 @@ class FileTests(unittest.TestCase):
                     ["yes"] + (["yes"] if item["action"] == "answer" else []) + [""]
                 )
             review.run_grade(out, answers(*replies), lambda *a: None)
-            result = review.write_scores(out, CASES)
+            result = review.write_scores(out, CASES, root=root)
             self.assertEqual(result["arms"]["baseline"]["success"], 3)
             self.assertTrue((out / "scores.json").exists())
             with self.assertRaises(ValueError):
-                review.write_scores(out, CASES)  # never overwrite
+                review.write_scores(out, CASES, root=root)  # never overwrite
             self.assertEqual(
                 judgments["packet_sha256"], review.sha256(out / "packet.json")
             )
@@ -270,7 +283,119 @@ class FileTests(unittest.TestCase):
             reports["baseline"].write_text("{}")  # a changed report blocks scoring
             (out / "scores.json").unlink()
             with self.assertRaises(ValueError):
-                review.write_scores(out, CASES)
+                review.write_scores(out, CASES, root=root)
+
+
+def subset_fixture():
+    packet, key = build_packet(arms(), CASES, LINES, seed=7)
+    ids = {v["case"]: [] for v in key["items"].values()}
+    for item, v in key["items"].items():
+        ids[v["case"]].append(item)
+    subset = {
+        "forced": ["D002"],
+        "sampled": ["D001"],
+        "population": ["D001", "D004"],
+        "items": sorted(ids["D002"] + ids["D001"]),
+    }
+    return packet, key, subset
+
+
+class SubsetTests(unittest.TestCase):
+    def test_subset_forces_misses_and_samples_whole_questions(self):
+        _, key = build_packet(arms(), CASES, LINES, seed=7)
+        small = choose_subset(key, ["D002"], size=1, seed=3)
+        self.assertEqual((small["forced"], small["sampled"]), (["D002"], []))
+        self.assertEqual(small["population"], ["D001", "D004"])
+        full = choose_subset(key, ["D002"], size=10, seed=3)
+        self.assertEqual(sorted(full["sampled"]), ["D001", "D004"])
+        self.assertEqual(full["items"], sorted(key["items"]))
+        self.assertEqual(full, choose_subset(key, ["D002"], size=10, seed=3))
+        for chosen in (small, full):
+            cases = set(chosen["forced"] + chosen["sampled"])
+            self.assertEqual(
+                chosen["items"],
+                sorted(i for i, v in key["items"].items() if v["case"] in cases),
+            )
+
+    def test_grade_only_asks_subset_items(self):
+        packet, _, subset = subset_fixture()
+        judgments = {"items": {}}
+        only = set(subset["items"])
+        replies = []
+        for item in packet["items"]:
+            if item["item"] in only:
+                replies += (
+                    ["yes"] + (["yes"] if item["action"] == "answer" else []) + [""]
+                )
+        grade(packet, judgments, answers(*replies), lambda *a: None, lambda: None, only)
+        self.assertEqual(sorted(judgments["items"]), subset["items"])
+        self.assertEqual(pending(packet, judgments, only), [])
+        self.assertEqual(len(pending(packet, judgments)), 2)
+
+    def graded(self, supported=True):
+        packet, key, subset = subset_fixture()
+        actions = {i["item"]: i["action"] for i in packet["items"]}
+        judgments = {"items": {
+            i: {"correct": True,
+                "supported": supported if actions[i] == "answer" else None,
+                "note": ""}
+            for i in subset["items"]
+        }}  # fmt: skip
+        return packet, key, judgments, subset
+
+    def test_estimate_combines_rules_census_and_sample(self):
+        packet, key, judgments, subset = self.graded()
+        out = score_subset(packet, key, judgments, arms(), CASES, subset)
+        base, v3 = out["arms"]["baseline"], out["arms"]["verifier-v3"]
+        self.assertEqual(base["retrieval_miss"], {"success": 1, "n": 1})
+        self.assertEqual(v3["retrieval_miss"], {"success": 0, "n": 1})
+        self.assertEqual(base["sample"], {"success": 1, "n": 1, "unsampled": 1,
+                                          "ci95": list(wilson(1, 1))})  # fmt: skip
+        self.assertEqual(base["estimated_success"], 3.0)
+        self.assertEqual(v3["estimated_success"], 3.0)
+        self.assertEqual(out["paired"], {"questions": 1, "only": {"baseline": 0,
+                         "verifier-v3": 0}, "mcnemar_p": 1.0})  # fmt: skip
+        self.assertEqual(out["mode"], "subset")
+
+    def test_unsupported_sample_lowers_the_estimate(self):
+        packet, key, judgments, subset = self.graded(supported=False)
+        out = score_subset(packet, key, judgments, arms(), CASES, subset)
+        # D002 also fails now (unsupported); D001 sample 0/1 -> 2 reviewable x 0.
+        self.assertEqual(out["arms"]["baseline"]["estimated_success"], 0.0)
+        # v3: D003 decline by rule; D001 sample 0/1.
+        self.assertEqual(out["arms"]["verifier-v3"]["estimated_success"], 1.0)
+
+    def test_subset_scoring_refuses_pending_subset_items(self):
+        packet, key, judgments, subset = self.graded()
+        judgments["items"].pop(subset["items"][0])
+        with self.assertRaises(ValueError):
+            score_subset(packet, key, judgments, arms(), CASES, subset)
+
+    def test_files_flow_grades_and_scores_the_subset(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reports = {}
+            for name, rows in arms().items():
+                p = root / f"{name}.json"
+                p.write_text(json.dumps({"rows": list(rows.values())}))
+                reports[name] = p
+            dev = root / "dev.jsonl"
+            dev.write_text("\n".join(json.dumps(c) for c in CASES.values()))
+            out = root / "review"
+            packet = review.write_packet(out, reports, dev, CASES, LINES, root=root)
+            subset = review.write_subset(out, CASES, size=1, root=root)
+            self.assertEqual(subset["forced"], ["D002"])
+            with self.assertRaises(ValueError):
+                review.write_subset(out, CASES, size=1, root=root)  # frozen
+            actions = {i["item"]: i["action"] for i in packet["items"]}
+            replies = []
+            for item in subset["items"]:
+                replies += (
+                    ["yes"] + (["yes"] if actions[item] == "answer" else []) + [""]
+                )
+            review.run_grade(out, answers(*replies, "quit"), lambda *a: None)
+            result = review.write_scores(out, CASES, root=root)
+            self.assertEqual(result["mode"], "subset")
 
 
 if __name__ == "__main__":

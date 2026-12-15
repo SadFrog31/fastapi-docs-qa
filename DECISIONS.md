@@ -138,6 +138,16 @@ The other 33 responses are scored by rule, as in the action score. A decline suc
 
 `qa review score` refuses incomplete grading or changed inputs. It reports, per arm, success out of 50 with a Wilson 95% interval, correct and supported counts, and success on the six retrieval misses. It adds an exact McNemar test on paired success.
 
+**Subset (owner's choice, fixed before grading).** To cut grading time the owner grades a subset. `qa review subset` writes `review/m5/subset.json` with 31 items. These are every item of the six retrieval-miss questions (7 items) and 14 of the other 36 reviewable questions, drawn whole with seed 20261216 until at least 30 items are chosen. The draw uses only labels, rankings and the key, never a response or a judgment. `qa review grade` then asks only subset items. `qa review score` reports, per arm:
+
+- exact rule outcomes;
+- an exact census of the retrieval misses;
+- the pass rate of sampled reviewable responses with a Wilson 95% interval;
+- an **estimated** success out of 50 that applies that rate to the unsampled reviewable responses;
+- an exact McNemar test on the 14 sampled questions.
+
+One item (R01, the first in the packet) was graded in full mode before the subset was drawn. It lies inside the subset, and the draw does not read judgments. The packet was rebuilt only to make the key's paths relative and is byte-identical. The full 67-item review remains possible with `qa review grade --all`. The sample is small (20 baseline and 11 verifier items), so the intervals are wide.
+
 **Limits.** There is one grader, who knows both systems. Blinding is partial: the baseline's eight clarifications share one generic text, and v3's single clarification is specific. The defaults do not change in M5. Any change waits for the design freeze.
 
 ## Service behavior

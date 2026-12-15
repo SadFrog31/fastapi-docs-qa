@@ -3,8 +3,11 @@
 `packet` merges both arms' answers to answerable questions and clarifications of
 ambiguous ones, drops identical duplicates and shuffles them with a fixed seed.
 The packet shows no arm, timing or trace; the arm mapping lives in a separate key.
-`grade` asks the owner for judgments and saves after each item. `score` refuses
-partial grading or changed inputs, then unblinds.
+`subset` optionally freezes a smaller review: every item of the retrieval-miss
+questions plus a seeded random sample of whole questions. `grade` asks the owner
+for judgments and saves after each item. `score` refuses partial grading or
+changed inputs, then unblinds: in full when every item is graded, otherwise as a
+labeled estimate from the subset.
 
 Everything else is scored by rule, following DECISIONS.md: a decline succeeds only
 on an unanswerable question; an answer to an unanswerable or ambiguous question,
@@ -23,6 +26,8 @@ from typing import Any
 from .evaluation import ROOT, contains, link, require
 
 SEED = 20261215
+SUBSET_SEED = 20261216
+SUBSET_SIZE = 30
 ARMS = {
     "baseline": "results/dev-rerank-semantic-baseline.json",
     "verifier-v3": "results/dev-clause-fusion-verified-v3.json",
@@ -90,11 +95,12 @@ def done(item, judgment):
     )
 
 
-def pending(packet, judgments):
+def pending(packet, judgments, only=None):
     return [
         i["item"]
         for i in packet["items"]
-        if not done(i, judgments["items"].get(i["item"]))
+        if (only is None or i["item"] in only)
+        and not done(i, judgments["items"].get(i["item"]))
     ]
 
 
@@ -110,14 +116,14 @@ def yes_no(ask, prompt):
             return reply == "yes"
 
 
-def grade(packet, judgments, ask, show, save):
+def grade(packet, judgments, ask, show, save, only=None):
     """Ask for each pending item; an item is saved only once it is complete."""
-    todo = set(pending(packet, judgments))
-    total = len(packet["items"])
+    todo = set(pending(packet, judgments, only))
+    total = len(packet["items"]) if only is None else len(only)
     for item in packet["items"]:
         if item["item"] not in todo:
             continue
-        left = len(pending(packet, judgments))
+        left = len(pending(packet, judgments, only))
         show(
             f"\n{item['item']} ({total - left + 1}/{total}) {item['case']} {item['kind']}"
         )
@@ -183,22 +189,36 @@ def outcome(row, case, judgment):
     return ok, judgment["correct"], judgment["supported"], False
 
 
-def score(packet, key, judgments, arms, cases):
-    require(not pending(packet, judgments), "Grading is incomplete")
-    require(key["seed"] == packet["seed"], "Key does not match packet")
-    by_arm: dict[str, dict[str, Any]] = {arm: {} for arm in arms}
-    for item, entry in key["items"].items():
-        for arm in entry["arms"]:
-            by_arm[arm][entry["case"]] = judgments["items"][item]
-    miss = sorted(
+def retrieval_misses(arms, cases):
+    """Answerable questions whose labeled evidence is not all in the top five."""
+    rankings = {
+        json.dumps([r[c]["ranked"] for c in sorted(cases)]) for r in arms.values()
+    }
+    require(len(rankings) == 1, "Arms retrieved different passages")
+    rows = next(iter(arms.values()))
+    return sorted(
         cid
         for cid, case in cases.items()
         if case["kind"] in ANSWERABLE
         and not all(
-            any(contains(p, g) for p in next(iter(arms.values()))[cid]["ranked"])
-            for g in case["evidence"]
+            any(contains(p, g) for p in rows[cid]["ranked"]) for g in case["evidence"]
         )
     )
+
+
+def judged_by_arm(key, judgments, arms):
+    by_arm: dict[str, dict[str, Any]] = {arm: {} for arm in arms}
+    for item, entry in key["items"].items():
+        for arm in entry["arms"]:
+            by_arm[arm][entry["case"]] = judgments["items"].get(item)
+    return by_arm
+
+
+def score(packet, key, judgments, arms, cases):
+    require(not pending(packet, judgments), "Grading is incomplete")
+    require(key["seed"] == packet["seed"], "Key does not match packet")
+    by_arm = judged_by_arm(key, judgments, arms)
+    miss = retrieval_misses(arms, cases)
     results, success = {}, {}
     for arm, rows in arms.items():
         stats: dict[str, Any] = {"n": 0, "success": 0, "correct": 0, "answers_reviewed": 0,
@@ -232,9 +252,98 @@ def score(packet, key, judgments, arms, cases):
         for a, b in (names, names[::-1])
     }
     return {
+        "mode": "full",
         "arms": results,
         "retrieval_miss": miss,
         "paired": {"only": only, "mcnemar_p": round(mcnemar(*only.values()), 4)},
+    }
+
+
+def choose_subset(key, misses, size=SUBSET_SIZE, seed=SUBSET_SEED):
+    """All items of the retrieval-miss questions, then whole questions drawn at
+    random until the item count reaches `size`. Uses no response or judgment."""
+    items: dict[str, list[str]] = {}
+    for item, entry in sorted(key["items"].items()):
+        items.setdefault(entry["case"], []).append(item)
+    forced = sorted(c for c in misses if c in items)
+    population = sorted(c for c in items if c not in forced)
+    order = list(population)
+    random.Random(seed).shuffle(order)
+    total, sampled = sum(len(items[c]) for c in forced), []
+    for case in order:
+        if total >= size:
+            break
+        sampled.append(case)
+        total += len(items[case])
+    chosen = [i for c in forced + sampled for i in items[c]]
+    return {"seed": seed, "size": size, "forced": forced, "sampled": sampled,
+            "population": population, "items": sorted(chosen)}  # fmt: skip
+
+
+def score_subset(packet, key, judgments, arms, cases, subset):
+    """Estimate success out of 50 from rule outcomes, the retrieval-miss census
+    and the sampled pass rate applied to unsampled reviewable responses."""
+    only = set(subset["items"])
+    require(not pending(packet, judgments, only), "Subset grading is incomplete")
+    require(key["seed"] == packet["seed"], "Key does not match packet")
+    by_arm = judged_by_arm(key, judgments, arms)
+    forced, sampled = set(subset["forced"]), set(subset["sampled"])
+    population = set(subset["population"])
+    results, success = {}, {}
+    for arm, rows in arms.items():
+        known, miss_ok, sample_ok, sample_n, unsampled = 0, 0, 0, 0, 0
+        success[arm] = {}
+        for cid, case in cases.items():
+            row = rows[cid]
+            need = reviewed(row, case)
+            if need and cid in population and cid not in sampled:
+                unsampled += 1
+                continue
+            judgment = by_arm[arm].get(cid)
+            require((judgment is not None) == need, f"Key mismatch {cid}")
+            ok = outcome(row, case, judgment)[0]
+            success[arm][cid] = ok
+            if need and cid in sampled:
+                sample_n += 1
+                sample_ok += ok
+            else:
+                known += ok
+            if cid in forced:
+                miss_ok += ok
+        rate = sample_ok / sample_n if sample_n else None
+        estimate = (
+            known + sample_ok + (unsampled * rate if rate is not None else 0)
+            if rate is not None or unsampled == 0
+            else None
+        )
+        results[arm] = {
+            "known_success": known,
+            "sample": {
+                "success": sample_ok,
+                "n": sample_n,
+                "unsampled": unsampled,
+                "ci95": list(wilson(sample_ok, sample_n)),
+            },
+            "estimated_success": None if estimate is None else round(estimate, 1),
+            "retrieval_miss": {"success": miss_ok, "n": len(forced)},
+        }
+    names = list(arms)
+    paired = sorted(sampled)
+    only_ok = {
+        a: sum(success[a][c] and not success[b][c] for c in paired)
+        for a, b in (names, names[::-1])
+    }
+    return {
+        "mode": "subset",
+        "note": "Estimates: rule outcomes and the retrieval-miss census are exact; "
+        "unsampled reviewable responses take the arm's sampled pass rate.",
+        "arms": results,
+        "retrieval_miss": sorted(forced),
+        "paired": {
+            "questions": len(paired),
+            "only": only_ok,
+            "mcnemar_p": round(mcnemar(*only_ok.values()), 4),
+        },
     }
 
 
@@ -257,14 +366,19 @@ def write_json(path, data, exclusive=False):
     tmp.replace(path)
 
 
-def write_packet(out, reports, dev, cases, lines, seed=SEED):
+def relative(path, root):
+    return Path(path).resolve().relative_to(Path(root).resolve()).as_posix()
+
+
+def write_packet(out, reports, dev, cases, lines, seed=SEED, root=ROOT):
+    """Paths in the key are relative to `root`, so the key works in any checkout."""
     out = Path(out)
     require(not (out / "packet.json").exists(), f"Packet exists in {out}")
     arms = {name: load_rows(path) for name, path in reports.items()}
     packet, key = build_packet(arms, cases, lines, seed)
-    key["files"] = {str(p): sha256(p) for p in [*reports.values(), dev]}
-    key["reports"] = {name: str(p) for name, p in reports.items()}
-    key["dev"] = str(dev)
+    key["files"] = {relative(p, root): sha256(p) for p in [*reports.values(), dev]}
+    key["reports"] = {name: relative(p, root) for name, p in reports.items()}
+    key["dev"] = relative(dev, root)
     out.mkdir(parents=True, exist_ok=True)
     write_json(out / "packet.json", packet, exclusive=True)
     write_json(out / "key.json", key, exclusive=True)
@@ -282,31 +396,72 @@ def load_judgments(out):
     return judgments
 
 
-def run_grade(out, ask=input, show=print):
+def load_inputs(out, root):
+    out = Path(out)
+    key = json.loads((out / "key.json").read_text())
+    for path, digest in key["files"].items():
+        require(
+            sha256(Path(root) / path) == digest,
+            f"Changed since the packet was built: {path}",
+        )
+    arms = {name: load_rows(Path(root) / p) for name, p in key["reports"].items()}
+    return key, arms
+
+
+def write_subset(out, cases, size=SUBSET_SIZE, seed=SUBSET_SEED, root=ROOT):
+    out = Path(out)
+    require(not (out / "subset.json").exists(), f"Subset exists in {out}")
+    key, arms = load_inputs(out, root)
+    subset = choose_subset(key, retrieval_misses(arms, cases), size, seed)
+    subset["packet_sha256"] = sha256(out / "packet.json")
+    write_json(out / "subset.json", subset, exclusive=True)
+    return subset
+
+
+def load_subset(out):
+    path = Path(out) / "subset.json"
+    if not path.exists():
+        return None
+    subset = json.loads(path.read_text())
+    require(
+        subset["packet_sha256"] == sha256(Path(out) / "packet.json"),
+        "Subset belongs to another packet",
+    )
+    return subset
+
+
+def run_grade(out, ask=input, show=print, all_items=False):
+    """Grade the frozen subset when one exists, unless all_items is set."""
     out = Path(out)
     packet = json.loads((out / "packet.json").read_text())
     judgments = load_judgments(out)
+    subset = None if all_items else load_subset(out)
+    only = None if subset is None else set(subset["items"])
     grade(
         packet,
         judgments,
         ask,
         show,
         lambda: write_json(out / "judgments.json", judgments),
+        only,
     )
-    left = len(pending(packet, judgments))
-    show(f"\n{len(packet['items']) - left}/{len(packet['items'])} graded.")
+    total = len(packet["items"]) if only is None else len(only)
+    left = len(pending(packet, judgments, only))
+    show(f"\n{total - left}/{total} graded.")
 
 
-def write_scores(out, cases):
+def write_scores(out, cases, root=ROOT):
+    """Full scores when every item is graded, otherwise the subset estimate."""
     out = Path(out)
     require(not (out / "scores.json").exists(), f"Scores exist in {out}")
     packet = json.loads((out / "packet.json").read_text())
-    key = json.loads((out / "key.json").read_text())
-    for path, digest in key["files"].items():
-        require(sha256(path) == digest, f"Changed since the packet was built: {path}")
+    key, arms = load_inputs(out, root)
     judgments = load_judgments(out)
-    arms = {name: load_rows(p) for name, p in key["reports"].items()}
-    result = score(packet, key, judgments, arms, cases)
+    subset = load_subset(out)
+    if pending(packet, judgments) and subset is not None:
+        result = score_subset(packet, key, judgments, arms, cases, subset)
+    else:
+        result = score(packet, key, judgments, arms, cases)
     result["inputs"] = {**key["files"], "packet": judgments["packet_sha256"],
                         "judgments": sha256(out / "judgments.json")}  # fmt: skip
     write_json(out / "scores.json", result, exclusive=True)
@@ -319,8 +474,11 @@ def main():
     from .retrieval import corpus
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["packet", "grade", "score"])
+    parser.add_argument("command", choices=["packet", "subset", "grade", "score"])
     parser.add_argument("--dir", type=Path, default=DIR)
+    parser.add_argument(
+        "--all", action="store_true", help="Grade every item, not only the subset"
+    )
     args = parser.parse_args()
     cases = {c["id"]: c for c in load_dev()}
     try:
@@ -329,8 +487,14 @@ def main():
             lines = evidence(corpus(layout="context"))
             packet = write_packet(args.dir, reports, DEV, cases, lines)
             print(f"{len(packet['items'])} items written to {args.dir}")
+        elif args.command == "subset":
+            subset = write_subset(args.dir, cases)
+            print(
+                f"{len(subset['items'])} items from {len(subset['forced'])} "
+                f"retrieval-miss and {len(subset['sampled'])} sampled questions"
+            )
         elif args.command == "grade":
-            run_grade(args.dir)
+            run_grade(args.dir, all_items=args.all)
         else:
             print(json.dumps(write_scores(args.dir, cases), indent=2))
     except ValueError as exc:
