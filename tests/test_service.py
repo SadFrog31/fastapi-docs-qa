@@ -31,6 +31,8 @@ def index():
 
 
 class AsyncTests(unittest.IsolatedAsyncioTestCase):
+    timer: asyncio.TimerHandle
+
     async def asyncSetUp(self):
         # Keep test timers advancing in sandboxes that block asyncio socket wakeups.
         loop = asyncio.get_running_loop()

@@ -18,6 +18,7 @@ except FileNotFoundError:
     raise SystemExit(
         f"Missing {DATA / 'sources.json'}. Run from the project checkout or set QA_ROOT."
     ) from None
+TEST_SLOTS = 100
 KINDS = {"single": 1, "multi": 2, "unanswerable": 0, "ambiguous": 0}
 ACTIONS = {
     "single": "answer",
@@ -40,6 +41,7 @@ def span(value):
         else None
     )
     require(match is not None, "Expected page:start-end")
+    assert match is not None  # narrowed by require() above
     page, first, last = match.groups()
     require(page in SOURCE["pages"], "Page outside corpus")
     require(
@@ -247,7 +249,7 @@ def main():
         path = DATA.parent / ".private" / "test.jsonl"
         path.parent.mkdir(mode=0o700, exist_ok=True)
         with path.open("x") as file:
-            for n in range(1, 101):
+            for n in range(1, TEST_SLOTS + 1):
                 print(
                     json.dumps(
                         {
@@ -261,7 +263,7 @@ def main():
                     ),
                     file=file,
                 )
-        print("Created empty slots", n, path)
+        print("Created empty slots", TEST_SLOTS, path)
 
 
 if __name__ == "__main__":

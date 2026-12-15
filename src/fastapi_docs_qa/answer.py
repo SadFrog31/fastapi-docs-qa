@@ -10,6 +10,7 @@ from http.client import HTTPConnection, HTTPException
 from pathlib import Path
 from statistics import mean
 from time import perf_counter
+from typing import Any
 
 from .evaluation import (
     ACTIONS,
@@ -74,7 +75,7 @@ def terms(text):
     }
 
 
-def extract(question, lines):
+def extract(question, lines) -> dict[str, Any]:
     """Select up to two distinct cleaned lines, breaking ties in retrieval order."""
     query = terms(question)
     options = []
@@ -109,7 +110,7 @@ RULE = re.compile(
 )
 
 
-def guided(question, lines, *, limit=3):
+def guided(question, lines, *, limit=3) -> dict[str, Any]:
     """Select cited lines using query overlap and identifiers."""
     decline = {"action": "decline", "text": DECLINE}
     query = terms(question)
@@ -167,7 +168,7 @@ class Semantic:
         self.encode = encode
         self.cache = {}
 
-    def __call__(self, question, lines):
+    def __call__(self, question, lines) -> dict[str, Any]:
         decision = guided(question, lines, limit=4)
         if decision["action"] != "answer" or len(lines) == 1:
             return decision
@@ -198,7 +199,7 @@ class Semantic:
         for ref, line in lines.items():
             refs.setdefault(line, ref)
         scores = {line: relevance(line) for line in unique}
-        ranked = sorted(unique, key=scores.get, reverse=True)
+        ranked = sorted(unique, key=lambda line: scores[line], reverse=True)
         return {
             "action": "answer",
             "claims": [
@@ -219,7 +220,7 @@ def bind_model(index, model):
     return model
 
 
-def response(action, text, refs=()):
+def response(action, text, refs=()) -> dict[str, Any]:
     return {
         "action": action,
         "text": text,
@@ -228,7 +229,7 @@ def response(action, text, refs=()):
     }
 
 
-def generate(question, passages, model=extract):
+def generate(question, passages, model=extract) -> dict[str, Any]:
     require(0 < len(question.strip()) <= 512, "Provide a question of 1–512 characters")
     lines = evidence(passages)
     if not lines:
@@ -432,6 +433,7 @@ Use one to four concise claims. Each must be fully supported by its cited line."
             isinstance(message, dict) and isinstance(message.get("content"), str),
             "Invalid model output",
         )
+        assert isinstance(message, dict)  # narrowed by require() above
         return json.loads(message["content"])
     finally:
         conn.close()

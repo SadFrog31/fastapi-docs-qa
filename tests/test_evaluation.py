@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 from fastapi_docs_qa import evaluation as ev
@@ -97,7 +98,7 @@ class Development(unittest.TestCase):
 
 class Grading(unittest.TestCase):
     def test_citation_and_correctness_independent(self):
-        row = {
+        row: dict[str, Any] = {
             "ranked": ["body:20-25"],
             "action": "answer",
             "text": "Example",
@@ -120,18 +121,23 @@ class Grading(unittest.TestCase):
             ev.score(fixture(), **(row | {"correct": 1}))
 
     def test_decline_and_error(self):
-        row = {"ranked": [], "action": "decline", "text": "Unknown.", "citations": []}
+        row: dict[str, Any] = {
+            "ranked": [],
+            "action": "decline",
+            "text": "Unknown.",
+            "citations": [],
+        }
         self.assertTrue(ev.score(fixture("unanswerable"), **row)["success"])
         self.assertFalse(ev.score(fixture("ambiguous"), **row)["success"])
         self.assertFalse(ev.score(fixture(), **row)["success"])
         self.assertFalse(
-            ev.score(fixture("unanswerable"), **(row | {"action": "error"}))["success"]
+            ev.score(fixture("unanswerable"), **{**row, "action": "error"})["success"]
         )
         with self.assertRaises(ValueError):
-            ev.score(fixture(), **(row | {"citations": ["body:1-2"]}))
+            ev.score(fixture(), **{**row, "citations": ["body:1-2"]})
 
     def test_clarification(self):
-        row = {
+        row: dict[str, Any] = {
             "ranked": [],
             "action": "clarify",
             "text": "Which interface?",

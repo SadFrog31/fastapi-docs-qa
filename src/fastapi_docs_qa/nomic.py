@@ -89,6 +89,8 @@ def load_encoder(path):
     # GGUF encodes word starts with U+2581. WordPiece marks continuations.
     vocab = {}
     for i, t in enumerate(tokens):
+        if not isinstance(t, str):
+            raise TypeError("Invalid vocabulary token")
         word = (
             t
             if t.startswith("[") and t.endswith("]")

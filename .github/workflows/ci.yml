@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.11.29"
+
+jobs:
+  python:
+    name: Lint, types, tests and BM25 replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: "3.12"
+      - name: Install locked dependencies (no dense model packages)
+        run: uv sync --locked --extra service --extra test
+      - name: Ruff
+        run: |
+          uv run --no-sync ruff check .
+          uv run --no-sync ruff format --check .
+      - name: Pyright
+        run: uv run --no-sync pyright
+      - name: Unit tests
+        run: uv run --no-sync python -m unittest -v
+      - name: Fetch the pinned tutorial pages (digest-verified)
+        run: uv run --no-sync qa retrieval fetch
+      - name: Replay saved BM25 reports
+        run: uv run --no-sync python scripts/replay.py
+
+  ui:
+    name: Web UI tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  docker:
+    name: Docker image and API smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      QA_PORT: "18080"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: "3.12"
+      - name: Fetch the pinned tutorial pages (digest-verified)
+        run: |
+          uv sync --locked
+          uv run --no-sync qa retrieval fetch
+      - name: Build and start the BM25 service
+        run: docker compose up --build -d --wait
+      - name: Smoke test the API
+        run: |
+          base="http://127.0.0.1:${QA_PORT}"
+          curl -fsS "$base/health"
+          curl -fsS "$base/ready" | tee ready.json
+          python3 -c "import json; assert json.load(open('ready.json'))['engine'] == 'bm25'"
+          curl -fsS "$base/v1/answers" --json '{"question":"What does HTTP status code 204 mean?"}' | tee answer.json
+          python3 -c "import json; r = json.load(open('answer.json')); assert r['action'] == 'answer' and r['citations'], r"
+          curl -fsS -o /dev/null "$base/"
+          curl -fsS -o /dev/null "$base/assets/app.js"
+      - name: Service logs
+        if: always()
+        run: docker compose logs --tail 50 qa
+      - name: Stop
+        if: always()
+        run: docker compose down

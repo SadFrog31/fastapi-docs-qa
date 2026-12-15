@@ -202,7 +202,7 @@ def normalized(vectors, count, dim=None):
 
 
 class Dense:
-    def __init__(self, rows, encode):
+    def __init__(self, rows: list[Passage], encode):
         require(bool(rows), "Empty corpus")
         self.rows = rows
         self.encode = encode

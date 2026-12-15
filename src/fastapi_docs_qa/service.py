@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 from functools import partial
 from pathlib import Path
 from time import perf_counter
-from typing import Literal
+from typing import Any, Literal, cast
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -97,7 +97,7 @@ class Failure(BaseModel):
     error: Error
 
 
-ERRORS = {
+ERRORS: dict[int | str, dict[str, Any]] = {
     status: {"model": Failure, "description": description}
     for status, description in (
         (400, "Malformed request body"),
@@ -128,9 +128,11 @@ class Worker:
 
     def run(self, payload):
         if isinstance(payload, Search):
-            return Results(
-                engine=self.engine,
-                hits=search_results(self.index, payload.question, payload.k),
+            return Results.model_validate(
+                {
+                    "engine": self.engine,
+                    "hits": search_results(self.index, payload.question, payload.k),
+                }
             )
         refs = self.index.search(payload.question, 5)
         hits = [self.passages[r] for r in refs]
@@ -156,11 +158,14 @@ class Worker:
         return Answer(engine=self.engine, sources=sources, **result)
 
     def close(self):
-        lexical = self.index.lexical if self.engine == CLAUSE_FUSION else self.index
+        # Clause fusion wraps BM25; the BM25 index owns the SQLite connection.
+        lexical = cast(Any, getattr(self.index, "lexical", self.index))
         lexical.db.close()
 
 
-def create_app(engine=CLAUSE_FUSION, *, timeout=30, feedback_path=feedback.DEFAULT_DB):
+def create_app(
+    engine=CLAUSE_FUSION, *, timeout: float = 30, feedback_path=feedback.DEFAULT_DB
+):
     if not math.isfinite(timeout) or timeout <= 0:
         raise ValueError("QA_TIMEOUT_SECONDS must be positive and finite")
     engine = canonical(engine)

@@ -56,4 +56,4 @@ class Hybrid:
             for ref, score in fuse([(hits, 1), (lexical_hits, LEXICAL_WEIGHT)]).items():
                 if i == 0 or ref in scores:
                     scores[ref] = scores.get(ref, 0) + score
-        return sorted(scores, key=scores.get, reverse=True)[:k]
+        return sorted(scores, key=lambda ref: scores[ref], reverse=True)[:k]
