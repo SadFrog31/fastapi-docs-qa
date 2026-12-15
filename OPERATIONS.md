@@ -40,6 +40,30 @@ Expect 200 from each route. Check the engine and documentation revision in readi
 
 JSON metrics reset on restart. Each API route reports lifetime HTTP status counts and nearest-rank p50 and p95 in milliseconds over its latest 256 calls, including errors. Empty windows return null. Check status counts alongside percentiles because fast rejections can lower latency. Actions count successful answer requests, including declines and clarifications. They do not measure correctness.
 
+### Live check
+
+`scripts/live_check.py` checks a running service with the standard library only. It covers health, readiness and engine, search links, answer citation/link/source alignment, the request ID, the metrics count and the error contract: 400 encoding, 422 JSON, length, `k` and extra fields, 404 feedback and route. It never stores a rating. With `--logs` and `--request-id` it confirms the log has the answer's request ID and not the question. `npm run test:browser` takes `QA_BASE_URL`, `QA_WIDTHS` and `QA_SHOTS`. It fails on console errors, page errors, failed requests, responses of 400 or above, and horizontal overflow. It also runs a keyboard-only flow (Tab to the question, Enter, Tab to a source, Enter, Escape) that checks visible focus and focus return.
+
+```bash
+QA_PORT=18080 docker compose up --build -d --wait
+.venv/bin/python scripts/live_check.py --base http://127.0.0.1:18080 --engine bm25
+QA_BASE_URL=http://127.0.0.1:18080 QA_SHOTS=bm25 npm run test:browser
+```
+
+**Run on 2026-12-15 (WSL2, Docker 29.1.3, Chromium from playwright-core 1.61.1):**
+
+| Mode | API checks | Logs | Browser | Startup |
+|---|---|---|---|---|
+| BM25 | 13/13 pass | pass | 1280, 390, 320 px pass | container healthy 17 s after `up --build`, image cached; service 16 ms |
+| Dense (clause fusion) | 13/13 pass | pass | 1280, 390 px pass | container healthy 164 s after `up --build`, including the dense image build; indexing 57.9 s |
+
+Dense answer latency over that session's 11 calls, including 4 fast rejections, was p50 41 ms and p95 1.8 s. That sample is too small to set a deadline. Screenshots of every step are in `output/playwright/<mode>/`, which git ignores. Two viewport captures from dense mode are kept in [docs/screenshots](docs/screenshots).
+
+Findings:
+- Raw Markdown shows in places: single-asterisk emphasis, list bullets and backticks in preview headings. Double-asterisk bold renders.
+- The question box's focus ring is faint (12.5% opacity), but the form border also turns teal.
+- A full-page capture draws the sticky composer over the feedback row. A real viewport has no overlap at 1280, 390 or 320 px.
+
 ## Triage
 
 | Signal | Likely cause | Response |
