@@ -26,6 +26,8 @@ from .evaluation import (
 )
 from .hybrid import ALIASES, CLAUSE_FUSION, canonical, clauses
 from .retrieval import STOP, build, corpus, normalized
+from .verify import VERSION as VERIFIER
+from .verify import Verified
 
 DECLINE = (
     "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages."
@@ -212,6 +214,12 @@ class Semantic:
 
 
 def bind_model(index, model):
+    if model is Verified:
+        require(
+            hasattr(index, "dense"),
+            "Verified selection requires --engine clause-fusion",
+        )
+        return Verified(Semantic(index.dense.encode))
     if model is Semantic:
         require(
             hasattr(index, "dense"),
@@ -294,14 +302,16 @@ def run_dev(factory, model):
         start = perf_counter()
         ranked = index.search(question, 5)
         result = generate(question, [passages[r] for r in ranked], model)
-        rows.append(
-            {
-                "id": case["id"],
-                "ranked": ranked,
-                **result,
-                "ms": round(1000 * (perf_counter() - start), 3),
-            }
-        )
+        row = {
+            "id": case["id"],
+            "ranked": ranked,
+            **result,
+            "ms": round(1000 * (perf_counter() - start), 3),
+        }
+        trace = getattr(model, "last", None)
+        if trace is not None:
+            row["verifier"] = trace
+        rows.append(row)
     return rows
 
 
@@ -459,7 +469,9 @@ def main():
     parser.add_argument(
         "--engine", choices=["bm25", CLAUSE_FUSION, *ALIASES], default=CLAUSE_FUSION
     )
-    parser.add_argument("--model", choices=["extract", "guided", "semantic", "qwen"])
+    parser.add_argument(
+        "--model", choices=["extract", "guided", "semantic", "verified", "qwen"]
+    )
     parser.add_argument(
         "--output", type=Path, help="Report file to read or write (default: results/)"
     )
@@ -467,9 +479,13 @@ def main():
     args.engine = canonical(args.engine)
     if args.model is None:
         args.model = "semantic" if args.engine == CLAUSE_FUSION else "guided"
-    model = {"extract": extract, "guided": guided, "semantic": Semantic, "qwen": qwen}[
-        args.model
-    ]
+    model = {
+        "extract": extract,
+        "guided": guided,
+        "semantic": Semantic,
+        "verified": Verified,
+        "qwen": qwen,
+    }[args.model]
 
     def factory():
         return build(args.engine, "context")
@@ -504,6 +520,8 @@ def main():
             "k": 5,
             "model": args.model,
         }
+        if args.model == "verified":
+            config["verifier"] = VERIFIER
         if args.command == "evaluate":
             require(
                 not path.exists(), f"Report exists at {path}. Move it before rerunning."

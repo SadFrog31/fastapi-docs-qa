@@ -24,6 +24,7 @@ from .evaluation import SOURCE, contains, span
 from .hybrid import CLAUSE_FUSION, canonical
 from .metrics import Metrics, Observe
 from .retrieval import build, search_results
+from .verify import Verified
 
 RECENT_LIMIT = 256
 
@@ -121,9 +122,12 @@ class Worker:
     def __init__(self, engine):
         self.engine = engine
         self.index = build(engine, "context")
-        self.model = bind_model(
-            self.index, Semantic if engine == CLAUSE_FUSION else guided
+        # QA_VERIFY=1 adds the local-model evidence check (experimental, needs Ollama).
+        verify = os.environ.get("QA_VERIFY") == "1"
+        selector = (
+            (Verified if verify else Semantic) if engine == CLAUSE_FUSION else guided
         )
+        self.model = bind_model(self.index, selector)
         self.passages = {p.ref: p for p in self.index.rows}
 
     def run(self, payload):

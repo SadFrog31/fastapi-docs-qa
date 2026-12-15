@@ -150,7 +150,7 @@ def check():
     }
 
 
-def chat(messages, *, options, response_format="json"):
+def chat(messages, *, options, response_format: str | dict = "json"):
     """Verify the pinned model, then return the assistant message content."""
     verify_model(request("/api/tags"))
     result = request(
