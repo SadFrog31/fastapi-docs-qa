@@ -74,7 +74,11 @@ For optional synthesis use `python3 answer.py ask --engine bm25 --model qwen "Ho
 
 Review checks correctness before showing cited lines for support. Score all cases, including errors. A matching action or valid citation alone cannot establish success. Try the [citation exercise](answer_exercise.py) with `python3 answer_exercise.py`.
 
-### Guided extraction
+### Current development baseline
+
+We removed the external-topic veto, the quantity filter and its semantic bypass, and the topic-specific clarification table. Short questions still receive the generic prompt when the existing identifier and overlap checks allow it. Retrieval and line scoring remain unchanged. Both selectors answered six unsupported questions. For example, D035 retrieved upload types without establishing a byte threshold. The [current results](README.md#current-development-baseline) measure action selection and evidence overlap. Human judgments are pending.
+
+### Guided extraction (historical)
 
 We tuned these rules on development questions. Decline requests about deployment state, forecasts and benchmarks. For quantities require a number next to the requested unit. For short questions ask a topic-specific clarification unless the wording supplies a concrete identifier or measurement. Prefer lines with identifiers, rule language and additional query terms. Return up to three lines. These heuristics may reject valid questions or miss unfamiliar wording.
 
@@ -84,7 +88,7 @@ Five cases to inspect in the guided report are D001 (a path example displaced or
 
 ### Semantic line selection
 
-We kept the four action and citation targets and required at least 30/44 labeled spans touched with at most four quoted lines per answer. Retrieval stayed fixed. The guided overlap check can use four lines. Declines, clarifications and explicit quantity checks bypass semantic ranking.
+In the historical run we kept the four action and citation targets and required at least 30/44 labeled spans touched with at most four quoted lines per answer. Retrieval stayed fixed. The guided overlap check can use four lines. Declines and clarifications bypass semantic ranking. The historical run also bypassed it for explicit quantity checks.
 
 For other answers, reuse Nomic to rank distinct lines in the five retrieved passages. Weight the full question 75% and its most similar clause 25%, using the full question alone when there are no clauses. Add 0.04 for rule wording and 0.05 for a shared number. Keep up to four lines within 0.10 of the highest score. Cache line vectors in memory during the run. We chose the weights and cutoff on development data after trying cosine alone, clause scoring and page diversity.
 

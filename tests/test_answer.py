@@ -209,30 +209,23 @@ class GuidedTests(unittest.TestCase):
             "body:4-4": "The response body contains the user ID.",
         }
 
-    def test_quantity_needs_relevant_measurement(self):
-        self.assertEqual(
-            self.model("How many bytes does the response cache hold?", self.lines)[
-                "action"
-            ],
-            "decline",
-        )
-        result = self.model(
-            "How many seconds does the cache store responses?", self.lines
-        )
+    def test_written_numbers_are_eligible_for_selection(self):
+        lines = {"body:3-3": "The cache stores responses for sixty seconds."}
+        result = self.model("How many seconds does the cache store responses?", lines)
         self.assertEqual(result["action"], "answer")
-        self.assertIn("60 seconds", result["claims"][0]["text"])
+        self.assertIn("sixty seconds", result["claims"][0]["text"])
 
-    def test_local_state_and_predictions_are_out_of_scope(self):
-        for question in (
-            "Which response does our deployed cache return?",
-            "When will the next release change the response cache?",
-        ):
-            self.assertEqual(self.model(question, self.lines)["action"], "decline")
+    def test_benchmark_word_does_not_veto_matching_evidence(self):
+        lines = {"body:3-3": "The benchmark measures response cache latency."}
+        result = self.model("What does the response cache benchmark measure?", lines)
+        self.assertEqual(result["action"], "answer")
+        self.assertEqual(result["claims"][0]["ref"], "body:3-3")
 
-    def test_short_question_gets_focused_clarification(self):
-        out = self.model("Where does this ID belong?", self.lines)
-        self.assertEqual(out["action"], "clarify")
-        self.assertIn("path", out["text"])
+    def test_short_questions_share_a_generic_prompt(self):
+        first = self.model("Which ID?", self.lines)
+        second = self.model("Which response?", self.lines)
+        self.assertEqual(first["action"], "clarify")
+        self.assertEqual(first, second)
 
     def test_unknown_topic_and_named_api(self):
         self.assertEqual(
@@ -359,22 +352,30 @@ class SemanticTests(unittest.TestCase):
             ],
         )
 
-    def test_preserves_nonanswers_and_quantity_constraint(self):
+    def test_nonanswers_skip_encoding(self):
         from answer import Semantic
 
         encode = Mock()
         model = Semantic(encode)
-        lines = {
-            "body:3-3": "The cache stores responses for 60 seconds.",
-            "body:4-4": "A cache stores responses.",
-        }
-        self.assertEqual(
-            model("How much memory does the cache use?", lines)["action"], "decline"
-        )
+        lines = {"body:3-3": "The cache stores responses.", "body:4-4": "A cache."}
         self.assertEqual(model("Which response?", lines)["action"], "clarify")
+        self.assertEqual(model("How do planes fly?", lines)["action"], "decline")
         encode.assert_not_called()
-        result = model("How many seconds does the cache store responses?", lines)
-        self.assertEqual([c["ref"] for c in result["claims"]], ["body:3-3"])
+
+    def test_quantity_questions_use_semantic_ranking(self):
+        from answer import Semantic
+
+        def encode(texts):
+            return [[0, 1] if "60 seconds" in t else [1, 0] for t in texts]
+
+        lines = {
+            "body:3-3": "The old cache stored responses for 60 seconds.",
+            "body:4-4": "The new cache stores responses for ten seconds.",
+        }
+        result = Semantic(encode)(
+            "How many seconds does the new cache store responses?", lines
+        )
+        self.assertEqual([c["ref"] for c in result["claims"]], ["body:4-4"])
 
     def test_exact_numbers_stable_ties_and_reused_vectors(self):
         from answer import Semantic

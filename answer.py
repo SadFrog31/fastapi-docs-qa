@@ -102,50 +102,6 @@ def extract(question, lines):
     return {"action": "answer", "claims": claims}
 
 
-# The tutorial describes library behavior, not an application's live state.
-EXTERNAL = re.compile(
-    r"\b(?:our|my|your)\s+(?:current\s+)?(?:deployed|deployment|production|proxy|gateway|server|cluster|database)\b"
-    r"|\b(?:next|upcoming|future)\s+(?:\w+\s+)?(?:release|version)\b"
-    r"|\b(?:percentile|benchmark|migration|throughput)\b",
-    re.IGNORECASE,
-)
-QUANTITY = re.compile(
-    r"\b(?:how many|how much|how long|(?:maximum|minimum) number of)\s+(\w+)",
-    re.IGNORECASE,
-)
-
-CLARIFICATIONS = (
-    (
-        {"id", "identifier", "value", "parameter"},
-        "Is the value part of the resource path, a query parameter, a header, or a request body field?",
-    ),
-    (
-        {"doc", "documentation", "schema"},
-        "Do you mean Swagger UI, ReDoc, or the OpenAPI schema itself?",
-    ),
-    (
-        {*terms("status"), "error", "code"},
-        "Do you mean the normal success status or an error response?",
-    ),
-    (
-        {"async", "function", "callable"},
-        "Which callable is involved, and does it run blocking work or await an operation?",
-    ),
-    (
-        {"field", "model"},
-        "Is this about validating incoming data or filtering the response model?",
-    ),
-    (
-        {"duplicate", "repeat"},
-        "Do you mean repeated collection values or repeated requests?",
-    ),
-    (
-        {"list", "return", "response"},
-        "Do you mean declaring the response schema or constructing the returned data?",
-    ),
-)
-
-
 RULE = re.compile(
     r"\b(?:must|otherwise|because|instead|only|not|cannot|need to|will)\b",
     re.IGNORECASE,
@@ -153,28 +109,16 @@ RULE = re.compile(
 
 
 def guided(question, lines, *, limit=3):
-    """Check scope and specificity before selecting cited lines."""
+    """Select cited lines using query overlap and identifiers."""
     decline = {"action": "decline", "text": DECLINE}
-    if EXTERNAL.search(question):
-        return decline
     query = terms(question)
-    quantity = QUANTITY.search(question)
-    if quantity:
-        unit = quantity[1].removesuffix("s")
-        # A number elsewhere in a passage cannot support a requested quantity.
-        measurement = re.compile(
-            rf"\b\d+(?:\.\d+)?\s*{re.escape(unit)}s?\b", re.IGNORECASE
-        )
-        lines = {r: line for r, line in lines.items() if measurement.search(line)}
-        if not lines:
-            return decline
     options = []
     for ref, line in lines.items():
         words = terms(line)
         overlap = query & words
         if overlap:
             options.append((ref, line, overlap, len(words)))
-    if not options and (query or quantity):
+    if not options and query:
         return decline
     identifiers = {
         w.casefold()
@@ -182,12 +126,11 @@ def guided(question, lines, *, limit=3):
             r"\b(?:[A-Z][a-z]+[A-Z]\w*|[A-Z]{2,}[a-z]\w*|\w+_\w+|\d{3})\b", question
         )
     }
-    if len(query) <= 3 and not quantity and not identifiers:
-        prompt = next(
-            (prompt for keys, prompt in CLARIFICATIONS if query & keys),
-            "Which FastAPI feature or parameter do you mean, and what behavior do you expect?",
-        )
-        return {"action": "clarify", "text": prompt}
+    if len(query) <= 3 and not identifiers:
+        return {
+            "action": "clarify",
+            "text": "Which FastAPI feature or parameter do you mean, and what behavior do you expect?",
+        }
     # Reward identifiers, concrete rules and new terms. Ties follow retrieval order.
     covered = set()
     claims = []
@@ -225,11 +168,7 @@ class Semantic:
 
     def __call__(self, question, lines):
         decision = guided(question, lines, limit=4)
-        if (
-            decision["action"] != "answer"
-            or QUANTITY.search(question)
-            or len(lines) == 1
-        ):
+        if decision["action"] != "answer" or len(lines) == 1:
             return decision
         unique = list(dict.fromkeys(lines.values()))
         missing = sorted((line for line in unique if line not in self.cache), key=len)
@@ -554,7 +493,8 @@ def main():
                     "Generation failed. Check local model availability and output."
                 )
             return
-        path = DATA.parent / "results" / f"dev-{args.engine}-{args.model}.json"
+        suffix = "-baseline" if args.model in ("guided", "semantic") else ""
+        path = DATA.parent / "results" / f"dev-{args.engine}-{args.model}{suffix}.json"
         cases = load_dev()
         config = {
             "commit": SOURCE["commit"],

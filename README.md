@@ -66,20 +66,24 @@ python3 answer.py summary
 python3 answer.py review
 ```
 
-| Development check | [Original](results/dev-rerank-extract.json) | [Guided](results/dev-rerank-guided.json) | [Semantic](results/dev-rerank-semantic.json) | Target |
-|---|---:|---:|---:|---:|
-| Expected action | 35/50 | 49/50 | 50/50 | ≥90% |
-| Answers on unanswerable cases | 6/8 | 0/8 | 0/8 | ≤1/8 |
-| False declines | 5/34 | 1/34 | 0/34 | ≤4/34 |
-| Answers citing retrieved lines | 39/39 | 33/33 | 34/34 | 100% |
-| Evidence spans touched | 17/44 | 20/44 | 31/44 | ≥30/44 |
-| Maximum lines quoted | 2 | 3 | 4 | ≤4 |
+### Current development baseline
 
-Reranking defaults to [semantic selection](DECISIONS.md#semantic-line-selection). BM25 defaults to guided extraction. Semantic selection touched all required spans on 22/34 answerable questions, up from 15/34. Mean response time rose from 60 to 643 ms, including on-demand line encoding and excluding index construction.
+| Development check | [Guided](results/dev-rerank-guided-baseline.json) | [Semantic](results/dev-rerank-semantic-baseline.json) | Target |
+|---|---:|---:|---:|
+| Expected action | 43/50 | 44/50 | ≥90% |
+| Answers on unanswerable cases | 6/8 | 6/8 | ≤1/8 |
+| False declines | 1/34 | 0/34 | ≤4/34 |
+| Answers citing retrieved lines | 39/39 | 40/40 | 100% |
+| Evidence spans touched | 20/44 | 31/44 | ≥30/44 |
+| Maximum lines quoted | 3 | 4 | ≤4 |
 
-**Answer quality remains unverified.** Review the 34 answers and 8 clarifications. Use `--model guided` or `--model extract` for earlier reports.
+The default semantic pipeline touched every required span on 22/34 answerable questions. BM25 defaults to guided extraction. The table uses the same hybrid retrieval with clause scoring for both selectors.
 
-Review saves each yes/no judgment in the report. Enter `quit` to pause. To reproduce, move the existing report aside and use `python answer.py evaluate` with the [local Nomic setup](DECISIONS.md#local-nomic-setup). See [generation and review](DECISIONS.md#generation-and-review) for the optional local model.
+**Human review is pending.** Semantic selection produced 40 answers and 8 generic clarifications. A citation can point to a real line while failing to establish the requested fact. The action score gives credit for choosing to clarify even when the prompt may be too vague.
+
+The [original extraction](results/dev-rerank-extract.json), [historical guided](results/dev-rerank-guided.json) and [historical semantic](results/dev-rerank-semantic.json) reports remain archived. Removing development-specific rules reduced guided action matches from 49 to 43 and semantic matches from 50 to 44. Retrieval rankings stayed identical across all 50 questions. Other ranking choices were tuned on development data.
+
+For guided and semantic models, `summary`, `evaluate` and `review` use files ending in `-baseline.json`. Review writes each judgment to the selected file. Use a separate working copy to preserve raw reports. Enter `quit` to pause. To reproduce in a checkout without the baseline files, use `python answer.py evaluate` with the [local Nomic setup](DECISIONS.md#local-nomic-setup). Add `--model guided` for the other selector.
 
 ## Verified development results
 
