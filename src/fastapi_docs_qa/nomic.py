@@ -82,8 +82,8 @@ def load_encoder(path):
     raw = bytearray(path.read_bytes())
     if hashlib.sha256(raw).hexdigest() != SHA256:
         raise ValueError("Nomic SHA-256 mismatch")
-    import torch
-    from transformers import BertTokenizer, NomicBertConfig, NomicBertModel
+    import torch  # pyright: ignore[reportMissingImports]  # optional "dense" extra
+    from transformers import BertTokenizer, NomicBertConfig, NomicBertModel  # pyright: ignore[reportMissingImports]
 
     tokens, weights = _unpack(raw, torch)
     # GGUF encodes word starts with U+2581. WordPiece marks continuations.
