@@ -51,6 +51,13 @@ class DecideTests(unittest.TestCase):
         self.assertEqual(out["action"], "decline")
         self.assertTrue(trace["downgraded"])
 
+    def test_unknown_keys_support_nothing(self):
+        out, trace = decide(raw(facts=[fact(["body:99-99"])]), LINES)
+        self.assertEqual(out["action"], "decline")
+        self.assertEqual(trace["unknown_refs"], ["body:99-99"])
+        out, _ = decide(raw(facts=[fact(["body:99-99", "body:4-4"])]), LINES)
+        self.assertEqual([c["ref"] for c in out["claims"]], ["body:4-4"])
+
     def test_decline_and_clarify(self):
         out, trace = decide(raw("decline", [fact([])]), LINES)
         self.assertEqual(out["action"], "decline")
@@ -64,7 +71,6 @@ class DecideTests(unittest.TestCase):
             raw(verdict="maybe"),
             raw(facts=[]),
             raw(facts=[fact(["body:3-3"])] * 5),
-            raw(facts=[fact(["body:99-99"])]),
             raw(facts=[{"need": "", "refs": []}]),
             raw(facts=[{"need": "x", "refs": "body:3-3"}]),
             {**raw(), "clarification": None},
@@ -105,7 +111,7 @@ class VerifiedTests(unittest.TestCase):
         assert model.last is not None
         self.assertEqual(model.last["candidates"], ["body:3-3"])
 
-        model = Verified(select, lambda *_: raw(facts=[fact(["nope:1-1"])]))
+        model = Verified(select, lambda *_: raw(verdict="maybe"))
         self.assertEqual(generate("What?", self.rows, model)["action"], "error")
         assert model.last is not None
         self.assertIn("error", model.last)

@@ -1,0 +1,1925 @@
+{
+  "commit": "628c34e0cae200564d191c95d7edea78c88c4b5e",
+  "dev_sha256": "754637dfed379d6a2ff1b47edac5e292d58254009c6a7594409247ca3e6dbabe",
+  "engine": "clause-fusion",
+  "layout": "context",
+  "k": 5,
+  "model": "verified",
+  "verifier": "verifier-v1",
+  "rows": [
+    {
+      "id": "D001",
+      "ranked": [
+        "path-params:106-130",
+        "response-model:68-104",
+        "path-params:124-134",
+        "response-status-code:64-95",
+        "response-model:98-122"
+      ],
+      "action": "answer",
+      "text": "Because *path operations* are evaluated in order, you need to make sure that the path for `/users/me` is declared before the one for `/users/{user_id}`: [1]\nOtherwise, the path for `/users/{user_id}` would match also for `/users/me`, \"thinking\" that it's receiving a parameter `user_id` with a value of `\"me\"`. [2]",
+      "citations": [
+        "path-params:120-120",
+        "path-params:124-124"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/path-params.md?plain=1#L120-L120",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/path-params.md?plain=1#L124-L124"
+      ],
+      "ms": 10410.972,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "The specific ordering requirement for path operations where one has a fixed string (like '/users/me') and another has a parameter (like '/users/{user_id}') to ensure the fixed path is matched first.",
+            "refs": [
+              "path-params:120-120",
+              "path-params:124-124"
+            ]
+          }
+        ],
+        "candidates": [
+          "path-params:124-124",
+          "path-params:120-120",
+          "response-status-code:65-65",
+          "path-params:116-116"
+        ]
+      }
+    },
+    {
+      "id": "D002",
+      "ranked": [
+        "path-params:219-243",
+        "path-params-numeric-validations:127-162",
+        "path-params:106-130",
+        "path-params:209-215",
+        "path-params:96-110"
+      ],
+      "action": "decline",
+      "text": "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages.",
+      "citations": [],
+      "links": [],
+      "ms": 5588.214,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "decline",
+        "facts": [
+          {
+            "need": "Whether the generated OpenAPI schema includes documentation indicating that a path parameter (like `file_path`) accepts values containing slashes.",
+            "refs": [
+              "path-params:219-219",
+              "path-params:223-223"
+            ]
+          }
+        ],
+        "downgraded": false,
+        "candidates": [
+          "path-params:96-96",
+          "path-params:124-124",
+          "path-params:223-223",
+          "path-params:120-120"
+        ]
+      }
+    },
+    {
+      "id": "D003",
+      "ranked": [
+        "query-params-str-validations:265-269",
+        "query-params:123-182",
+        "query-params-str-validations:143-147",
+        "query-params-str-validations:175-185",
+        "query-params-str-validations:1-15"
+      ],
+      "action": "answer",
+      "text": "You can declare that a parameter can accept `None`, but that it's still required. This would force clients to send a value, even if the value is `None`. [1]\nTo do that, you can declare that `None` is a valid type but simply do not declare a default value: [2]",
+      "citations": [
+        "query-params-str-validations:267-267",
+        "query-params-str-validations:269-269"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/query-params-str-validations.md?plain=1#L267-L267",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/query-params-str-validations.md?plain=1#L269-L269"
+      ],
+      "ms": 6928.328,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "How to declare a query parameter that accepts `None` as a valid value but is still required (forcing clients to supply it, even if the value is `None`).",
+            "refs": [
+              "query-params-str-validations:267-267",
+              "query-params-str-validations:269-269"
+            ]
+          }
+        ],
+        "candidates": [
+          "query-params-str-validations:9-9",
+          "query-params:129-129",
+          "query-params-str-validations:183-183",
+          "query-params-str-validations:267-267"
+        ]
+      }
+    },
+    {
+      "id": "D004",
+      "ranked": [
+        "body-updates:110-114",
+        "body:23-56",
+        "body-fields:1-3",
+        "response-model:278-291",
+        "body:158-166"
+      ],
+      "action": "answer",
+      "text": "The same as when declaring query parameters, when a model attribute has a default value, it is not required. Otherwise, it is required. Use `None` to make it just optional. [1]\nNotice that the input model is still validated. [2]\nThe `str | None` (Python 3.10+) or `Union` in `Union[str, None]` (Python 3.8+) is not used by FastAPI to determine that the value is not required, it will know it's not required because it has a default value of `= None`. [3]\nSo, if you want to receive partial updates that can omit all the attributes, you need to have a model with all the attributes marked as optional (with default values or `None`). [4]",
+      "citations": [
+        "body:36-36",
+        "body-updates:110-110",
+        "body:158-158",
+        "body-updates:112-112"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/body.md?plain=1#L36-L36",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/body-updates.md?plain=1#L110-L110",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/body.md?plain=1#L158-L158",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/body-updates.md?plain=1#L112-L112"
+      ],
+      "ms": 5438.902,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "The rule determining whether a model field is required or optional in FastAPI.",
+            "refs": [
+              "body:36-36",
+              "body:158-158"
+            ]
+          },
+          {
+            "need": "Whether omitting the 'tax' field (an optional field) causes validation to fail for a body model.",
+            "refs": [
+              "body-updates:110-110",
+              "body-updates:112-112"
+            ]
+          }
+        ],
+        "candidates": [
+          "body-updates:112-112",
+          "body:36-36",
+          "body:49-49",
+          "body-updates:114-114"
+        ]
+      }
+    },
+    {
+      "id": "D005",
+      "ranked": [
+        "query-params-str-validations:273-306",
+        "header-params:47-85",
+        "handling-errors:179-227",
+        "request-forms:37-67",
+        "header-params:63-91"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 6575.648,
+      "verifier": {
+        "version": "verifier-v1",
+        "error": "Reference outside the evidence"
+      }
+    },
+    {
+      "id": "D006",
+      "ranked": [
+        "query-params-str-validations:209-221",
+        "query-params-str-validations:371-399",
+        "query-params-str-validations:471-492",
+        "query-params-str-validations:391-405",
+        "query-params-str-validations:405-437"
+      ],
+      "action": "answer",
+      "text": "Before Pydantic version 2 and before FastAPI 0.100.0, the parameter was called `regex` instead of `pattern`, but it's now deprecated. [1]\nBut know that this is deprecated and it should be updated to use the new parameter `pattern`. 🤓 [2]",
+      "citations": [
+        "query-params-str-validations:211-211",
+        "query-params-str-validations:221-221"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/query-params-str-validations.md?plain=1#L211-L211",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/query-params-str-validations.md?plain=1#L221-L221"
+      ],
+      "ms": 5007.31,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "The name of the new parameter that replaces the deprecated `regex` option for query validation.",
+            "refs": [
+              "query-params-str-validations:211-211",
+              "query-params-str-validations:221-221"
+            ]
+          }
+        ],
+        "candidates": [
+          "query-params-str-validations:211-211",
+          "query-params-str-validations:395-395",
+          "query-params-str-validations:393-393",
+          "query-params-str-validations:435-435"
+        ]
+      }
+    },
+    {
+      "id": "D007",
+      "ranked": [
+        "path-params-numeric-validations:106-117",
+        "path-params-numeric-validations:104-108",
+        "path-params-numeric-validations:114-129",
+        "path-params:106-130",
+        "response-status-code:42-64"
+      ],
+      "action": "decline",
+      "text": "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages.",
+      "citations": [],
+      "links": [],
+      "ms": 4841.094,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "decline",
+        "facts": [
+          {
+            "need": "The specific lower bound value (number) that should be set for a path parameter to allow fractions below one but exclude zero or negative numbers.",
+            "refs": []
+          },
+          {
+            "need": "The name of the validation constraint parameter used to enforce this lower bound.",
+            "refs": []
+          }
+        ],
+        "downgraded": false,
+        "candidates": [
+          "path-params-numeric-validations:127-127",
+          "path-params:124-124",
+          "path-params:120-120",
+          "path-params-numeric-validations:125-125"
+        ]
+      }
+    },
+    {
+      "id": "D008",
+      "ranked": [
+        "body-nested-models:135-173",
+        "body-nested-models:167-191",
+        "body-nested-models:179-205",
+        "body-multiple-params:19-64",
+        "body:60-77"
+      ],
+      "action": "answer",
+      "text": "So, it will then use the parameter names as keys (field names) in the body, and expect a body like: [1]\n{ [2]\n\"item\": { [3]\n}, [4]",
+      "citations": [
+        "body-multiple-params:39-39",
+        "body-multiple-params:42-42",
+        "body-multiple-params:43-43",
+        "body-multiple-params:48-48"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/body-multiple-params.md?plain=1#L39-L39",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/body-multiple-params.md?plain=1#L42-L42",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/body-multiple-params.md?plain=1#L43-L43",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/body-multiple-params.md?plain=1#L48-L48"
+      ],
+      "ms": 6886.599,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "The specific top-level JSON keys required when a FastAPI path operation has multiple body parameters (e.g., `item` and `user`) declared as separate models.",
+            "refs": [
+              "body-multiple-params:39-39",
+              "body-multiple-params:42-42",
+              "body-multiple-params:43-43",
+              "body-multiple-params:48-48",
+              "body-multiple-params:49-49"
+            ]
+          }
+        ],
+        "candidates": [
+          "body-nested-models:179-179",
+          "body-multiple-params:62-62",
+          "body-multiple-params:39-39",
+          "body-nested-models:203-203"
+        ]
+      }
+    },
+    {
+      "id": "D009",
+      "ranked": [
+        "body-updates:79-110",
+        "body-updates:57-79",
+        "body-nested-models:167-191",
+        "body-nested-models:179-205",
+        "body-updates:47-63"
+      ],
+      "action": "decline",
+      "text": "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages.",
+      "citations": [],
+      "links": [],
+      "ms": 4141.378,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "decline",
+        "facts": [
+          {
+            "need": "How to keep the top-level item key (or structure) when removing a field from the second body model during an update operation.",
+            "refs": []
+          }
+        ],
+        "downgraded": false,
+        "candidates": [
+          "body-updates:75-75",
+          "body-updates:57-57",
+          "body-updates:49-49",
+          "body-updates:92-92"
+        ]
+      }
+    },
+    {
+      "id": "D010",
+      "ranked": [
+        "body-nested-models:54-68",
+        "body-nested-models:58-78",
+        "header-params:47-85",
+        "body-fields:48-61",
+        "header-params:63-91"
+      ],
+      "action": "answer",
+      "text": "With this, even if you receive a request with duplicate data, it will be converted to a set of unique items. [1]\nAnd whenever you output that data, even if the source had duplicates, it will be output as a set of unique items. [2]",
+      "citations": [
+        "body-nested-models:64-64",
+        "body-nested-models:66-66"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/body-nested-models.md?plain=1#L64-L64",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/body-nested-models.md?plain=1#L66-L66"
+      ],
+      "ms": 3799.098,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "The reason duplicate tags disappear when the schema declares a set.",
+            "refs": [
+              "body-nested-models:64-64",
+              "body-nested-models:66-66"
+            ]
+          }
+        ],
+        "candidates": [
+          "body-nested-models:66-66",
+          "body-nested-models:64-64",
+          "body-fields:52-52",
+          "header-params:63-63"
+        ]
+      }
+    },
+    {
+      "id": "D011",
+      "ranked": [
+        "body-fields:1-3",
+        "body-fields:48-61",
+        "body-fields:7-40",
+        "body-nested-models:115-125",
+        "body-fields:34-53"
+      ],
+      "action": "answer",
+      "text": "Notice that `Field` is imported directly from `pydantic`, not from `fastapi` as are all the rest (`Query`, `Path`, `Body`, etc). [1]",
+      "citations": [
+        "body-fields:14-14"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/body-fields.md?plain=1#L14-L14"
+      ],
+      "ms": 3573.593,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "The package that supplies the `Field` class used for validation on body models.",
+            "refs": [
+              "body-fields:14-14"
+            ]
+          }
+        ],
+        "candidates": [
+          "body-fields:59-59",
+          "body-fields:3-3",
+          "body-fields:32-32",
+          "body-fields:40-40"
+        ]
+      }
+    },
+    {
+      "id": "D012",
+      "ranked": [
+        "cookie-params:21-35",
+        "cookie-params:7-29",
+        "handling-errors:120-155",
+        "response-status-code:64-95",
+        "cookie-params:1-3"
+      ],
+      "action": "decline",
+      "text": "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages.",
+      "citations": [],
+      "links": [],
+      "ms": 4884.577,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "decline",
+        "facts": [
+          {
+            "need": "Why the handler looks for the session ID in the query string instead of a cookie.",
+            "refs": []
+          },
+          {
+            "need": "How to declare a cookie parameter so it is read from a cookie rather than a query string.",
+            "refs": [
+              "cookie-params:29-29",
+              "cookie-params:3-3"
+            ]
+          }
+        ],
+        "downgraded": false,
+        "candidates": [
+          "cookie-params:29-29",
+          "cookie-params:13-13",
+          "cookie-params:3-3",
+          "cookie-params:21-21"
+        ]
+      }
+    },
+    {
+      "id": "D013",
+      "ranked": [
+        "header-params:47-85",
+        "header-params:63-91",
+        "query-params-str-validations:355-385",
+        "header-params:7-29",
+        "cors:68-74"
+      ],
+      "action": "decline",
+      "text": "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages.",
+      "citations": [],
+      "links": [],
+      "ms": 3714.151,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "decline",
+        "facts": [
+          {
+            "need": "Whether a Header parameter named 'x_request_id' (with underscores) automatically matches an incoming HTTP header 'X-Request-Id' (with hyphens) without using an alias.",
+            "refs": []
+          }
+        ],
+        "downgraded": false,
+        "candidates": [
+          "cors:74-74",
+          "query-params-str-validations:385-385",
+          "header-params:29-29",
+          "header-params:65-65"
+        ]
+      }
+    },
+    {
+      "id": "D014",
+      "ranked": [
+        "header-params:63-91",
+        "header-params:47-85",
+        "middleware:22-48",
+        "response-model:68-104",
+        "cors:23-33"
+      ],
+      "action": "answer",
+      "text": "You will receive all the values from the duplicate header as a Python `list`. [1]",
+      "citations": [
+        "header-params:63-63"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/header-params.md?plain=1#L63-L63"
+      ],
+      "ms": 4141.7,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "How to retrieve all values from duplicate X-Token headers in FastAPI.",
+            "refs": [
+              "header-params:63-63"
+            ]
+          }
+        ],
+        "candidates": [
+          "header-params:65-65",
+          "header-params:80-80",
+          "header-params:72-72",
+          "header-params:63-63"
+        ]
+      }
+    },
+    {
+      "id": "D015",
+      "ranked": [
+        "response-model:60-66",
+        "response-model:124-130",
+        "response-model:170-180",
+        "dependencies/index:28-60",
+        "response-model:182-190"
+      ],
+      "action": "answer",
+      "text": "If you declare both a return type and a `response_model`, the `response_model` will take priority and be used by FastAPI. [1]",
+      "citations": [
+        "response-model:62-62"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/response-model.md?plain=1#L62-L62"
+      ],
+      "ms": 4337.86,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "Which output model takes priority when the decorator's return annotation and the response_model parameter specify different models.",
+            "refs": [
+              "response-model:62-62"
+            ]
+          }
+        ],
+        "candidates": [
+          "response-model:126-126",
+          "response-model:188-188",
+          "response-model:64-64",
+          "response-model:62-62"
+        ]
+      }
+    },
+    {
+      "id": "D016",
+      "ranked": [
+        "response-status-code:42-64",
+        "first-steps:174-229",
+        "handling-errors:1-20",
+        "response-status-code:1-38",
+        "handling-errors:38-68"
+      ],
+      "action": "decline",
+      "text": "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages.",
+      "citations": [],
+      "links": [],
+      "ms": 5413.735,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "decline",
+        "facts": [
+          {
+            "need": "Whether a DELETE endpoint can return a confirmation object (a response body) when using HTTP status code 204.",
+            "refs": []
+          }
+        ],
+        "downgraded": false,
+        "candidates": [
+          "response-status-code:60-60",
+          "handling-errors:46-46",
+          "handling-errors:54-54",
+          "handling-errors:64-64"
+        ]
+      }
+    },
+    {
+      "id": "D017",
+      "ranked": [
+        "request-files:47-67",
+        "request-files:69-92",
+        "request-files:144-164",
+        "request-files:174-176",
+        "request-files:21-51"
+      ],
+      "action": "answer",
+      "text": "Using `UploadFile` has several advantages over `bytes`: [1]\n* This means that it will work well for large files like images, videos, large binaries, etc. without consuming all the memory. [2]",
+      "citations": [
+        "request-files:59-59",
+        "request-files:64-64"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/request-files.md?plain=1#L59-L59",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/request-files.md?plain=1#L64-L64"
+      ],
+      "ms": 5012.804,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "The specific advantages of using UploadFile over bytes for handling large files (like videos).",
+            "refs": [
+              "request-files:59-59",
+              "request-files:64-64"
+            ]
+          }
+        ],
+        "candidates": [
+          "request-files:59-59",
+          "request-files:64-64",
+          "request-files:158-158",
+          "request-files:176-176"
+        ]
+      }
+    },
+    {
+      "id": "D018",
+      "ranked": [
+        "handling-errors:38-68",
+        "handling-errors:30-40",
+        "handling-errors:22-24",
+        "body-fields:48-61",
+        "handling-errors:229-247"
+      ],
+      "action": "answer",
+      "text": "When raising an `HTTPException`, you can pass any value that can be converted to JSON as the parameter `detail`, not only `str`. [1]\nYou could pass a `dict`, a `list`, etc. [2]",
+      "citations": [
+        "handling-errors:64-64",
+        "handling-errors:66-66"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/handling-errors.md?plain=1#L64-L64",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/handling-errors.md?plain=1#L66-L66"
+      ],
+      "ms": 4412.587,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "Whether FastAPI's HTTPException accepts a dictionary for the 'detail' parameter.",
+            "refs": [
+              "handling-errors:64-64",
+              "handling-errors:66-66"
+            ]
+          }
+        ],
+        "candidates": [
+          "handling-errors:64-64"
+        ]
+      }
+    },
+    {
+      "id": "D019",
+      "ranked": [
+        "handling-errors:30-40",
+        "handling-errors:38-68",
+        "handling-errors:22-24",
+        "handling-errors:229-247",
+        "handling-errors:175-187"
+      ],
+      "action": "answer",
+      "text": "This also means that if you are inside a utility function that you are calling inside of your *path operation function*, and you raise the `HTTPException` from inside of that utility function, it won't run the rest of the code in the *path operation function*, it will terminate that request right away and send the HTTP error from the `HTTPException` to the client. [1]",
+      "citations": [
+        "handling-errors:36-36"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/handling-errors.md?plain=1#L36-L36"
+      ],
+      "ms": 3211.687,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "Whether raising an HTTPException inside a helper function allows the rest of the endpoint (path operation) to execute.",
+            "refs": [
+              "handling-errors:36-36"
+            ]
+          }
+        ],
+        "candidates": [
+          "handling-errors:64-64",
+          "handling-errors:36-36",
+          "handling-errors:237-237",
+          "handling-errors:241-241"
+        ]
+      }
+    },
+    {
+      "id": "D020",
+      "ranked": [
+        "dependencies/index:141-155",
+        "dependencies/index:147-163",
+        "dependencies/index:68-105",
+        "first-steps:172-194",
+        "dependencies/index:161-183"
+      ],
+      "action": "decline",
+      "text": "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages.",
+      "citations": [],
+      "links": [],
+      "ms": 4239.651,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "decline",
+        "facts": [
+          {
+            "need": "Whether a synchronous route (path operation function) can depend on an asynchronous callable.",
+            "refs": []
+          }
+        ],
+        "downgraded": false,
+        "candidates": [
+          "dependencies/index:145-145",
+          "dependencies/index:175-175",
+          "dependencies/index:149-149",
+          "dependencies/index:161-161"
+        ]
+      }
+    },
+    {
+      "id": "D021",
+      "ranked": [
+        "background-tasks:72-82",
+        "background-tasks:82-86",
+        "background-tasks:42-62",
+        "background-tasks:14-20",
+        "background-tasks:24-46"
+      ],
+      "action": "answer",
+      "text": "Using `BackgroundTasks` also works with the dependency injection system, you can declare a parameter of type `BackgroundTasks` at multiple levels: in a *path operation function*, in a dependency (dependable), in a sub-dependency, etc. [1]\nAnd then another background task generated at the *path operation function* will write a message using the `email` path parameter. [2]\n**FastAPI** knows what to do in each case and how to reuse the same object, so that all the background tasks are merged together and are run in the background afterwards: [3]\nInside of your *path operation function*, pass your task function to the *background tasks* object with the method `.add_task()`: [4]",
+      "citations": [
+        "background-tasks:50-50",
+        "background-tasks:62-62",
+        "background-tasks:52-52",
+        "background-tasks:38-38"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/background-tasks.md?plain=1#L50-L50",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/background-tasks.md?plain=1#L62-L62",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/background-tasks.md?plain=1#L52-L52",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/background-tasks.md?plain=1#L38-L38"
+      ],
+      "ms": 6753.332,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "Whether FastAPI collects background tasks added via a dependency.",
+            "refs": [
+              "background-tasks:50-50",
+              "background-tasks:52-52"
+            ]
+          },
+          {
+            "need": "Whether FastAPI collects background tasks added directly in the route (path operation function).",
+            "refs": [
+              "background-tasks:62-62",
+              "background-tasks:38-38"
+            ]
+          },
+          {
+            "need": "Whether FastAPI merges these collected tasks and runs them after the response is sent.",
+            "refs": [
+              "background-tasks:52-52",
+              "background-tasks:58-58"
+            ]
+          }
+        ],
+        "candidates": [
+          "background-tasks:82-82",
+          "background-tasks:20-20",
+          "background-tasks:52-52",
+          "background-tasks:72-72"
+        ]
+      }
+    },
+    {
+      "id": "D022",
+      "ranked": [
+        "cors:5-15",
+        "cors:7-25",
+        "cors:23-33",
+        "cors:1-3",
+        "cors:35-57"
+      ],
+      "action": "answer",
+      "text": "An origin is the combination of protocol (`http`, `https`), domain (`myapp.com`, `localhost`, `localhost.tiangolo.com`), and port (`80`, `443`, `8080`). [1]\nEven if they are all in `localhost`, they use different protocols or ports, so, they are different \"origins\". [2]",
+      "citations": [
+        "cors:7-7",
+        "cors:15-15"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/cors.md?plain=1#L7-L7",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/cors.md?plain=1#L15-L15"
+      ],
+      "ms": 4799.204,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "Whether two localhost URLs on different ports are considered the same origin.",
+            "refs": [
+              "cors:7-7",
+              "cors:15-15"
+            ]
+          }
+        ],
+        "candidates": [
+          "cors:15-15",
+          "cors:19-19",
+          "cors:7-7",
+          "cors:21-21"
+        ]
+      }
+    },
+    {
+      "id": "D023",
+      "ranked": [
+        "first-steps:71-83",
+        "metadata:97-118",
+        "first-steps:61-75",
+        "path-params:82-102",
+        "first-steps:53-57"
+      ],
+      "action": "answer",
+      "text": "* You can disable it by setting `docs_url=None`. [1]\n* You can set its URL with the parameter `redoc_url`. [2]\nFor example, to set Swagger UI to be served at `/documentation` and disable ReDoc: [3]",
+      "citations": [
+        "metadata:113-113",
+        "metadata:115-115",
+        "metadata:118-118"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/metadata.md?plain=1#L113-L113",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/metadata.md?plain=1#L115-L115",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/metadata.md?plain=1#L118-L118"
+      ],
+      "ms": 5094.373,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "How to disable the Swagger UI documentation interface.",
+            "refs": [
+              "metadata:113-113"
+            ]
+          },
+          {
+            "need": "How to configure or disable the ReDoc documentation interface.",
+            "refs": [
+              "metadata:115-115",
+              "metadata:118-118"
+            ]
+          }
+        ],
+        "candidates": [
+          "metadata:118-118",
+          "metadata:116-116"
+        ]
+      }
+    },
+    {
+      "id": "D024",
+      "ranked": [
+        "static-files:20-26",
+        "path-params:217-223",
+        "dependencies/index:147-163",
+        "dependencies/index:227-250",
+        "first-steps:113-144"
+      ],
+      "action": "answer",
+      "text": "This is different from using an `APIRouter` as a mounted application is completely independent. The OpenAPI and docs from your main application won't include anything from the mounted application, etc. [1]",
+      "citations": [
+        "static-files:24-24"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/static-files.md?plain=1#L24-L24"
+      ],
+      "ms": 4369.655,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "Whether the OpenAPI document of a main app includes paths from a mounted subapplication.",
+            "refs": [
+              "static-files:24-24"
+            ]
+          }
+        ],
+        "candidates": [
+          "static-files:24-24",
+          "dependencies/index:161-161",
+          "path-params:219-219",
+          "dependencies/index:250-250"
+        ]
+      }
+    },
+    {
+      "id": "D025",
+      "ranked": [
+        "query-params:37-70",
+        "query-params:182-187",
+        "query-params-str-validations:78-108",
+        "response-model:236-274",
+        "dependencies/index:28-60"
+      ],
+      "action": "decline",
+      "text": "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages.",
+      "citations": [],
+      "links": [],
+      "ms": 5080.53,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "decline",
+        "facts": [
+          {
+            "need": "How to configure a query parameter named 'limit' to accept values up to 100 and reject larger values.",
+            "refs": []
+          }
+        ],
+        "downgraded": false,
+        "candidates": [
+          "dependencies/index:50-50",
+          "query-params-str-validations:96-96"
+        ]
+      }
+    },
+    {
+      "id": "D026",
+      "ranked": [
+        "response-model:98-122",
+        "response-model:68-104",
+        "response-status-code:64-95",
+        "response-status-code:42-64",
+        "response-status-code:1-38"
+      ],
+      "action": "answer",
+      "text": "We can instead create an input model with the plaintext password and an output model without it: [1]\n* Another example would be `201`, \"Created\". It is commonly used after creating a new record in the database. [2]\nHere, even though our *path operation function* is returning the same input user that contains the password: [3]\n...we declared the `response_model` to be our model `UserOut`, that doesn't include the password: [4]",
+      "citations": [
+        "response-model:110-110",
+        "response-status-code:59-59",
+        "response-model:114-114",
+        "response-model:118-118"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/response-model.md?plain=1#L110-L110",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/response-status-code.md?plain=1#L59-L59",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/response-model.md?plain=1#L114-L114",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/response-model.md?plain=1#L118-L118"
+      ],
+      "ms": 5575.235,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "How to avoid exposing the password in the API response when creating a record.",
+            "refs": [
+              "response-model:110-110",
+              "response-model:114-114",
+              "response-model:118-118",
+              "response-model:122-122"
+            ]
+          },
+          {
+            "need": "Which HTTP success code indicates that a record was created.",
+            "refs": [
+              "response-status-code:59-59"
+            ]
+          }
+        ],
+        "candidates": [
+          "response-model:110-110",
+          "response-status-code:59-59",
+          "response-model:96-96",
+          "response-model:104-104"
+        ]
+      }
+    },
+    {
+      "id": "D027",
+      "ranked": [
+        "background-tasks:1-12",
+        "response-model:98-122",
+        "request-files:144-164",
+        "response-model:60-66",
+        "request-files:47-67"
+      ],
+      "action": "decline",
+      "text": "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages.",
+      "citations": [],
+      "links": [],
+      "ms": 4527.158,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "decline",
+        "facts": [
+          {
+            "need": "The input type parameter to use for accepting large uploads that can be processed in the background.",
+            "refs": []
+          },
+          {
+            "need": "The response pattern (HTTP status code and behavior) to acknowledge receipt before slow processing.",
+            "refs": [
+              "background-tasks:12-12"
+            ]
+          }
+        ],
+        "downgraded": false,
+        "candidates": [
+          "background-tasks:12-12",
+          "response-model:62-62"
+        ]
+      }
+    },
+    {
+      "id": "D028",
+      "ranked": [
+        "middleware:52-64",
+        "background-tasks:42-62",
+        "background-tasks:24-46",
+        "middleware:1-18",
+        "dependencies/index:141-155"
+      ],
+      "action": "answer",
+      "text": "If you have dependencies with `yield`, the exit code will run *after* the middleware. [1]\nIt can be an `async def` or normal `def` function, **FastAPI** will know how to handle it correctly. [2]\nIf there were any background tasks (covered in the Background Tasks section, you will see it later), they will run *after* all the middleware. [3]",
+      "citations": [
+        "middleware:16-16",
+        "background-tasks:28-28",
+        "middleware:18-18"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/middleware.md?plain=1#L16-L16",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/background-tasks.md?plain=1#L28-L28",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/middleware.md?plain=1#L18-L18"
+      ],
+      "ms": 5360.904,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "The execution order relative to middleware and background tasks (specifically, when the job runs compared to middleware exit).",
+            "refs": [
+              "middleware:16-16",
+              "middleware:18-18"
+            ]
+          },
+          {
+            "need": "Whether the mail function (background task) must be async.",
+            "refs": [
+              "background-tasks:28-28"
+            ]
+          }
+        ],
+        "candidates": [
+          "middleware:16-16",
+          "middleware:18-18",
+          "background-tasks:62-62",
+          "middleware:5-5"
+        ]
+      }
+    },
+    {
+      "id": "D029",
+      "ranked": [
+        "body-updates:79-110",
+        "body-updates:110-114",
+        "encoder:9-33",
+        "body-updates:47-63",
+        "body-updates:57-79"
+      ],
+      "action": "answer",
+      "text": "* Generate a `dict` without default values from the input model (using `exclude_unset`). [1]\nSo, a `datetime` object would have to be converted to a `str` containing the data in ISO format. [2]\n* This way you can update only the values actually set by the user, instead of overriding values already stored with default values in your model. [3]\nIn this example, it would convert the Pydantic model to a `dict`, and the `datetime` to a `str`. [4]",
+      "citations": [
+        "body-updates:90-90",
+        "encoder:15-15",
+        "body-updates:91-91",
+        "encoder:25-25"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/body-updates.md?plain=1#L90-L90",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/encoder.md?plain=1#L15-L15",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/body-updates.md?plain=1#L91-L91",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/encoder.md?plain=1#L25-L25"
+      ],
+      "ms": 5262.356,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "How to avoid replacing omitted PATCH fields (i.e., update only the values actually set by the user without overriding defaults).",
+            "refs": [
+              "body-updates:90-90",
+              "body-updates:91-91"
+            ]
+          },
+          {
+            "need": "How to convert a model with dates (e.g., datetime objects) into JSON-compatible values.",
+            "refs": [
+              "encoder:15-15",
+              "encoder:25-25"
+            ]
+          }
+        ],
+        "candidates": [
+          "body-updates:94-94",
+          "body-updates:112-112",
+          "encoder:13-13",
+          "body-updates:57-57"
+        ]
+      }
+    },
+    {
+      "id": "D030",
+      "ranked": [
+        "cookie-params:7-29",
+        "cookie-params:21-35",
+        "response-status-code:64-95",
+        "header-params:63-91",
+        "dependencies/index:105-113"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 4520.78,
+      "verifier": {
+        "version": "verifier-v1",
+        "error": "Reference outside the evidence"
+      }
+    },
+    {
+      "id": "D031",
+      "ranked": [
+        "cors:23-33",
+        "cors:35-57",
+        "cors:57-64",
+        "cors:5-15",
+        "cookie-params:21-35"
+      ],
+      "action": "answer",
+      "text": "But that will only allow certain types of communication, excluding everything that involves credentials: Cookies, Authorization headers like those used with Bearer Tokens, etc. [1]\nTo declare cookies, you need to use `Cookie`, because otherwise the parameters would be interpreted as query parameters. [2]\n* `allow_credentials` - Indicate that cookies should be supported for cross-origin requests. Defaults to `False`. Also, `allow_origins` cannot be set to `['*']` for credentials to be allowed, origins must be specified. [3]\nDeclare cookies with `Cookie`, using the same common pattern as `Query` and `Path`. [4]",
+      "citations": [
+        "cors:31-31",
+        "cookie-params:29-29",
+        "cors:60-60",
+        "cookie-params:35-35"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/cors.md?plain=1#L31-L31",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/cookie-params.md?plain=1#L29-L29",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/cors.md?plain=1#L60-L60",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/cookie-params.md?plain=1#L35-L35"
+      ],
+      "ms": 5410.551,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "Whether using a wildcard origin ('*') is safe or recommended when cookies need to be sent/received across origins.",
+            "refs": [
+              "cors:31-31",
+              "cors:60-60"
+            ]
+          },
+          {
+            "need": "How to read a cookie in a FastAPI endpoint.",
+            "refs": [
+              "cookie-params:29-29",
+              "cookie-params:35-35"
+            ]
+          }
+        ],
+        "candidates": [
+          "cors:60-60",
+          "cors:52-52",
+          "cookie-params:29-29",
+          "cors:56-56"
+        ]
+      }
+    },
+    {
+      "id": "D032",
+      "ranked": [
+        "query-params-str-validations:265-269",
+        "query-params:123-182",
+        "dependencies/index:28-60",
+        "dependencies/index:68-105",
+        "body:75-85"
+      ],
+      "action": "decline",
+      "text": "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages.",
+      "citations": [],
+      "links": [],
+      "ms": 3510.637,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "decline",
+        "facts": [
+          {
+            "need": "Whether a search parameter (or any query parameter) declared in a dependency is visible as required in the generated API schema.",
+            "refs": []
+          }
+        ],
+        "downgraded": false,
+        "candidates": [
+          "query-params:160-160",
+          "query-params:133-133",
+          "query-params:141-141",
+          "query-params:129-129"
+        ]
+      }
+    },
+    {
+      "id": "D033",
+      "ranked": [
+        "request-forms:37-67",
+        "request-forms:1-13",
+        "request-files:47-67",
+        "request-files:112-132",
+        "request-files:130-138"
+      ],
+      "action": "answer",
+      "text": "To use forms, first install `python-multipart`. [1]\nDefine a file parameter with a type of `UploadFile`: [2]\n$ pip install python-multipart [3]\n* A file stored in memory up to a maximum size limit, and after passing this limit it will be stored in disk. [4]",
+      "citations": [
+        "request-forms:7-7",
+        "request-files:55-55",
+        "request-forms:12-12",
+        "request-files:63-63"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/request-forms.md?plain=1#L7-L7",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/request-files.md?plain=1#L55-L55",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/request-forms.md?plain=1#L12-L12",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/request-files.md?plain=1#L63-L63"
+      ],
+      "ms": 5436.698,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "The parser (library) required to handle form fields and file uploads in FastAPI.",
+            "refs": [
+              "request-forms:7-7",
+              "request-forms:12-12"
+            ]
+          },
+          {
+            "need": "How to configure the upload parameter so that large files do not consume only RAM (memory).",
+            "refs": [
+              "request-files:55-55",
+              "request-files:63-63"
+            ]
+          }
+        ],
+        "candidates": [
+          "request-files:64-64",
+          "request-forms:3-3",
+          "request-files:122-122",
+          "request-forms:65-65"
+        ]
+      }
+    },
+    {
+      "id": "D034",
+      "ranked": [
+        "body-nested-models:54-68",
+        "body-nested-models:58-78",
+        "metadata:35-53",
+        "body-nested-models:135-173",
+        "body-nested-models:119-161"
+      ],
+      "action": "decline",
+      "text": "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages.",
+      "citations": [],
+      "links": [],
+      "ms": 5641.649,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "decline",
+        "facts": [
+          {
+            "need": "The declaration syntax or type constraint for 'tags' in a URL search parameter (query parameter) to ensure uniqueness.",
+            "refs": []
+          },
+          {
+            "need": "The declaration syntax or type constraint for 'tags' in a JSON model (Pydantic model) to ensure uniqueness.",
+            "refs": [
+              "body-nested-models:60-60",
+              "body-nested-models:64-64",
+              "body-nested-models:66-66"
+            ]
+          }
+        ],
+        "downgraded": false,
+        "candidates": [
+          "body-nested-models:125-125",
+          "body-nested-models:76-76",
+          "body-nested-models:56-56",
+          "body-nested-models:121-121"
+        ]
+      }
+    },
+    {
+      "id": "D035",
+      "ranked": [
+        "request-files:47-67",
+        "request-files:69-92",
+        "request-files:144-164",
+        "request-files:92-108",
+        "request-files:174-176"
+      ],
+      "action": "decline",
+      "text": "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages.",
+      "citations": [],
+      "links": [],
+      "ms": 3138.619,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "decline",
+        "facts": [
+          {
+            "need": "The specific number of bytes at which `UploadFile` spills to disk.",
+            "refs": []
+          }
+        ],
+        "downgraded": false,
+        "candidates": [
+          "request-files:158-158",
+          "request-files:176-176",
+          "request-files:59-59",
+          "request-files:63-63"
+        ]
+      }
+    },
+    {
+      "id": "D036",
+      "ranked": [
+        "background-tasks:72-82",
+        "background-tasks:82-86",
+        "background-tasks:1-12",
+        "background-tasks:14-20",
+        "background-tasks:58-74"
+      ],
+      "action": "decline",
+      "text": "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages.",
+      "citations": [],
+      "links": [],
+      "ms": 2916.988,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "decline",
+        "facts": [
+          {
+            "need": "The number of times FastAPI retries a failed background task after the worker crashes.",
+            "refs": []
+          }
+        ],
+        "downgraded": false,
+        "candidates": [
+          "background-tasks:20-20",
+          "background-tasks:82-82",
+          "background-tasks:70-70",
+          "background-tasks:72-72"
+        ]
+      }
+    },
+    {
+      "id": "D037",
+      "ranked": [
+        "header-params:47-85",
+        "header-params:63-91",
+        "cors:57-64",
+        "cors:23-33",
+        "middleware:22-48"
+      ],
+      "action": "decline",
+      "text": "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages.",
+      "citations": [],
+      "links": [],
+      "ms": 2804.078,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "decline",
+        "facts": [
+          {
+            "need": "The maximum number of repeated X-Token headers accepted by the proxy.",
+            "refs": []
+          }
+        ],
+        "downgraded": false,
+        "candidates": [
+          "header-params:65-65",
+          "cors:59-59",
+          "header-params:72-72",
+          "cors:31-31"
+        ]
+      }
+    },
+    {
+      "id": "D038",
+      "ranked": [
+        "middleware:52-64",
+        "cors:66-70",
+        "response-model:68-104",
+        "background-tasks:1-12",
+        "first-steps:61-75"
+      ],
+      "action": "decline",
+      "text": "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages.",
+      "citations": [],
+      "links": [],
+      "ms": 2860.304,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "decline",
+        "facts": [
+          {
+            "need": "The duration for which a browser caches a preflight response (OPTIONS request) given the current gateway configuration.",
+            "refs": []
+          }
+        ],
+        "downgraded": false,
+        "candidates": []
+      }
+    },
+    {
+      "id": "D039",
+      "ranked": [
+        "response-model:98-122",
+        "response-model:68-104",
+        "response-model:150-158",
+        "body-fields:1-3",
+        "response-model:1-20"
+      ],
+      "action": "decline",
+      "text": "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages.",
+      "citations": [],
+      "links": [],
+      "ms": 3655.569,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "decline",
+        "facts": [
+          {
+            "need": "Which deployed routes still return a password field in the response?",
+            "refs": []
+          }
+        ],
+        "downgraded": false,
+        "candidates": [
+          "response-model:154-154",
+          "response-model:114-114",
+          "response-model:96-96",
+          "response-model:70-70"
+        ]
+      }
+    },
+    {
+      "id": "D040",
+      "ranked": [
+        "request-files:144-164",
+        "request-files:130-138",
+        "request-files:1-15",
+        "request-files:47-67",
+        "request-files:168-170"
+      ],
+      "action": "decline",
+      "text": "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages.",
+      "citations": [],
+      "links": [],
+      "ms": 3413.787,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "decline",
+        "facts": [
+          {
+            "need": "The 95th percentile latency of file uploads.",
+            "refs": []
+          },
+          {
+            "need": "The specific hardware configuration (four-core machine) for which this latency applies.",
+            "refs": []
+          }
+        ],
+        "downgraded": false,
+        "candidates": []
+      }
+    },
+    {
+      "id": "D041",
+      "ranked": [
+        "body-fields:34-53",
+        "body-updates:13-27",
+        "body-fields:1-3",
+        "request-files:130-138",
+        "response-model:222-234"
+      ],
+      "action": "decline",
+      "text": "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages.",
+      "citations": [],
+      "links": [],
+      "ms": 4600.752,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "decline",
+        "facts": [
+          {
+            "need": "The specific database migration command or procedure to add a new optional tax field.",
+            "refs": []
+          },
+          {
+            "need": "How to define the schema for an optional tax field in FastAPI models (e.g., default value, type).",
+            "refs": [
+              "response-model:228-228",
+              "response-model:229-229"
+            ]
+          }
+        ],
+        "downgraded": false,
+        "candidates": [
+          "body-updates:25-25",
+          "body-fields:46-46",
+          "response-model:234-234",
+          "body-fields:40-40"
+        ]
+      }
+    },
+    {
+      "id": "D042",
+      "ranked": [
+        "query-params-str-validations:1-15",
+        "query-params-str-validations:391-405",
+        "path-params:247-258",
+        "query-params-str-validations:471-492",
+        "query-params-str-validations:209-221"
+      ],
+      "action": "decline",
+      "text": "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages.",
+      "citations": [],
+      "links": [],
+      "ms": 3809.587,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "decline",
+        "facts": [
+          {
+            "need": "The specific version of FastAPI in which the deprecated parameter syntax (specifically `regex` instead of `pattern`) will be removed.",
+            "refs": []
+          },
+          {
+            "need": "Whether there is a defined timeline or release schedule for removing deprecated features.",
+            "refs": []
+          }
+        ],
+        "downgraded": false,
+        "candidates": [
+          "query-params-str-validations:211-211",
+          "query-params-str-validations:9-9",
+          "query-params-str-validations:13-13",
+          "query-params-str-validations:3-3"
+        ]
+      }
+    },
+    {
+      "id": "D043",
+      "ranked": [
+        "metadata:97-118",
+        "metadata:95-105",
+        "metadata:73-85",
+        "metadata:19-37",
+        "first-steps:71-83"
+      ],
+      "action": "answer",
+      "text": "If you want to disable the OpenAPI schema completely you can set `openapi_url=None`, that will also disable the documentation user interfaces that use it. [1]\n* You can disable it by setting `docs_url=None`. [2]\n* You can disable it by setting `redoc_url=None`. [3]",
+      "citations": [
+        "metadata:105-105",
+        "metadata:113-113",
+        "metadata:116-116"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/metadata.md?plain=1#L105-L105",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/metadata.md?plain=1#L113-L113",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/metadata.md?plain=1#L116-L116"
+      ],
+      "ms": 4430.673,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "How to disable the OpenAPI schema.",
+            "refs": [
+              "metadata:105-105"
+            ]
+          },
+          {
+            "need": "How to disable the Swagger UI documentation interface.",
+            "refs": [
+              "metadata:113-113"
+            ]
+          },
+          {
+            "need": "How to disable the ReDoc documentation interface.",
+            "refs": [
+              "metadata:116-116"
+            ]
+          }
+        ],
+        "candidates": []
+      }
+    },
+    {
+      "id": "D044",
+      "ranked": [
+        "metadata:19-37",
+        "body-updates:3-11",
+        "body:60-77",
+        "body:1-17",
+        "handling-errors:120-155"
+      ],
+      "action": "decline",
+      "text": "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages.",
+      "citations": [],
+      "links": [],
+      "ms": 2861.572,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "decline",
+        "facts": [
+          {
+            "need": "The specific location or method to include an ID in a request body when using FastAPI.",
+            "refs": []
+          }
+        ],
+        "downgraded": false,
+        "candidates": []
+      }
+    },
+    {
+      "id": "D045",
+      "ranked": [
+        "response-status-code:83-101",
+        "response-status-code:64-95",
+        "handling-errors:100-118",
+        "handling-errors:120-155",
+        "query-params-str-validations:149-173"
+      ],
+      "action": "answer",
+      "text": "You can override these exception handlers with your own. [1]\nWhen a request contains invalid data, **FastAPI** internally raises a `RequestValidationError`. [2]\nTo override it, import the `RequestValidationError` and use it with `@app.exception_handler(RequestValidationError)` to decorate the exception handler. [3]\nAnd it also includes a default exception handler for it. [4]",
+      "citations": [
+        "handling-errors:118-118",
+        "handling-errors:122-122",
+        "handling-errors:126-126",
+        "handling-errors:124-124"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/handling-errors.md?plain=1#L118-L118",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/handling-errors.md?plain=1#L122-L122",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/handling-errors.md?plain=1#L126-L126",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/handling-errors.md?plain=1#L124-L124"
+      ],
+      "ms": 6074.432,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "How to change the default status code returned by FastAPI when an error occurs (e.g., invalid data).",
+            "refs": [
+              "handling-errors:118-118",
+              "handling-errors:126-126"
+            ]
+          },
+          {
+            "need": "What specific exception class is raised for invalid data requests that needs to be overridden.",
+            "refs": [
+              "handling-errors:122-122",
+              "handling-errors:124-124"
+            ]
+          },
+          {
+            "need": "The syntax or method to register a custom exception handler in FastAPI.",
+            "refs": [
+              "handling-errors:126-126"
+            ]
+          }
+        ],
+        "candidates": []
+      }
+    },
+    {
+      "id": "D046",
+      "ranked": [
+        "body-fields:48-61",
+        "body-fields:7-40",
+        "body-fields:5-14",
+        "body-fields:34-53",
+        "query-params-str-validations:449-451"
+      ],
+      "action": "decline",
+      "text": "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages.",
+      "citations": [],
+      "links": [],
+      "ms": 2370.58,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "decline",
+        "facts": [
+          {
+            "need": "The reason why a field might disappear from the generated OpenAPI schema or behave unexpectedly when using `Field`.",
+            "refs": []
+          }
+        ],
+        "downgraded": false,
+        "candidates": []
+      }
+    },
+    {
+      "id": "D047",
+      "ranked": [
+        "query-params-str-validations:273-306",
+        "body-multiple-params:62-97",
+        "body-multiple-params:74-122",
+        "query-params-str-validations:265-269",
+        "query-params-str-validations:310-331"
+      ],
+      "action": "answer",
+      "text": "When you define a query parameter explicitly with `Query` you can also declare it to receive a list of values, or said in another way, to receive multiple values. [1]\n**FastAPI** will do the automatic conversion from the request, so that the parameter `item` receives its specific content and the same for `user`. [2]\nThen, with a URL like: [3]\nTo declare a query parameter with a type of `list`, like in the example above, you need to explicitly use `Query`, otherwise it would be interpreted as a request body. [4]",
+      "citations": [
+        "query-params-str-validations:275-275",
+        "body-multiple-params:62-62",
+        "query-params-str-validations:281-281",
+        "query-params-str-validations:302-302"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/query-params-str-validations.md?plain=1#L275-L275",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/body-multiple-params.md?plain=1#L62-L62",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/query-params-str-validations.md?plain=1#L281-L281",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/query-params-str-validations.md?plain=1#L302-L302"
+      ],
+      "ms": 5639.055,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "How to accept multiple values for a query parameter in FastAPI.",
+            "refs": [
+              "query-params-str-validations:275-275",
+              "query-params-str-validations:281-281",
+              "query-params-str-validations:302-302"
+            ]
+          },
+          {
+            "need": "How to accept multiple values for a body parameter in FastAPI.",
+            "refs": [
+              "body-multiple-params:62-62",
+              "body-multiple-params:68-68",
+              "body-multiple-params:74-74"
+            ]
+          }
+        ],
+        "candidates": []
+      }
+    },
+    {
+      "id": "D048",
+      "ranked": [
+        "dependencies/index:141-155",
+        "dependencies/index:147-163",
+        "background-tasks:24-46",
+        "first-steps:279-303",
+        "background-tasks:16-32"
+      ],
+      "action": "answer",
+      "text": "You can use `async def` or normal `def`. [1]\nAnd you can declare dependencies with `async def` inside of normal `def` *path operation functions*, or `def` dependencies inside of `async def` *path operation functions*, etc. [2]\nIt doesn't matter. **FastAPI** will know what to do. [3]\nIt can be an `async def` or normal `def` function, **FastAPI** will know how to handle it correctly. [4]",
+      "citations": [
+        "dependencies/index:147-147",
+        "dependencies/index:149-149",
+        "dependencies/index:151-151",
+        "background-tasks:28-28"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/dependencies/index.md?plain=1#L147-L147",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/dependencies/index.md?plain=1#L149-L149",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/dependencies/index.md?plain=1#L151-L151",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/background-tasks.md?plain=1#L28-L28"
+      ],
+      "ms": 4351.098,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "Whether a function should use async def or normal def in FastAPI.",
+            "refs": [
+              "dependencies/index:147-147",
+              "dependencies/index:149-149",
+              "dependencies/index:151-151",
+              "background-tasks:28-28",
+              "first-steps:293-293",
+              "first-steps:297-297"
+            ]
+          }
+        ],
+        "candidates": []
+      }
+    },
+    {
+      "id": "D049",
+      "ranked": [
+        "header-params:47-85",
+        "body-nested-models:54-68",
+        "header-params:63-91",
+        "dependencies/index:13-26",
+        "response-status-code:64-95"
+      ],
+      "action": "error",
+      "text": "Generation failed or returned invalid evidence.",
+      "citations": [],
+      "links": [],
+      "ms": 4063.263,
+      "verifier": {
+        "version": "verifier-v1",
+        "error": "Reference outside the evidence"
+      }
+    },
+    {
+      "id": "D050",
+      "ranked": [
+        "first-steps:285-315",
+        "response-model:44-56",
+        "response-model:1-20",
+        "response-model:347-349",
+        "response-model:182-190"
+      ],
+      "action": "answer",
+      "text": "You can return a `dict`, `list`, singular values as `str`, `int`, etc. [1]\nFastAPI will use this return type to: [2]\nYou can declare the type used for the response by annotating the *path operation function* **return type**. [3]\n`response_model` receives the same type you would declare for a Pydantic model field, so, it can be a Pydantic model, but it can also be, e.g. a `list` of Pydantic models, like `List[Item]`. [4]",
+      "citations": [
+        "first-steps:311-311",
+        "response-model:9-9",
+        "response-model:3-3",
+        "response-model:48-48"
+      ],
+      "links": [
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/first-steps.md?plain=1#L311-L311",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/response-model.md?plain=1#L9-L9",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/response-model.md?plain=1#L3-L3",
+        "https://github.com/fastapi/fastapi/blob/628c34e0cae200564d191c95d7edea78c88c4b5e/docs/en/docs/tutorial/response-model.md?plain=1#L48-L48"
+      ],
+      "ms": 6749.866,
+      "verifier": {
+        "version": "verifier-v1",
+        "verdict": "answer",
+        "facts": [
+          {
+            "need": "How to return a list from a FastAPI path operation function.",
+            "refs": [
+              "first-steps:311-311",
+              "response-model:48-48",
+              "response-model:5-5"
+            ]
+          },
+          {
+            "need": "What happens to the returned list data (validation, filtering, documentation).",
+            "refs": [
+              "response-model:9-9",
+              "response-model:11-11",
+              "response-model:13-13",
+              "response-model:14-14",
+              "response-model:15-15",
+              "response-model:19-19"
+            ]
+          },
+          {
+            "need": "How to explicitly declare the return type as a list using annotations.",
+            "refs": [
+              "response-model:3-3",
+              "response-model:5-5"
+            ]
+          }
+        ],
+        "candidates": []
+      }
+    }
+  ]
+}
