@@ -313,6 +313,31 @@ No point met more than three of these six targets. Development p50 in `collect` 
 
 **Decision.** As registered, the default stays the semantic baseline, and the targets are not loosened. The opt-in gate model (`gates.Gated`) was not merged; it is preserved in closed PR #1 at commit `c7290da`, and `main` keeps the semantic default unchanged. A new design for the clarify gate would need new targets, set before it runs.
 
+## v4 short-question set (plan)
+
+Agreed with the owner on 2026-12-16, before any question was written. v3 could not test a clarify gate: its 8 ambiguous controls were longer than its short answerable questions, and its answerable questions were agent drafts that a review flagged as biased. v4 fixes the measurement first. No gate design or target exists yet.
+
+| Set | File | IDs | Ambiguous | Answerable (single) | Unanswerable |
+|---|---|---|---:|---:|---:|
+| Tuning | `data/short-v4.jsonl` | V001–V040 | 15 | 15 | 10 |
+| Confirmation | `.private/short-v4-confirm.jsonl` | C001–C020 | 7 | 8 | 5 |
+
+**Rules.**
+- The owner writes and verifies every question and label. No agent drafts any.
+- Every question is 3–8 words. Within each set, the median word counts of the three kinds differ by at most one word.
+- No exact or normalized repeat of a development or short-dev question. The owner also avoids paraphrases of the spent held-out set, which no agent reads.
+- About half the answerable questions name no identifier. Unanswerable topics are absent from the 24 pinned pages, or ask for deployment state, a forecast or a benchmark.
+- The confirmation split is written at the same sitting and stays in `.private/`. No agent reads it until the final run of a chosen candidate. Until then only the owner runs `check-confirm`, which prints IDs and counts, never question text.
+
+**Tooling.** [tools/check_v4.py](tools/check_v4.py) writes empty templates and reports counts, word lengths, duplicates and verification status. It reuses the frozen validator unchanged. It is evaluation tooling, not answering code, and sits outside the freeze patterns, so adding it needs no re-freeze. Any candidate that changes answering code still needs an owner-approved `freeze-v3` before it becomes the default.
+
+**Order.**
+1. The owner writes both sets.
+2. `ready` passes, and the tuning set is committed.
+3. v4 targets and candidates are committed.
+4. Tuning runs.
+5. One confirmation run of the chosen candidate.
+
 ## Service behavior
 
 Load the pinned context index once per process. A single worker owns SQLite and the model cache. Startup fails on missing or changed pages or unavailable required weights. The service never fetches pages. `GET /health` checks the event loop. `GET /ready` reports the loaded engine and documentation revision, including while busy.
