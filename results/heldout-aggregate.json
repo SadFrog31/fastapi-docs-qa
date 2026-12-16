@@ -1,0 +1,119 @@
+{
+  "n": 100,
+  "arms": {
+    "default": {
+      "total": 100,
+      "actions": {
+        "answer": 81,
+        "decline": 7,
+        "clarify": 12
+      },
+      "citation_rate": 1.0,
+      "evidence_spans_touched": 51,
+      "evidence_spans": 88,
+      "false_declines": 3,
+      "answers_on_unanswerable": 12,
+      "errors": 0,
+      "max_citations": 4,
+      "action_ok": 81,
+      "action_ci95": [
+        0.7222,
+        0.8749
+      ],
+      "by_kind": {
+        "single": {
+          "n": 48,
+          "action_ok": 47
+        },
+        "multi": {
+          "n": 20,
+          "action_ok": 18
+        },
+        "unanswerable": {
+          "n": 16,
+          "action_ok": 4
+        },
+        "ambiguous": {
+          "n": 16,
+          "action_ok": 12
+        }
+      },
+      "p50_ms": 373.729,
+      "human": {
+        "success": 41,
+        "n": 100,
+        "success_ci95": [
+          0.3187,
+          0.508
+        ],
+        "correct": 43,
+        "supported": 37,
+        "answers_reviewed": 65,
+        "rule_scored": 23
+      }
+    },
+    "strict": {
+      "total": 100,
+      "actions": {
+        "answer": 64,
+        "decline": 35,
+        "clarify": 1
+      },
+      "citation_rate": 1.0,
+      "evidence_spans_touched": 67,
+      "evidence_spans": 88,
+      "false_declines": 14,
+      "answers_on_unanswerable": 0,
+      "errors": 0,
+      "max_citations": 4,
+      "action_ok": 71,
+      "action_ci95": [
+        0.6146,
+        0.7899
+      ],
+      "by_kind": {
+        "single": {
+          "n": 48,
+          "action_ok": 37
+        },
+        "multi": {
+          "n": 20,
+          "action_ok": 17
+        },
+        "unanswerable": {
+          "n": 16,
+          "action_ok": 16
+        },
+        "ambiguous": {
+          "n": 16,
+          "action_ok": 1
+        }
+      },
+      "p50_ms": 4180.33,
+      "human": {
+        "success": 67,
+        "n": 100,
+        "success_ci95": [
+          0.5731,
+          0.7544
+        ],
+        "correct": 69,
+        "supported": 50,
+        "answers_reviewed": 54,
+        "rule_scored": 45
+      }
+    }
+  },
+  "human_paired": {
+    "mcnemar_p": 0.0,
+    "only": {
+      "default": 2,
+      "strict": 28
+    }
+  },
+  "retrieval": {
+    "recall_at_5": 0.8824,
+    "multi_complete_at_5": 17,
+    "multi": 20
+  }
+}
