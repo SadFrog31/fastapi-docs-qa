@@ -1,0 +1,38 @@
+{"id":"S001","status":"draft","kind":"single","question":"How do I upload a file?","rubric":["Declare a parameter using File (or the UploadFile type), imported from fastapi."],"evidence":["request-files:21-27"]}
+{"id":"S002","status":"draft","kind":"single","question":"How do I add CORS middleware?","rubric":["Import CORSMiddleware, list the allowed origins and add it as middleware to the app."],"evidence":["cors:37-41"]}
+{"id":"S003","status":"draft","kind":"single","question":"What does Depends do?","rubric":["On each request FastAPI calls the dependency with the right parameters and assigns its result to the parameter."],"evidence":["dependencies/index:90-94"]}
+{"id":"S004","status":"draft","kind":"single","question":"How do I make a query parameter required?","rubric":["Do not declare a default value for it."],"evidence":["query-params:129-129"]}
+{"id":"S005","status":"draft","kind":"single","question":"How do I read a cookie?","rubric":["Import Cookie and declare the parameter with it, like Path and Query."],"evidence":["cookie-params:5-13"]}
+{"id":"S006","status":"draft","kind":"single","question":"How do I read a request header?","rubric":["Import Header and declare the parameter with it, like Path, Query and Cookie."],"evidence":["header-params:5-13"]}
+{"id":"S007","status":"draft","kind":"single","question":"How do I return a 404 error?","rubric":["Raise an HTTPException with status code 404."],"evidence":["handling-errors:30-40"]}
+{"id":"S008","status":"draft","kind":"single","question":"background task after response","rubric":["Pass the task function to the BackgroundTasks object with .add_task()."],"evidence":["background-tasks:36-38"]}
+{"id":"S009","status":"draft","kind":"single","question":"static files","rubric":["Import StaticFiles and mount a StaticFiles() instance at a path."],"evidence":["static-files:5-8"]}
+{"id":"S010","status":"draft","kind":"single","question":"form data","rubric":["Use Form to receive form fields instead of JSON."],"evidence":["request-forms:3-3"]}
+{"id":"S011","status":"draft","kind":"single","question":"How do I set the response status code?","rubric":["Pass status_code to the path operation decorator."],"evidence":["response-status-code:3-3"]}
+{"id":"S012","status":"draft","kind":"single","question":"How do I filter the output data?","rubric":["Declare a return type (or response_model); FastAPI limits and filters the output to it."],"evidence":["response-model:19-19"]}
+{"id":"S013","status":"draft","kind":"single","question":"jsonable_encoder","rubric":["It converts data such as a Pydantic model into JSON-compatible types like dict or list."],"evidence":["encoder:3-7"]}
+{"id":"S014","status":"draft","kind":"single","question":"How do I validate a number range in a path parameter?","rubric":["Declare number constraints such as ge, gt and le with Path."],"evidence":["path-params-numeric-validations:106-117"]}
+{"id":"S015","status":"draft","kind":"single","question":"How do I limit a query string's length?","rubric":["Add Query with max_length inside Annotated."],"evidence":["query-params-str-validations:90-90"]}
+{"id":"S016","status":"draft","kind":"single","question":"How do I declare a request body?","rubric":["Use a Pydantic model."],"evidence":["body:9-9"]}
+{"id":"S017","status":"draft","kind":"single","question":"Field validation in a model","rubric":["Use Pydantic's Field on model attributes to declare validation and metadata."],"evidence":["body-fields:3-3"]}
+{"id":"S018","status":"draft","kind":"single","question":"PATCH partial update","rubric":["Use model_dump(exclude_unset=True) to keep only the values that were sent."],"evidence":["body-updates:47-51"]}
+{"id":"S019","status":"draft","kind":"single","question":"How do I write custom middleware?","rubric":["Decorate a function with @app.middleware(\"http\")."],"evidence":["middleware:24-24"]}
+{"id":"S020","status":"draft","kind":"single","question":"How do I set the API title?","rubric":["Pass the title metadata field to the application."],"evidence":["metadata:5-11"]}
+{"id":"S021","status":"draft","kind":"single","question":"What is a path parameter?","rubric":["A variable part of the path, declared with Python format-string syntax."],"evidence":["path-params:3-3"]}
+{"id":"S022","status":"draft","kind":"single","question":"How do I nest models?","rubric":["Define a submodel and use it as the type of an attribute."],"evidence":["body-nested-models:80-88"]}
+{"id":"S023","status":"draft","kind":"single","question":"How do I run the app?","rubric":["Run the development server with fastapi dev."],"evidence":["first-steps:323-323"]}
+{"id":"S024","status":"draft","kind":"single","question":"How do I make a query parameter optional?","rubric":["Set its default to None."],"evidence":["query-params:62-62"]}
+{"id":"S025","status":"draft","kind":"unanswerable","question":"How do I add rate limiting?","rubric":["The tutorial does not cover rate limiting."],"evidence":[]}
+{"id":"S026","status":"draft","kind":"unanswerable","question":"How do I use WebSockets?","rubric":["The tutorial pages do not cover WebSockets."],"evidence":[]}
+{"id":"S027","status":"draft","kind":"unanswerable","question":"How do I connect to PostgreSQL?","rubric":["The tutorial pages do not cover databases or PostgreSQL."],"evidence":[]}
+{"id":"S028","status":"draft","kind":"unanswerable","question":"How do I enable gzip compression?","rubric":["The tutorial pages do not cover response compression."],"evidence":[]}
+{"id":"S029","status":"draft","kind":"unanswerable","question":"How do I deploy to Kubernetes?","rubric":["The tutorial pages do not cover deployment to Kubernetes."],"evidence":[]}
+{"id":"S030","status":"draft","kind":"unanswerable","question":"How do I write tests with pytest?","rubric":["The tutorial pages do not cover testing."],"evidence":[]}
+{"id":"D043","status":"verified","kind":"ambiguous","question":"How do I disable the docs?","rubric":["Ask whether to disable Swagger UI, ReDoc, or the OpenAPI schema."],"evidence":[]}
+{"id":"D044","status":"verified","kind":"ambiguous","question":"Where do I put the ID in this request?","rubric":["Ask whether the ID identifies a resource in the path or is a filter or body field."],"evidence":[]}
+{"id":"D045","status":"verified","kind":"ambiguous","question":"How do I change the default status?","rubric":["Ask whether this means the success code or an error response."],"evidence":[]}
+{"id":"D046","status":"verified","kind":"ambiguous","question":"Why did my field disappear?","rubric":["Ask whether the field is missing from the incoming model or the filtered response."],"evidence":[]}
+{"id":"D047","status":"verified","kind":"ambiguous","question":"How do I accept multiple values?","rubric":["Ask whether the values arrive in query parameters, headers, or the body."],"evidence":[]}
+{"id":"D048","status":"verified","kind":"ambiguous","question":"Should my function use async def?","rubric":["Ask which callable is involved and whether it performs blocking or awaitable work."],"evidence":[]}
+{"id":"D049","status":"verified","kind":"ambiguous","question":"How do I prevent duplicates?","rubric":["Ask whether the problem concerns duplicate collection values or repeated requests."],"evidence":[]}
+{"id":"D050","status":"verified","kind":"ambiguous","question":"How can I return a list?","rubric":["Ask whether the user wants a response schema or help constructing the response data."],"evidence":[]}

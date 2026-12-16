@@ -219,6 +219,29 @@ Retrieval (shared): recall@5 0.882, two-fact complete@5 17/20, both above target
 
 **Deviations.** A summary-only bug was fixed after the run (`freeze-v2`), the owner's grades were transcribed by a local AI tool, and that tool read the set locally. See [recorded deviations](docs/protocol.md#recorded-deviations).
 
+## v3 answer stage: targets (pre-registered)
+
+Written and committed on 2026-12-16, before any candidate ran. An audit found that the dense default asks for clarification on any question with three or fewer content terms and no identifier, so "How do I upload a file?" gets the generic prompt. The 8/8 clarify score on development comes from question length: ambiguous questions are 5–9 words and answerable ones 9–23. The 35% word-overlap decline rule answered 6/8 unanswerable development questions and 12/16 held-out. The held-out results above stay as the historical record. freeze-v2 is spent.
+
+**Measurement set.** [data/short-dev.jsonl](data/short-dev.jsonl) adds 24 short or keyword-style answerable questions (S001–S024) and 6 unanswerable ones (S025–S030), with the 8 ambiguous development questions (D043–D050) copied unchanged as controls. The agent drafted the S rows; only the owner marks them verified (`python -m fastapi_docs_qa.shortdev review`). No candidate is scored until all are verified. Both development and short-dev are used for tuning, and results are reported separately for each.
+
+**Candidates.** At most two per change, one function each, no new dependencies:
+- **F1, clarify gate** (replaces the length rule on the semantic path; BM25 guided keeps it). F1-A: clarify when no identifier is named and the top 5 passages span at least P distinct pages. F1-B: clarify when no feature is named (identifier or a query stem found in corpus headings) and the dense margin (top-1 cosine minus the top-5 mean) is below τ.
+- **F2, answerability.** (a) Decline when the best line's semantic cosine is below θ, or fewer than a fraction c of query terms appear in the top passage. (b) Run the existing verifier only when (a)'s score falls inside an uncertainty band, and adopt only its decline decision. (b) uses live GPU generation and runs only with the owner's approval.
+
+Thresholds P, τ, θ, c and the (b) band are tuned on development and short-dev. Their grids are recorded here in a separate commit before the first scored run.
+
+| Measure | Set | Target |
+|---|---|---|
+| Answer action on answerable short questions | short-dev (24) | ≥20/24 (≥80%) |
+| Unanswerable questions answered | dev + short-dev (14) | ≤2 |
+| False declines | dev + short-dev answerable (58) | ≤6 |
+| Ambiguous clarified | dev (8) | ≥6/8 |
+| Development action and spans | dev.jsonl | ≥42/50 and ≥29/44 (baseline 44/50, 31/44) |
+| p50 latency, CPU, with retrieval | dev | ≤1.5 s |
+
+**Selection.** A combination becomes the candidate default only if it meets every target. If several do, pick the lowest development p50 latency. If none does, report that and keep the current default. Targets are not loosened afterwards, and any post-hoc choice is labeled post-hoc. The default changes only with an owner-approved `freeze-v3` and a recorded reason. A fresh owner-written confirmation set after freeze-v3 is a separate, later task.
+
 ## Service behavior
 
 Load the pinned context index once per process. A single worker owns SQLite and the model cache. Startup fails on missing or changed pages or unavailable required weights. The service never fetches pages. `GET /health` checks the event loop. `GET /ready` reports the loaded engine and documentation revision, including while busy.
