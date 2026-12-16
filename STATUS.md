@@ -27,7 +27,7 @@ The default asks a generic clarification for any question with three or fewer co
 - **Set:** [data/short-dev.jsonl](data/short-dev.jsonl), 30 agent-drafted questions verified by the owner (24 answerable, 6 unanswerable), plus the 8 ambiguous development questions as controls. Development and short-dev were both used for tuning.
 - **Candidates:** two clarify gates, page spread (F1-A) and dense margin (F1-B), each with an evidence-strength decline (F2-a). That is 385 grid points, scored offline from one CPU signal run.
 - **Result:** no point met more than 3 of 6 targets, so nothing was confirmed and the default stays. F1-A clarifies 6/8 ambiguous questions only at a setting that leaves at most 14/24 short questions unclarified (target ≥20). F1-B never clarified, because all 8 ambiguous questions contain a corpus heading term (post-hoc observation). The verifier cascade (F2-b) could not change that and was not run; no GPU time was used.
-- **Code:** the gates stay opt-in on branch `v3-answer-stage` ([draft PR #1](https://github.com/SadFrog31/fastapi-docs-qa/pull/1)). It changes frozen files, so its CI fails `qa freeze check` until the owner approves a `freeze-v3`.
+- **Code:** not merged, because it changes frozen files and would need an owner-approved `freeze-v3`. The owner closed [closed PR #1](https://github.com/SadFrog31/fastapi-docs-qa/pull/1) unmerged and deleted its branch. The code stays recoverable at commit `c7290da`.
 
 See [v3 results](DECISIONS.md#v3-results-development-and-short-dev-both-used-for-tuning), [signals](results/v3-signals.json) and [grid](results/v3-grid.json).
 

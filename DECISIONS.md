@@ -221,7 +221,7 @@ Retrieval (shared): recall@5 0.882, two-fact complete@5 17/20, both above target
 
 ## v3 answer stage: targets (pre-registered)
 
-**Where the code is.** The v3 code (`shortdev.py`, `gates.py`, `v3grid.py`, their tests and the scored-search refactor) is on branch `v3-answer-stage` and is not merged into `main`. It changes frozen files, and the default did not change. Modules and commands named in this section refer to that branch.
+**Where the code is.** The v3 code (`shortdev.py`, `gates.py`, `v3grid.py`, their tests and the scored-search refactor) was not merged into `main`: it changes frozen files, and the default did not change. The owner closed [closed PR #1](https://github.com/SadFrog31/fastapi-docs-qa/pull/1) unmerged and deleted its branch. The code stays recoverable at commit `c7290da` (`refs/pull/1/head`). Modules and commands named in this section refer to that commit.
 
 Written and committed on 2026-12-16, before any candidate ran. An audit found that the dense default asks for clarification on any question with three or fewer content terms and no identifier, so "How do I upload a file?" gets the generic prompt. The 8/8 clarify score on development comes from question length: ambiguous questions are 5–9 words and answerable ones 9–23. The 35% word-overlap decline rule answered 6/8 unanswerable development questions and 12/16 held-out. The held-out results above stay as the historical record. freeze-v2 is spent.
 
@@ -246,7 +246,7 @@ Thresholds P, τ, θ, c and the (b) band are tuned on development and short-dev.
 
 ### v3 grids and procedure (pre-registered)
 
-Committed on 2026-12-16, before any scored run and before any signal value was computed on development or short-dev data. The short-dev labels were still drafts. The values are in `v3grid.py` on branch `v3-answer-stage`, and the runner refuses to score a signals file collected under a different grid or changed labels.
+Committed on 2026-12-16, before any scored run and before any signal value was computed on development or short-dev data. The short-dev labels were still drafts. The values are in `v3grid.py` at commit `c7290da` (closed PR #1), and the runner refuses to score a signals file collected under a different grid or changed labels.
 
 | Threshold | Gate | Grid |
 |---|---|---|
@@ -311,7 +311,7 @@ No point met more than three of these six targets. Development p50 in `collect` 
 
 **Limitations.** The agent drafted the short-dev questions. The review flagged that every answerable question names a feature, that topics overlap development questions, and that there are no short ambiguous questions beyond the 8 development controls. The owner kept the rows unchanged. Each measure comes from one run.
 
-**Decision.** As registered, the default stays the semantic baseline, and the targets are not loosened. The gates remain an opt-in model (`gates.Gated`) on branch `v3-answer-stage`, and `main` keeps the semantic default unchanged. A new design for the clarify gate would need new targets, set before it runs.
+**Decision.** As registered, the default stays the semantic baseline, and the targets are not loosened. The opt-in gate model (`gates.Gated`) was not merged; it is preserved in closed PR #1 at commit `c7290da`, and `main` keeps the semantic default unchanged. A new design for the clarify gate would need new targets, set before it runs.
 
 ## Service behavior
 
