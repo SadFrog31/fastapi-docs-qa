@@ -221,6 +221,8 @@ Retrieval (shared): recall@5 0.882, two-fact complete@5 17/20, both above target
 
 ## v3 answer stage: targets (pre-registered)
 
+**Where the code is.** The v3 code (`shortdev.py`, `gates.py`, `v3grid.py`, their tests and the scored-search refactor) changes frozen files, so it lands on `main` only with an owner-approved `freeze-v3`. Until then it lives on branch `v3-answer-stage`, and `main` holds only these docs and the results. The default did not change either way.
+
 Written and committed on 2026-12-16, before any candidate ran. An audit found that the dense default asks for clarification on any question with three or fewer content terms and no identifier, so "How do I upload a file?" gets the generic prompt. The 8/8 clarify score on development comes from question length: ambiguous questions are 5–9 words and answerable ones 9–23. The 35% word-overlap decline rule answered 6/8 unanswerable development questions and 12/16 held-out. The held-out results above stay as the historical record. freeze-v2 is spent.
 
 **Measurement set.** [data/short-dev.jsonl](data/short-dev.jsonl) adds 24 short or keyword-style answerable questions (S001–S024) and 6 unanswerable ones (S025–S030), with the 8 ambiguous development questions (D043–D050) copied unchanged as controls. The agent drafted the S rows; only the owner marks them verified (`python -m fastapi_docs_qa.shortdev review`). No candidate is scored until all are verified. Both development and short-dev are used for tuning, and results are reported separately for each.
