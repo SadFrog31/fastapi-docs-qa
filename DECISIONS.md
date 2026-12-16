@@ -273,6 +273,44 @@ The review also noted possible bias in the agent-drafted short-dev set: every an
 
 **F2-b, if approved.** The cascade keeps F2-a's coverage check. When that passes, it compares the best line's cosine with the band: below the band declines, above it answers, and inside it the verifier decides, with only its decline adopted. It runs only on the chosen F1 setting, and only with the owner's approval of GPU time.
 
+### v3 results (development and short-dev, both used for tuning)
+
+**Outcome: no candidate met the targets, so the semantic baseline stays the default.**
+
+The owner verified all 30 short-dev rows on 2026-12-16 and changed statuses only, not questions or evidence. The SHA-256 of `data/short-dev.jsonl` is `4689b657…`. `collect` ran once on CPU over 50 development and 30 short-dev questions, with no errors. Sources: [signals](results/v3-signals.json) and [grid](results/v3-grid.json).
+
+The table gives the range each measure took across each candidate's grid points.
+
+| Target | Set | F1-A + F2-a (140 points) | F1-B + F2-a (245 points) |
+|---|---|---:|---:|
+| Short answerable answered ≥20/24 | short-dev | 9–24 | 14–24 |
+| Unanswerable answered ≤2/14 | dev + short-dev | 0–13 | 0–14 |
+| False declines ≤6/58 | dev + short-dev | 0–43 | 0–43 |
+| Ambiguous clarified ≥6/8 | dev | 0–8 | 0 at every point |
+| Development action ≥42/50 | dev | 8–34 | 9–34 |
+| Development spans ≥29/44 | dev | 1–31 | 1–31 |
+
+No point met more than three of these six targets. Development p50 in `collect` was 794 ms. It is reported but not applied, because the grid leaves latency to `confirm`. The pre-registered procedure runs `confirm` only on a point that meets every target, so neither candidate was confirmed.
+
+**Why, from the same signals.** The clarify gate runs before any F2 gate, and F2 can only turn answers into declines. So each clarify setting caps the short-dev answers at the number of short answerable questions it leaves unclarified, whatever the F2 setting.
+
+| F1 setting | Dev ambiguous clarified | Short answerable left unclarified | Dev answerable clarified |
+|---|---:|---:|---:|
+| F1-A, P=2 | 8/8 | 14/24 | 14/34 |
+| F1-A, P=3 | 4/8 | 22/24 | 8/34 |
+| F1-A, P=4 | 2/8 | 24/24 | 2/34 |
+| F1-A, P=5 | 0/8 | 24/24 | 0/34 |
+| F1-B, τ=0.01–0.05 | 0/8 | 24/24 | 0/34 |
+| F1-B, τ=0.075 or 0.10 | 0/8 | 23/24 | 1/34 |
+
+- F1-A reaches 6/8 ambiguous clarified only at P=2. There it leaves at most 14/24 short questions unclarified and clarifies 14/34 answerable development questions. The spread of pages in the top 5 does not separate short answerable questions from ambiguous ones.
+- F1-B never clarified. All 8 ambiguous development questions contain a corpus heading term, so the named-feature test treats each as naming a feature. This is a post-hoc observation about the design, not a tuned fix.
+- F2-b was not run. It runs after the clarify gate and can only remove answers, so no band could meet the ambiguous and short-dev targets together. No GPU time was used.
+
+**Limitations.** The agent drafted the short-dev questions. The review flagged that every answerable question names a feature, that topics overlap development questions, and that there are no short ambiguous questions beyond the 8 development controls. The owner kept the rows unchanged. Each measure comes from one run.
+
+**Decision.** As registered, the default stays the semantic baseline, and the targets are not loosened. The gates stay in the code as an opt-in model (`gates.Gated`), and `DENSE_DEFAULT` remains `Semantic`. A new design for the clarify gate would need new targets, set before it runs.
+
 ## Service behavior
 
 Load the pinned context index once per process. A single worker owns SQLite and the model cache. Startup fails on missing or changed pages or unavailable required weights. The service never fetches pages. `GET /health` checks the event loop. `GET /ready` reports the loaded engine and documentation revision, including while busy.
