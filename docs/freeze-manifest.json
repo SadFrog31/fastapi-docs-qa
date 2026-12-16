@@ -1,5 +1,5 @@
 {
-  "commit": "833c7bb53a00b511eaf766f405c5a4b2e764d74a",
+  "commit": "f36fd85828cb1afd6c503258818fedd31c33286f",
   "pins": {
     "qwen_model": "qwen3.5:9b",
     "qwen_digest": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
@@ -21,12 +21,12 @@
     "scripts/replay.py": "c491e4bd8f714ca96552ec56d8572612fdc4e8451c3ae60578225184aad1e86b",
     "src/fastapi_docs_qa/__init__.py": "b5278f2f63beb9bfec9ce5eef55685b4aee2656acbbd07f6df378edbd7dcba55",
     "src/fastapi_docs_qa/__main__.py": "13a1a5b340cdcfc1902b62be90e508c7c71886000d5bf087e7854aadf09fb35e",
-    "src/fastapi_docs_qa/answer.py": "b3e1cbf0bbba378012573254c7afc934f07abd52b9b0edbfc5f68d6bece6b36b",
+    "src/fastapi_docs_qa/answer.py": "53de7fe043a35dff2fb87c31a3984933ba8c087e034c05e6ed6ff8e482263c17",
     "src/fastapi_docs_qa/cli.py": "992ee2623eee5294d545fb07aa119c62989d4039dee71f09bc794d51023c6608",
-    "src/fastapi_docs_qa/evaluation.py": "0cb1d354c3b4a24074c6aaccd8056bbfd24277cdb3ed1860224fd7fb6219c94a",
+    "src/fastapi_docs_qa/evaluation.py": "c5537b176981916bd30190f99db99c2c9033d9436c4d0191e48fb7171189d969",
     "src/fastapi_docs_qa/feedback.py": "0e59179b74d2bdb5ce2e9e8e63ab59b0cac1f804005e65f93fb3e2fe01d3db21",
     "src/fastapi_docs_qa/freeze.py": "0b04e0bf29bc62bb4e122e82f4094323ab23fda14eec65e216f98ecb146f1cc2",
-    "src/fastapi_docs_qa/heldout.py": "07c14c19455a5af742033f423ec907574433ec6473753670b3a6c91e81c5d908",
+    "src/fastapi_docs_qa/heldout.py": "5f3ded9defa3fca50050ab2595fdc402b146a1709867184c6f52a25648ad289f",
     "src/fastapi_docs_qa/hybrid.py": "c8a2829cac249b038f9491086e8e41763f18dcdecc5e92fb8b076585f8017a0b",
     "src/fastapi_docs_qa/metrics.py": "94292a7a88b9a8e6c79b0b5111b65b2d75091b63f878c9a1544cd8ea00e64d4c",
     "src/fastapi_docs_qa/nomic.py": "5377dc6f6ba143df988a0c2035da73905a4f24f5e717317e5efee760f72204f8",
