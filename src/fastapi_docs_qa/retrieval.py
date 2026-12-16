@@ -221,6 +221,8 @@ class Dense:
                 vectors[row.ref] = vec
                 dim = len(vec)
         self.vectors = [vectors[r.ref] for r in rows]
+        self.by_ref = vectors
+        self.last_queries = {}
 
     def search(self, question, k):
         require(type(k) is int and k > 0, "Invalid cutoff")
@@ -228,11 +230,22 @@ class Dense:
 
     def search_many(self, questions, k):
         require(type(k) is int and k > 0, "Invalid cutoff")
+        vectors = self.query_vectors(questions)
+        self.last_queries = dict(zip(questions, vectors, strict=True))
+        return [self._rank(q, k) for q in vectors]
+
+    def query_vector(self, question):
+        """The normalized query vector, reused from the last search_many."""
+        cached = self.last_queries.get(question)
+        return cached if cached is not None else self.query_vectors([question])[0]
+
+    def query_vectors(self, questions):
         vectors = self.encode(["search_query: " + q for q in questions])
-        return [
-            self._rank(q, k)
-            for q in normalized(vectors, len(questions), len(self.vectors[0]))
-        ]
+        return list(normalized(vectors, len(questions), len(self.vectors[0])))
+
+    def cosines(self, query, refs):
+        """Cosine of a normalized query vector with each passage, by ref."""
+        return [math.sumprod(self.by_ref[ref], query) for ref in refs]
 
     def _rank(self, q, k):
         scores = [math.sumprod(v, q) for v in self.vectors]

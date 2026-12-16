@@ -42,8 +42,16 @@ class Hybrid:
         self.lexical = lexical
         self.dense = dense
         self.use_clauses = use_clauses
+        self.last_scored: tuple[str, list[str], list[float]] | None = None
 
     def search(self, question, k):
+        return self._search(question, k)[0]
+
+    def search_scored(self, question, k):
+        """The same ranking plus the full question's dense cosine per passage."""
+        return self._search(question, k)
+
+    def _search(self, question, k):
         require(type(k) is int and k > 0, "Invalid cutoff")
         depth = max(k, DEPTH)
         queries = [question]
@@ -56,4 +64,8 @@ class Hybrid:
             for ref, score in fuse([(hits, 1), (lexical_hits, LEXICAL_WEIGHT)]).items():
                 if i == 0 or ref in scores:
                     scores[ref] = scores.get(ref, 0) + score
-        return sorted(scores, key=lambda ref: scores[ref], reverse=True)[:k]
+        refs = sorted(scores, key=lambda ref: scores[ref], reverse=True)[:k]
+        cosines = self.dense.cosines(self.dense.query_vector(question), refs)
+        # Read by gates.Gated so the answer stage does not retrieve twice.
+        self.last_scored = (question, refs, cosines)
+        return refs, cosines

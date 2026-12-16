@@ -32,6 +32,9 @@ from .verify import Verified
 DECLINE = (
     "I couldn't find enough evidence in the selected FastAPI 0.115.12 tutorial pages."
 )
+CLARIFY = (
+    "Which FastAPI feature or parameter do you mean, and what behavior do you expect?"
+)
 COMMON = STOP | {
     "me",
     "you",
@@ -90,10 +93,7 @@ def extract(question, lines) -> dict[str, Any]:
     if query and not options:
         return {"action": "decline", "text": DECLINE}
     if len(query) < 3:
-        return {
-            "action": "clarify",
-            "text": "Which FastAPI feature or parameter do you mean, and what behavior do you expect?",
-        }
+        return {"action": "clarify", "text": CLARIFY}
     covered = set()
     claims = []
     for _, ref, line, overlap in sorted(options, key=lambda item: -item[0]):
@@ -132,10 +132,7 @@ def guided(question, lines, *, limit=3) -> dict[str, Any]:
         )
     }
     if len(query) <= 3 and not identifiers:
-        return {
-            "action": "clarify",
-            "text": "Which FastAPI feature or parameter do you mean, and what behavior do you expect?",
-        }
+        return {"action": "clarify", "text": CLARIFY}
     # Reward identifiers, concrete rules and new terms. Ties follow retrieval order.
     covered = set()
     claims = []
@@ -170,11 +167,16 @@ class Semantic:
     def __init__(self, encode):
         self.encode = encode
         self.cache = {}
+        self.best = 0.0  # full-question cosine of the best line in the last rank()
 
     def __call__(self, question, lines) -> dict[str, Any]:
         decision = guided(question, lines, limit=4)
         if decision["action"] != "answer" or len(lines) == 1:
             return decision
+        return self.rank(question, lines)
+
+    def rank(self, question, lines) -> dict[str, Any]:
+        """Quote up to four lines by similarity, without guided's action rules."""
         unique = list(dict.fromkeys(lines.values()))
         missing = sorted((line for line in unique if line not in self.cache), key=len)
         for i in range(0, len(missing), 16):
@@ -202,6 +204,7 @@ class Semantic:
         for ref, line in lines.items():
             refs.setdefault(line, ref)
         scores = {line: relevance(line) for line in unique}
+        self.best = max(math.sumprod(full, self.cache[line]) for line in unique)
         ranked = sorted(unique, key=lambda line: scores[line], reverse=True)
         return {
             "action": "answer",
@@ -213,7 +216,14 @@ class Semantic:
         }
 
 
+# The dense default. It changes only with an owner-approved design freeze.
+DENSE_DEFAULT = Semantic
+
+
 def bind_model(index, model):
+    bind = getattr(model, "bind", None)
+    if bind is not None:
+        return bind(index)
     if model is Verified:
         require(
             hasattr(index, "dense"),
