@@ -193,7 +193,7 @@ While running it we found that the answer summary counted citations and retrieve
 
 ## Held-out results (M8)
 
-Run once on 2026-12-15 under the [signed protocol](docs/protocol.md), on 100 owner-written cases (48 single, 20 two-fact, 16 unanswerable, 16 ambiguous) that no agent read before the run. Both arms finished without errors. The owner graded all 130 answers and clarifications in a blinded, shuffled packet (two identical responses merged); the other 70 responses were scored by rule. Source: [heldout-aggregate.json](results/heldout-aggregate.json).
+Run once on 2026-12-15 under the [signed protocol](docs/protocol.md), on 100 owner-written cases (48 single, 20 two-fact, 16 unanswerable, 16 ambiguous) that no agent read before the run. Both arms finished without errors. The owner graded all 130 answers and clarifications in a blinded, shuffled packet (two identical responses merged); the other 68 responses were scored by rule. Source: [heldout-aggregate.json](results/heldout-aggregate.json).
 
 | Held-out | Default | Strict | Target |
 |---|---:|---:|---:|
@@ -203,7 +203,7 @@ Run once on 2026-12-15 under the [signed protocol](docs/protocol.md), on 100 own
 | Answers on unanswerable | 12/16 | 0/16 | ≤12.5% |
 | False declines | 3/68 | 14/68 | ≤12% |
 | Evidence spans touched | 51/88 | 67/88 | ≥68% |
-| Citations from retrieved lines | 100% | 100% | 100% |
+| Citations from retrieved lines (true by construction) | 100% | 100% | 100% |
 | Graded answers judged supported | 37/65 | 50/54 | |
 | p50 latency | 0.37 s | 4.18 s | |
 
@@ -218,6 +218,100 @@ Retrieval (shared): recall@5 0.882, two-fact complete@5 17/20, both above target
 **Decision.** As pre-registered, the reported primary result is the default's 41/100, and the default does not change on the strength of this run. Making strict mode the default is a new, post-hoc decision for the owner; it would trade latency, false declines and clarification for correctness.
 
 **Deviations.** A summary-only bug was fixed after the run (`freeze-v2`), the owner's grades were transcribed by a local AI tool, and that tool read the set locally. See [recorded deviations](docs/protocol.md#recorded-deviations).
+
+## v3 answer stage: targets (pre-registered)
+
+**Where the code is.** The v3 code (`shortdev.py`, `gates.py`, `v3grid.py`, their tests and the scored-search refactor) is on branch `v3-answer-stage` and is not merged into `main`. It changes frozen files, and the default did not change. Modules and commands named in this section refer to that branch.
+
+Written and committed on 2026-12-16, before any candidate ran. An audit found that the dense default asks for clarification on any question with three or fewer content terms and no identifier, so "How do I upload a file?" gets the generic prompt. The 8/8 clarify score on development comes from question length: ambiguous questions are 5–9 words and answerable ones 9–23. The 35% word-overlap decline rule answered 6/8 unanswerable development questions and 12/16 held-out. The held-out results above stay as the historical record. freeze-v2 is spent.
+
+**Measurement set.** [data/short-dev.jsonl](data/short-dev.jsonl) adds 24 short or keyword-style answerable questions (S001–S024) and 6 unanswerable ones (S025–S030), with the 8 ambiguous development questions (D043–D050) copied unchanged as controls. The agent drafted the S rows; only the owner marks them verified (`python -m fastapi_docs_qa.shortdev review`). No candidate is scored until all are verified. Both development and short-dev are used for tuning, and results are reported separately for each.
+
+**Candidates.** At most two per change, one function each, no new dependencies:
+- **F1, clarify gate** (replaces the length rule on the semantic path; BM25 guided keeps it). F1-A: clarify when no identifier is named and the top 5 passages span at least P distinct pages. F1-B: clarify when no feature is named (identifier or a query stem found in corpus headings) and the dense margin (top-1 cosine minus the top-5 mean) is below τ.
+- **F2, answerability.** (a) Decline when the best line's semantic cosine is below θ, or fewer than a fraction c of query terms appear in the top passage. (b) Run the existing verifier only when (a)'s score falls inside an uncertainty band, and adopt only its decline decision. (b) uses live GPU generation and runs only with the owner's approval.
+
+Thresholds P, τ, θ, c and the (b) band are tuned on development and short-dev. Their grids are recorded here in a separate commit before the first scored run.
+
+| Measure | Set | Target |
+|---|---|---|
+| Answer action on answerable short questions | short-dev (24) | ≥20/24 (≥80%) |
+| Unanswerable questions answered | dev + short-dev (14) | ≤2 |
+| False declines | dev + short-dev answerable (58) | ≤6 |
+| Ambiguous clarified | dev (8) | ≥6/8 |
+| Development action and spans | dev.jsonl | ≥42/50 and ≥29/44 (baseline 44/50, 31/44) |
+| p50 latency, CPU, with retrieval | dev | ≤1.5 s |
+
+**Selection.** A combination becomes the candidate default only if it meets every target. If several do, pick the lowest development p50 latency. If none does, report that and keep the current default. Targets are not loosened afterwards, and any post-hoc choice is labeled post-hoc. The default changes only with an owner-approved `freeze-v3` and a recorded reason. A fresh owner-written confirmation set after freeze-v3 is a separate, later task.
+
+### v3 grids and procedure (pre-registered)
+
+Committed on 2026-12-16, before any scored run and before any signal value was computed on development or short-dev data. The short-dev labels were still drafts. The values are in `v3grid.py` on branch `v3-answer-stage`, and the runner refuses to score a signals file collected under a different grid or changed labels.
+
+| Threshold | Gate | Grid |
+|---|---|---|
+| P, distinct pages in the top 5 | F1-A | 2, 3, 4, 5 |
+| τ, top-1 cosine minus top-5 mean | F1-B | 0.01, 0.02, 0.03, 0.04, 0.05, 0.075, 0.10 |
+| θ, best line's full-question cosine | F2-a | 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70 |
+| c, share of query terms in the top passage | F2-a | 0, 0.25, 0.34, 0.50, 0.67 |
+| Cascade band around the chosen θ | F2-b | θ−0.05 to θ+0.05 (one fixed band; amended, see below) |
+
+That gives 140 F1-A+F2-a points and 245 F1-B+F2-a points.
+
+**Procedure.**
+1. `python -m fastapi_docs_qa.v3grid collect` runs retrieval and line ranking once per question on CPU (50 development and 30 short-dev questions) and saves the signals. This needs every short-dev label verified.
+2. `grid` scores every point offline with the same gate functions and the same `summarize` used for saved reports. A test checks that offline decisions equal the live `Gated` model.
+3. Within each candidate, the chosen point meets every target except p50 latency (applied in step 4), then has the most correct actions (development plus short-dev), then the fewest false declines, then the fewest unanswerable questions answered, then comes first in grid order.
+4. `confirm` runs each chosen point end to end through the live `Gated` model. These confirmation runs are the reported results. Their development p50 decides between candidates, as registered above. Both candidates do the same computation, so a latency difference between them is mostly timing noise.
+
+**Amendment (2026-12-16, before any scored run).** An evaluation-integrity review of the branch found loopholes, and these changes close them. No signal had been collected and no label verified when they were made.
+- The F2-b band had four possible settings and no rule for choosing between them. It is now one fixed band, θ−0.05 to θ+0.05.
+- The grid applied the p50 target to `collect` timings, which are noisy and omit the gates. The grid now reports p50 without applying it, and `confirm` applies every target, including p50.
+- The grid was checked only against the source file, so an edited grid could be collected under a new file name. The SHA-256 of the grid and band is now `53c48760f0cbf1032a69b54b80c556a176981a0c4acfdd135f6671bfb0949e42`. Every `v3grid` command refuses to run if they differ, and a test checks that this document records the same hash.
+- `shortdev review` refuses piped input. `data/short-dev.jsonl` is on the local guard list that blocks agent file edits. Both are guardrails, not security boundaries: label verification still rests on the owner.
+- New tests check that offline grid decisions equal the live model with no evidence lines, with a generation error and with fewer than five passages.
+
+The review also noted possible bias in the agent-drafted short-dev set: every answerable question names a feature, there are no short ambiguous questions beyond the 8 development controls, and some topics overlap development questions. The owner decides on that during label review.
+
+**F2-b, if approved.** The cascade keeps F2-a's coverage check. When that passes, it compares the best line's cosine with the band: below the band declines, above it answers, and inside it the verifier decides, with only its decline adopted. It runs only on the chosen F1 setting, and only with the owner's approval of GPU time.
+
+### v3 results (development and short-dev, both used for tuning)
+
+**Outcome: no candidate met the targets, so the semantic baseline stays the default.**
+
+The owner verified all 30 short-dev rows on 2026-12-16 and changed statuses only, not questions or evidence. The SHA-256 of `data/short-dev.jsonl` is `4689b657…`. `collect` ran once on CPU over 50 development and 30 short-dev questions, with no errors. Sources: [signals](results/v3-signals.json) and [grid](results/v3-grid.json).
+
+The table gives the range each measure took across each candidate's grid points.
+
+| Target | Set | F1-A + F2-a (140 points) | F1-B + F2-a (245 points) |
+|---|---|---:|---:|
+| Short answerable answered ≥20/24 | short-dev | 9–24 | 14–24 |
+| Unanswerable answered ≤2/14 | dev + short-dev | 0–13 | 0–14 |
+| False declines ≤6/58 | dev + short-dev | 0–43 | 0–43 |
+| Ambiguous clarified ≥6/8 | dev | 0–8 | 0 at every point |
+| Development action ≥42/50 | dev | 8–34 | 9–34 |
+| Development spans ≥29/44 | dev | 1–31 | 1–31 |
+
+No point met more than three of these six targets. Development p50 in `collect` was 794 ms. It is reported but not applied, because the grid leaves latency to `confirm`. The pre-registered procedure runs `confirm` only on a point that meets every target, so neither candidate was confirmed.
+
+**Why, from the same signals.** The clarify gate runs before any F2 gate, and F2 can only turn answers into declines. So each clarify setting caps the short-dev answers at the number of short answerable questions it leaves unclarified, whatever the F2 setting.
+
+| F1 setting | Dev ambiguous clarified | Short answerable left unclarified | Dev answerable clarified |
+|---|---:|---:|---:|
+| F1-A, P=2 | 8/8 | 14/24 | 14/34 |
+| F1-A, P=3 | 4/8 | 22/24 | 8/34 |
+| F1-A, P=4 | 2/8 | 24/24 | 2/34 |
+| F1-A, P=5 | 0/8 | 24/24 | 0/34 |
+| F1-B, τ=0.01–0.05 | 0/8 | 24/24 | 0/34 |
+| F1-B, τ=0.075 or 0.10 | 0/8 | 23/24 | 1/34 |
+
+- F1-A reaches 6/8 ambiguous clarified only at P=2. There it leaves at most 14/24 short questions unclarified and clarifies 14/34 answerable development questions. The spread of pages in the top 5 does not separate short answerable questions from ambiguous ones.
+- F1-B never clarified. All 8 ambiguous development questions contain a corpus heading term, so the named-feature test treats each as naming a feature. This is a post-hoc observation about the design, not a tuned fix.
+- F2-b was not run. It runs after the clarify gate and can only remove answers, so no band could meet the ambiguous and short-dev targets together. No GPU time was used.
+
+**Limitations.** The agent drafted the short-dev questions. The review flagged that every answerable question names a feature, that topics overlap development questions, and that there are no short ambiguous questions beyond the 8 development controls. The owner kept the rows unchanged. Each measure comes from one run.
+
+**Decision.** As registered, the default stays the semantic baseline, and the targets are not loosened. The gates remain an opt-in model (`gates.Gated`) on branch `v3-answer-stage`, and `main` keeps the semantic default unchanged. A new design for the clarify gate would need new targets, set before it runs.
 
 ## Service behavior
 
