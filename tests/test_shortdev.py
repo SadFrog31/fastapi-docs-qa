@@ -79,6 +79,7 @@ class ShortDev(unittest.TestCase):
         with folder:
             answers = iter(["skip", "verify"])
             with (
+                patch.object(sd, "interactive", return_value=True),
                 patch("builtins.input", lambda _: next(answers)),
                 patch("builtins.print"),
             ):
@@ -94,11 +95,24 @@ class ShortDev(unittest.TestCase):
             cases = sd.load(path)
             path.write_text(path.read_text().replace("fixture 1", "fixture 9"))
             with (
+                patch.object(sd, "interactive", return_value=True),
                 patch("builtins.input", lambda _: "verify"),
                 patch("builtins.print"),
                 self.assertRaisesRegex(ValueError, "changed"),
             ):
                 sd.review(cases, path)
+
+    def test_review_refuses_piped_input(self):
+        folder, path = write([row(), control()])
+        with folder:
+            before = path.read_bytes()
+            with (
+                patch.object(sd, "interactive", return_value=False),
+                patch("builtins.input", lambda _: "verify"),
+                self.assertRaisesRegex(ValueError, "interactive"),
+            ):
+                sd.review(sd.load(path), path)
+            self.assertEqual(path.read_bytes(), before)
 
 
 if __name__ == "__main__":

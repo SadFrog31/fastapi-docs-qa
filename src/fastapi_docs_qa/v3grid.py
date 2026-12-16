@@ -31,7 +31,26 @@ GRID = {
     "coverage": (0.0, 0.25, 0.34, 0.50, 0.67),
 }
 # F2-b band around the chosen theta (live GPU runs only, with owner approval).
-BAND = {"low": (-0.10, -0.05), "high": (0.05, 0.10)}
+# Offsets from the chosen theta: low = theta - 0.05, high = theta + 0.05.
+BAND = (-0.05, 0.05)
+# SHA-256 of GRID and BAND, also recorded in DECISIONS.md. A change to either
+# fails every command until both records are updated, which shows in the diff.
+REGISTERED = "53c48760f0cbf1032a69b54b80c556a176981a0c4acfdd135f6671bfb0949e42"
+
+
+def grid_sha256():
+    data = json.dumps(
+        {"grid": GRID, "band": BAND}, sort_keys=True, separators=(",", ":")
+    )
+    return hashlib.sha256(data.encode()).hexdigest()
+
+
+def check_registered():
+    require(
+        grid_sha256() == REGISTERED,
+        "Grid differs from the pre-registered hash in DECISIONS.md",
+    )
+
 
 TARGETS = {
     "short_answered": ("≥", 20),
@@ -111,7 +130,11 @@ def p50(values):
     return ordered[math.ceil(0.5 * len(ordered)) - 1]
 
 
-def targets(dev_rows, dev_cases, short_rows, short_cases) -> dict[str, dict]:
+def targets(
+    dev_rows, dev_cases, short_rows, short_cases, latency=True
+) -> dict[str, dict]:
+    """Every pre-registered target. With latency=False (offline grid), p50 is
+    reported with met=None: collect timings are noisy, so `confirm` applies it."""
     dev = summarize_rows(dev_rows, dev_cases, prefix="D")
     short = summarize_rows(short_rows, short_cases, prefix="S")
 
@@ -137,6 +160,8 @@ def targets(dev_rows, dev_cases, short_rows, short_cases) -> dict[str, dict]:
         value = values[name]
         met = value >= bound if sign == "≥" else value <= bound
         result[name] = {"value": value, "target": f"{sign}{bound}", "met": met}
+    if not latency:
+        result["p50_ms"]["met"] = None
     # Informational, used only to break ties between points that meet every target.
     result["short_action"] = {"value": short["action_ok"], "target": None, "met": True}
     return result
@@ -179,13 +204,14 @@ def evaluate_grid(dev_signals, dev_cases, short_signals, short_cases, texts, hea
             dev_cases,
             rows_for(short_signals, settings, texts, headings),
             short_cases,
+            latency=False,
         )
         points.append(
             {
                 "candidate": candidate,
                 "settings": settings,
                 "measures": measures,
-                "met": all(m["met"] for m in measures.values()),
+                "met": all(m["met"] for m in measures.values() if m["met"] is not None),
             }
         )
     return points
@@ -223,6 +249,7 @@ def digests():
         "dev_sha256": hashlib.sha256(DEV.read_bytes()).hexdigest(),
         "short_sha256": hashlib.sha256(shortdev.PATH.read_bytes()).hexdigest(),
         "commit": SOURCE["commit"],
+        "grid_sha256": grid_sha256(),
     }
 
 
@@ -242,6 +269,7 @@ def main():
     parser.add_argument("--settings", help="JSON settings for confirm")
     args = parser.parse_args()
     require(not args.output.exists(), f"Report exists at {args.output}")
+    check_registered()
     dev_cases, short_cases = label_sets()
     if args.command == "collect":
         index = build("clause-fusion", "context")

@@ -252,15 +252,24 @@ Committed on 2026-12-16, before any scored run and before any signal value was c
 | τ, top-1 cosine minus top-5 mean | F1-B | 0.01, 0.02, 0.03, 0.04, 0.05, 0.075, 0.10 |
 | θ, best line's full-question cosine | F2-a | 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70 |
 | c, share of query terms in the top passage | F2-a | 0, 0.25, 0.34, 0.50, 0.67 |
-| Cascade band around the chosen θ | F2-b | low θ−0.10 or θ−0.05; high θ+0.05 or θ+0.10 |
+| Cascade band around the chosen θ | F2-b | θ−0.05 to θ+0.05 (one fixed band; amended, see below) |
 
 That gives 140 F1-A+F2-a points and 245 F1-B+F2-a points.
 
 **Procedure.**
 1. `python -m fastapi_docs_qa.v3grid collect` runs retrieval and line ranking once per question on CPU (50 development and 30 short-dev questions) and saves the signals. This needs every short-dev label verified.
 2. `grid` scores every point offline with the same gate functions and the same `summarize` used for saved reports. A test checks that offline decisions equal the live `Gated` model.
-3. Within each candidate, the chosen point meets every target, then has the most correct actions (development plus short-dev), then the fewest false declines, then the fewest unanswerable questions answered, then comes first in grid order.
+3. Within each candidate, the chosen point meets every target except p50 latency (applied in step 4), then has the most correct actions (development plus short-dev), then the fewest false declines, then the fewest unanswerable questions answered, then comes first in grid order.
 4. `confirm` runs each chosen point end to end through the live `Gated` model. These confirmation runs are the reported results. Their development p50 decides between candidates, as registered above. Both candidates do the same computation, so a latency difference between them is mostly timing noise.
+
+**Amendment (2026-12-16, before any scored run).** An evaluation-integrity review of the branch found loopholes, and these changes close them. No signal had been collected and no label verified when they were made.
+- The F2-b band had four possible settings and no rule for choosing between them. It is now one fixed band, θ−0.05 to θ+0.05.
+- The grid applied the p50 target to `collect` timings, which are noisy and omit the gates. The grid now reports p50 without applying it, and `confirm` applies every target, including p50.
+- The grid was checked only against the source file, so an edited grid could be collected under a new file name. The SHA-256 of the grid and band is now `53c48760f0cbf1032a69b54b80c556a176981a0c4acfdd135f6671bfb0949e42`. Every `v3grid` command refuses to run if they differ, and a test checks that this document records the same hash.
+- `shortdev review` refuses piped input. `data/short-dev.jsonl` is on the local guard list that blocks agent file edits. Both are guardrails, not security boundaries: label verification still rests on the owner.
+- New tests check that offline grid decisions equal the live model with no evidence lines, with a generation error and with fewer than five passages.
+
+The review also noted possible bias in the agent-drafted short-dev set: every answerable question names a feature, there are no short ambiguous questions beyond the 8 development controls, and some topics overlap development questions. The owner decides on that during label review.
 
 **F2-b, if approved.** The cascade keeps F2-a's coverage check. When that passes, it compares the best line's cosine with the band: below the band declines, above it answers, and inside it the verifier decides, with only its decline adopted. It runs only on the chosen F1 setting, and only with the owner's approval of GPU time.
 

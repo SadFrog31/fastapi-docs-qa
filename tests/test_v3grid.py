@@ -1,10 +1,14 @@
 import unittest
+from unittest.mock import patch
 
 from fastapi_docs_qa import gates
 from fastapi_docs_qa import v3grid as grid
-from fastapi_docs_qa.evaluation import load_dev
+from fastapi_docs_qa.answer import Semantic
+from fastapi_docs_qa.evaluation import DATA, load_dev
+from fastapi_docs_qa.hybrid import Hybrid
+from fastapi_docs_qa.retrieval import BM25, Dense, Passage
 
-from .test_gates_wiring import UPLOAD, VAGUE, ask, index
+from .test_gates_wiring import UPLOAD, VAGUE, ask, encode, index, rows
 
 
 def case(case_id, kind, question, evidence=()):
@@ -60,6 +64,42 @@ class Collect(unittest.TestCase):
                     online = ask(index(), gates.Gated(**settings), c["question"])
                     offline = grid.decide(signal, settings, texts, headings)
                     self.assertEqual(offline, online)
+
+    def assert_equivalent(self, make_index, cases):
+        texts, headings = context(make_index())
+        signals = grid.collect(make_index(), cases)
+        for settings in CONFIGS:
+            for c, signal in zip(cases, signals, strict=True):
+                with self.subTest(settings=settings, id=c["id"]):
+                    online = ask(make_index(), gates.Gated(**settings), c["question"])
+                    offline = grid.decide(signal, settings, texts, headings)
+                    self.assertEqual(offline, online)
+
+    def test_equivalent_with_fewer_than_five_passages(self):
+        def small():
+            corpus = rows()[:3]
+            return Hybrid(BM25(corpus), Dense(corpus, encode), use_clauses=True)
+
+        self.assertEqual(len(small().search(UPLOAD, 5)), 3)
+        self.assertEqual(len(grid.collect(small(), SHORT[:1])[0]["cosines"]), 3)
+        self.assertEqual(len(small().rows), 3)
+        self.assert_equivalent(small, DEV + SHORT)
+
+    def test_equivalent_without_evidence_lines(self):
+        def bare():
+            corpus = [Passage(p.ref, p.heading, p.text) for p in rows()]
+            return Hybrid(BM25(corpus), Dense(corpus, encode), use_clauses=True)
+
+        (signal,) = grid.collect(bare(), SHORT[:1])
+        self.assertIsNone(signal["best"])
+        self.assertEqual(signal["proposal"]["action"], "decline")
+        self.assert_equivalent(bare, DEV + SHORT)
+
+    def test_equivalent_when_generation_fails(self):
+        with patch.object(Semantic, "rank", side_effect=ValueError("boom")):
+            (signal,) = grid.collect(index(), SHORT[:1])
+            self.assertEqual(signal["proposal"]["action"], "error")
+            self.assert_equivalent(index, DEV + SHORT)
 
     def test_cascade_needs_a_live_run(self):
         idx = index()
@@ -175,7 +215,40 @@ class Choose(unittest.TestCase):
         self.assertIsNone(grid.choose([self.point(0, False, 50)]))
 
 
+class Registration(unittest.TestCase):
+    def test_grid_matches_the_hash_recorded_in_decisions(self):
+        self.assertEqual(grid.grid_sha256(), grid.REGISTERED)
+        decisions = (DATA.parent / "DECISIONS.md").read_text()
+        self.assertIn(grid.REGISTERED, decisions)
+        grid.check_registered()
+
+    def test_a_changed_grid_is_refused(self):
+        with patch.dict(grid.GRID, {"theta": (0.1,)}), self.assertRaises(ValueError):
+            grid.check_registered()
+
+    def test_band_is_a_single_preregistered_choice(self):
+        self.assertEqual(grid.BAND, (-0.05, 0.05))
+
+
 class Grid(unittest.TestCase):
+    def test_latency_is_left_to_confirm(self):
+        idx = index()
+        texts, headings = context(idx)
+        dev, short = grid.collect(idx, DEV), grid.collect(idx, SHORT)
+        fast = grid.evaluate_grid(dev, DEV, short, SHORT, texts, headings)
+        for s in dev:
+            s["ms"] = 99999.0
+        slow = grid.evaluate_grid(dev, DEV, short, SHORT, texts, headings)
+        self.assertEqual([p["met"] for p in fast], [p["met"] for p in slow])
+        self.assertTrue(all(p["measures"]["p50_ms"]["met"] is None for p in slow))
+        result = grid.targets(
+            grid.rows_for(dev, CONFIGS[0], texts, headings),
+            DEV,
+            grid.rows_for(short, CONFIGS[0], texts, headings),
+            SHORT,
+        )
+        self.assertFalse(result["p50_ms"]["met"])
+
     def test_every_point_is_scored(self):
         idx = index()
         texts, headings = context(idx)

@@ -222,6 +222,7 @@ class Dense:
                 dim = len(vec)
         self.vectors = [vectors[r.ref] for r in rows]
         self.by_ref = vectors
+        # Query vectors of the last search_many (single-worker use only).
         self.last_queries = {}
 
     def search(self, question, k):

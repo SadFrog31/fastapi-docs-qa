@@ -42,6 +42,8 @@ class Hybrid:
         self.lexical = lexical
         self.dense = dense
         self.use_clauses = use_clauses
+        # Last search, read by gates.Gated. Shared mutable state: safe with the
+        # service's single worker, not with concurrent searches on one index.
         self.last_scored: tuple[str, list[str], list[float]] | None = None
 
     def search(self, question, k):

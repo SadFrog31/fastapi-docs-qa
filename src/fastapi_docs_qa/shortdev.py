@@ -7,6 +7,7 @@ validator and never writes to dev.jsonl.
 
 import argparse
 import json
+import sys
 from collections import Counter
 
 from .evaluation import DATA, link, load_dev, require, validate
@@ -55,8 +56,17 @@ def save(cases, path):
     temp.replace(path)
 
 
+def interactive():
+    return sys.stdin.isatty()
+
+
 def review(cases, path=PATH):
-    """Walk draft rows. Only the owner's typed `verify` changes a status."""
+    """Walk draft rows. Only the owner's typed `verify` changes a status.
+
+    Refuses piped input, so a script cannot verify labels on the owner's behalf.
+    This is a guardrail, not a security boundary.
+    """
+    require(interactive(), "Review needs an interactive terminal")
     for case in cases:
         if case["status"] == "verified":
             continue
