@@ -1,12 +1,16 @@
-# Current state (2026-12-15)
+# Current state (2026-12-16)
 
-The design is frozen at tag `freeze-v1`. The one-time held-out evaluation (M8) has not run. Its 100 private slots are still empty drafts, which the owner writes and verifies after the freeze. Every result in this repository comes from the 50 development questions that retrieval and line selection were tuned on.
+The one-time held-out evaluation (M8) has run and been graded. The default scored 41/100 on human-graded success and opt-in strict mode 67/100. Aggregates are in [results/heldout-aggregate.json](results/heldout-aggregate.json). The design is frozen at `freeze-v2`, which differs from `freeze-v1` only by a summary fix made after the run. Development results (50 tuned questions) are reported separately.
 
 [Hosted CI](https://github.com/SadFrog31/fastapi-docs-qa/actions/runs/49570764216) passed on the freeze commit `7b078b8`. The run covered Ruff, Pyright, the unit tests, the BM25 replay, `qa freeze check` ("Design matches the freeze manifest"), the web UI tests and the Docker smoke test.
 
-# Held-out evaluation (pending)
+# Held-out evaluation (M8, 2026-12-15 to 2026-12-16)
 
-[docs/protocol.md](docs/protocol.md) was signed off on 2026-12-15. It pre-registers two arms: the default semantic pipeline and opt-in strict mode. The main result will be the human-graded success of the default, and the owner grades every response. `qa heldout run` refuses to start if any of the 31 frozen files or the model and prompt pins have changed. It refuses drafts and repeats of development questions, and it runs each arm once. Only aggregates will be published, in `results/heldout-aggregate.json`.
+The owner wrote and verified 100 cases after the freeze (48 single, 20 two-fact, 16 unanswerable, 16 ambiguous). Both arms ran once on 2026-12-15 with no errors. The owner graded all 130 answers and clarifications. Default: 41/100 (95% CI 32–51%); strict: 67/100 (57–75%); paired 2 against 28, exact McNemar p < 0.001. The default missed its targets for expected action (81/100), unanswerable answered (12/16) and spans touched (51/88). See [held-out results](DECISIONS.md#held-out-results-m8).
+
+Three deviations are recorded in [docs/protocol.md](docs/protocol.md#recorded-deviations): `qa heldout summary` rejected held-out IDs and was fixed test first (`freeze-v2`; retrieval and answering untouched, development replays identical); a local AI tool transcribed the owner's grades; and that tool read the set locally after the run.
+
+[docs/protocol.md](docs/protocol.md) was signed off on 2026-12-15. It pre-registers two arms: the default semantic pipeline and opt-in strict mode, with the human-graded success of the default as the main result. `qa heldout run` refuses to start if any of the 31 frozen files or the model and prompt pins have changed. It refuses drafts and repeats of development questions, and it runs each arm once. Only aggregates are published.
 
 # Human review (development, M5)
 
@@ -28,7 +32,8 @@ On 2026-12-15, `scripts/live_check.py` passed 13/13 API checks and the log check
 - No sampled clarification passed human review. The baseline's short-question prompt is generic.
 - Strict mode needs a native launch with local Ollama. Compose does not pass `QA_VERIFY`.
 - The question box's focus ring is faint, although the border also changes.
-- One grader, the author, with partial blinding.
+- One grader, the author, with partial blinding. Held-out grades were transcribed by a local AI tool without an independent check.
+- Whether to make strict mode the default is open. Its held-out lead comes with 4 s answers, 14/68 false declines and almost no clarifications; deciding now would be post hoc.
 
 # Reproduce
 

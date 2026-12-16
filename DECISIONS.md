@@ -191,6 +191,34 @@ After M5, we tried to recover the six retrieval misses. A top-50 diagnostic plac
 
 While running it we found that the answer summary counted citations and retrieved spans only within the first five passages. It now uses the whole answer context. Saved reports have exactly five passages, so their numbers are unchanged, and the dense replay matches all eight reports.
 
+## Held-out results (M8)
+
+Run once on 2026-12-15 under the [signed protocol](docs/protocol.md), on 100 owner-written cases (48 single, 20 two-fact, 16 unanswerable, 16 ambiguous) that no agent read before the run. Both arms finished without errors. The owner graded all 130 answers and clarifications in a blinded, shuffled packet (two identical responses merged); the other 70 responses were scored by rule. Source: [heldout-aggregate.json](results/heldout-aggregate.json).
+
+| Held-out | Default | Strict | Target |
+|---|---:|---:|---:|
+| Human-graded success | **41/100** (0.319–0.508) | **67/100** (0.573–0.754) | primary |
+| Expected action | 81/100 | 71/100 | ≥90% |
+| Single / two-fact / unanswerable / ambiguous action | 47/48 · 18/20 · 4/16 · 12/16 | 37/48 · 17/20 · 16/16 · 1/16 | |
+| Answers on unanswerable | 12/16 | 0/16 | ≤12.5% |
+| False declines | 3/68 | 14/68 | ≤12% |
+| Evidence spans touched | 51/88 | 67/88 | ≥68% |
+| Citations from retrieved lines | 100% | 100% | 100% |
+| Graded answers judged supported | 37/65 | 50/54 | |
+| p50 latency | 0.37 s | 4.18 s | |
+
+Retrieval (shared): recall@5 0.882, two-fact complete@5 17/20, both above target. Paired human success: 2 questions only the default got right, 28 only strict (exact McNemar p = 8.7×10⁻⁷; the aggregate file rounds it to 0.0).
+
+**Findings.**
+- The default scored above its development estimate (41% against about 35%, on different questions), but missed three of its seven targets. Its main failure is answering unanswerable questions.
+- Strict mode won clearly. 12 points of the gap come from declining all 16 unanswerable questions; the rest come from answerable questions, where it touched more evidence spans (67 against 51 of 88). It paid with 14 false declines, ten times the latency and only one clarification of 16 ambiguous questions.
+- The new support question discriminated, unlike M5's (37 of 65 default answers supported).
+- Development showed no paired difference (2 against 2), but only on a 31-item subset. The held-out comparison grades every response on 100 questions.
+
+**Decision.** As pre-registered, the reported primary result is the default's 41/100, and the default does not change on the strength of this run. Making strict mode the default is a new, post-hoc decision for the owner; it would trade latency, false declines and clarification for correctness.
+
+**Deviations.** A summary-only bug was fixed after the run (`freeze-v2`), the owner's grades were transcribed by a local AI tool, and that tool read the set locally. See [recorded deviations](docs/protocol.md#recorded-deviations).
+
 ## Service behavior
 
 Load the pinned context index once per process. A single worker owns SQLite and the model cache. Startup fails on missing or changed pages or unavailable required weights. The service never fetches pages. `GET /health` checks the event loop. `GET /ready` reports the loaded engine and documentation revision, including while busy.

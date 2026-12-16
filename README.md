@@ -4,12 +4,28 @@ Developers maintaining an older API need answers that match their installed vers
 
 ![Answer with numbered source buttons in the web app](docs/screenshots/desktop.png)
 
-**Status:** development results only. The design is [frozen](docs/protocol.md) (tag `freeze-v1`) for a one-time held-out evaluation that has not run yet. See [STATUS.md](STATUS.md). [Mobile view](docs/screenshots/mobile.png).
+**Status:** the one-time held-out evaluation has run on the [frozen design](docs/protocol.md) (`freeze-v2`). Held-out and development results are reported separately below. See [STATUS.md](STATUS.md). [Mobile view](docs/screenshots/mobile.png).
 
 ```text
 Web UI / CLI / API → BM25 + Nomic embeddings → rank fusion → clause fusion (top 5 passages)
                    → semantic line selection → answer with line citations, clarify, or decline
 ```
+
+## Results (held-out set)
+
+100 private questions written and verified by the owner after the design freeze: 48 single-fact, 20 two-fact, 16 unanswerable and 16 ambiguous. Each system ran once, and the owner graded all 130 answers and clarifications blind. Only [aggregates](results/heldout-aggregate.json) are published. Targets were [fixed in advance](docs/protocol.md); intervals are Wilson 95%.
+
+| Held-out measure | Default | Opt-in strict mode | Target |
+|---|---:|---:|---:|
+| **Human-graded success** (primary) | **41/100** (32–51%) | **67/100** (57–75%) | |
+| Expected action | 81/100 (72–87%) | 71/100 (61–79%) | ≥90% |
+| Answers on unanswerable questions | 12/16 | 0/16 | ≤2/16 |
+| False declines | 3/68 | 14/68 | ≤8/68 |
+| Evidence spans touched | 51/88 | 67/88 | ≥60/88 |
+| Answers citing retrieved lines | 100% | 100% | 100% |
+| p50 latency | 0.37 s | 4.2 s | |
+
+Retrieval met its targets: recall@5 88.2% and all evidence in the top 5 for 17/20 two-fact questions. The default missed three of its targets. Strict mode was right where the default was wrong on 28 questions, and the reverse on 2 (exact McNemar p < 0.001). Declining unanswerable questions accounts for 12 points of that gap (16/16 against 4/16). Strict mode clarified only 1 of 16 ambiguous questions, against 12 for the default. The default remains the default, as pre-registered. Three [deviations](docs/protocol.md#recorded-deviations) are recorded: a summary-only fix re-frozen as `freeze-v2`, grades transcribed by a local AI tool from the owner's answers, and the set's local exposure to that tool.
 
 ## Results (development set)
 
@@ -31,6 +47,7 @@ Sources: [retrieval](results/dev-rerank-context.json), [answers](results/dev-rer
 - **The action score overstated quality.** Picking the expected action 44/50 times looked strong. Blinded human grading estimates only about 17/50 fully correct responses. All six answers given without retrieved evidence were wrong ([review](DECISIONS.md#human-review-results)).
 - **An LLM verifier was not made the default.** It declined every unanswerable question, but it fell to 33/50 expected actions (17 questions right only for the baseline, 6 only for the verifier, McNemar p = 0.035), and its targets were fixed before the run. It ships as opt-in strict mode ([evidence verification](DECISIONS.md#evidence-verification)).
 - **More context made answers worse.** Giving the line selector 10 passages instead of 5 cut evidence spans touched from 31 to 25 of 44 ([follow-up](DECISIONS.md#retrieval-follow-up-wider-answer-context)).
+- **The held-out set reversed the development verdict on strict mode.** In development the paired review showed no difference (2 against 2). On 100 held-out questions strict mode won 28 against 2 on human-graded success, mostly through correct declines, at ten times the latency and with more false declines ([held-out results](DECISIONS.md#held-out-results-m8)).
 - **The review itself had a flaw.** "Every claim supported by its cited lines?" is always true for quoted answers (27/27). The held-out protocol asks whether the citations establish the answer instead.
 
 ## How the numbers are protected
@@ -38,7 +55,7 @@ Sources: [retrieval](results/dev-rerank-context.json), [answers](results/dev-rer
 - Candidates are judged against targets stated in advance; the verifier reused the baseline's published targets. Every run is reported, including failed and invalid ones. Post-hoc choices are labeled.
 - Human review is blinded and shuffled, with a fixed seed. The packet is committed before grading. The subset draw never reads responses or grades, and DECISIONS discloses the one item graded before the draw. Scoring refuses partial grading or changed inputs.
 - `scripts/replay.py` reproduces the saved reports. CI runs lint, types, unit and UI tests, the replay and a Docker smoke test.
-- **Design freeze:** [freeze-manifest.json](docs/freeze-manifest.json) hashes 31 code, config and data files plus the model and prompt pins. CI and the held-out runner refuse any change. The private held-out set runs once and only aggregates are published ([protocol](docs/protocol.md)).
+- **Design freeze:** [freeze-manifest.json](docs/freeze-manifest.json) hashes 31 code, config and data files plus the model and prompt pins. CI and the held-out runner refuse any change. The private held-out set ran once and only aggregates are published ([protocol](docs/protocol.md)). A summary bug found after the run was fixed as a recorded deviation (`freeze-v2`); nothing used to answer changed.
 
 ## Try it locally
 
@@ -117,10 +134,10 @@ New runs need `--output` with a new file name, because saved reports are never o
 
 ## Limits
 
-- **Development data only so far.** The held-out run is pending.
-- **One grader**, the author, with partial blinding.
+- **One held-out run of 100 questions:** intervals are about ±10 points. The questions are spent for clean reuse.
+- **One grader**, the author, with partial blinding. Held-out grades were transcribed by a local AI tool and not independently checked.
 - **Retrieval misses:** six of 34 answerable questions lack full evidence in the top 5, and no answer recovers from that.
-- **Clarifications:** none of the sampled clarifications passed human review.
+- **Clarifications:** none of the sampled development clarifications passed human review, and strict mode rarely clarifies.
 - **Scope:** the corpus is the tutorial only, at one pinned FastAPI version.
 
 ## Documentation
