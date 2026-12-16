@@ -2,6 +2,8 @@
 
 The one-time held-out evaluation (M8) has run and been graded. The default scored 41/100 on human-graded success and opt-in strict mode 67/100. Aggregates are in [results/heldout-aggregate.json](results/heldout-aggregate.json). The design is frozen at `freeze-v2`, which differs from `freeze-v1` only by a summary fix made after the run. Development results (50 tuned questions) are reported separately. A v3 attempt to stop generic clarifications on short questions failed its pre-registered targets, so the default is unchanged.
 
+**The project is finished (2026-12-16).** The owner kept the semantic baseline as the default and strict mode as opt-in. The planned v4 question set was not written. Its tooling and empty template stay on `main` in case the work resumes.
+
 [Hosted CI](https://github.com/SadFrog31/fastapi-docs-qa/actions/runs/49570764216) passed on the freeze commit `7b078b8`. The run covered Ruff, Pyright, the unit tests, the BM25 replay, `qa freeze check` ("Design matches the freeze manifest"), the web UI tests and the Docker smoke test. [CI](https://github.com/SadFrog31/fastapi-docs-qa/actions/runs/49714561798) also passed on `018802d`, which added the v3 docs and results without changing any frozen file.
 
 # Held-out evaluation (M8, 2026-12-15 to 2026-12-16)
@@ -35,6 +37,7 @@ See [v3 results](DECISIONS.md#v3-results-development-and-short-dev-both-used-for
 
 - **LLM evidence verifier as default:** it missed its targets (33/50 expected actions, 10 false declines) and is opt-in only. See [evidence verification](DECISIONS.md#evidence-verification).
 - **Ten passages for the line selector:** evidence spans touched fell from 31 to 25 of 44. See the [follow-up](DECISIONS.md#retrieval-follow-up-wider-answer-context).
+- **v4 short-question set:** planned, with tooling and an empty template on `main`, but not written. The owner stopped here. See the [v4 plan](DECISIONS.md#v4-short-question-set-plan).
 - **Retrieval-aware clarify gates (v3):** no grid point met more than 3 of 6 targets. See [v3 answer stage](#v3-answer-stage-development-and-short-dev-2026-12-16).
 - **Qwen reranking:** skipped. It could reach at most three of the six misses, and it would add GPU time to every answer.
 

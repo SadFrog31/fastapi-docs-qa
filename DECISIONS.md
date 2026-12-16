@@ -315,6 +315,8 @@ No point met more than three of these six targets. Development p50 in `collect` 
 
 ## v4 short-question set (plan)
 
+**Status (2026-12-16): not pursued.** The owner decided to stop and keep the semantic baseline as the default. No v4 question was written, and no target or candidate exists. `tools/check_v4.py` and the empty template `data/short-v4.jsonl` stay in the repository in case the work resumes. If it does, the plan below applies unchanged.
+
 Agreed with the owner on 2026-12-16, before any question was written. v3 could not test a clarify gate: its 8 ambiguous controls were longer than its short answerable questions, and its answerable questions were agent drafts that a review flagged as biased. v4 fixes the measurement first. No gate design or target exists yet.
 
 | Set | File | IDs | Ambiguous | Answerable (single) | Unanswerable |

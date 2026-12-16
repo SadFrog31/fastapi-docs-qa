@@ -48,7 +48,7 @@ Web UI / CLI / API → BM25 + Nomic embeddings → rank fusion → clause fusion
                    → semantic line selection → answer with line citations, clarify, or decline
 ```
 
-**Status:** the one-time held-out evaluation has run on the [frozen design](docs/protocol.md) (`freeze-v2`). Held-out and development results are reported separately. See [STATUS.md](STATUS.md). [Mobile view](docs/screenshots/mobile.png).
+**Status:** the one-time held-out evaluation has run on the [frozen design](docs/protocol.md) (`freeze-v2`). Held-out and development results are reported separately. The project finished on 2026-12-16 with the default unchanged. See [STATUS.md](STATUS.md). [Mobile view](docs/screenshots/mobile.png).
 
 ## Held-out details
 
