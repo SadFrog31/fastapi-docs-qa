@@ -242,6 +242,28 @@ Thresholds P, τ, θ, c and the (b) band are tuned on development and short-dev.
 
 **Selection.** A combination becomes the candidate default only if it meets every target. If several do, pick the lowest development p50 latency. If none does, report that and keep the current default. Targets are not loosened afterwards, and any post-hoc choice is labeled post-hoc. The default changes only with an owner-approved `freeze-v3` and a recorded reason. A fresh owner-written confirmation set after freeze-v3 is a separate, later task.
 
+### v3 grids and procedure (pre-registered)
+
+Committed on 2026-12-16, before any scored run and before any signal value was computed on development or short-dev data. The short-dev labels were still drafts. The values are in [v3grid.py](src/fastapi_docs_qa/v3grid.py), and the runner refuses to score a signals file collected under a different grid or changed labels.
+
+| Threshold | Gate | Grid |
+|---|---|---|
+| P, distinct pages in the top 5 | F1-A | 2, 3, 4, 5 |
+| τ, top-1 cosine minus top-5 mean | F1-B | 0.01, 0.02, 0.03, 0.04, 0.05, 0.075, 0.10 |
+| θ, best line's full-question cosine | F2-a | 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70 |
+| c, share of query terms in the top passage | F2-a | 0, 0.25, 0.34, 0.50, 0.67 |
+| Cascade band around the chosen θ | F2-b | low θ−0.10 or θ−0.05; high θ+0.05 or θ+0.10 |
+
+That gives 140 F1-A+F2-a points and 245 F1-B+F2-a points.
+
+**Procedure.**
+1. `python -m fastapi_docs_qa.v3grid collect` runs retrieval and line ranking once per question on CPU (50 development and 30 short-dev questions) and saves the signals. This needs every short-dev label verified.
+2. `grid` scores every point offline with the same gate functions and the same `summarize` used for saved reports. A test checks that offline decisions equal the live `Gated` model.
+3. Within each candidate, the chosen point meets every target, then has the most correct actions (development plus short-dev), then the fewest false declines, then the fewest unanswerable questions answered, then comes first in grid order.
+4. `confirm` runs each chosen point end to end through the live `Gated` model. These confirmation runs are the reported results. Their development p50 decides between candidates, as registered above. Both candidates do the same computation, so a latency difference between them is mostly timing noise.
+
+**F2-b, if approved.** The cascade keeps F2-a's coverage check. When that passes, it compares the best line's cosine with the band: below the band declines, above it answers, and inside it the verifier decides, with only its decline adopted. It runs only on the chosen F1 setting, and only with the owner's approval of GPU time.
+
 ## Service behavior
 
 Load the pinned context index once per process. A single worker owns SQLite and the model cache. Startup fails on missing or changed pages or unavailable required weights. The service never fetches pages. `GET /health` checks the event loop. `GET /ready` reports the loaded engine and documentation revision, including while busy.
