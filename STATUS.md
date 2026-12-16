@@ -1,8 +1,8 @@
 # Current state (2026-12-16)
 
-The one-time held-out evaluation (M8) has run and been graded. The default scored 41/100 on human-graded success and opt-in strict mode 67/100. Aggregates are in [results/heldout-aggregate.json](results/heldout-aggregate.json). The design is frozen at `freeze-v2`, which differs from `freeze-v1` only by a summary fix made after the run. Development results (50 tuned questions) are reported separately.
+The one-time held-out evaluation (M8) has run and been graded. The default scored 41/100 on human-graded success and opt-in strict mode 67/100. Aggregates are in [results/heldout-aggregate.json](results/heldout-aggregate.json). The design is frozen at `freeze-v2`, which differs from `freeze-v1` only by a summary fix made after the run. Development results (50 tuned questions) are reported separately. A v3 attempt to stop generic clarifications on short questions failed its pre-registered targets, so the default is unchanged.
 
-[Hosted CI](https://github.com/SadFrog31/fastapi-docs-qa/actions/runs/49570764216) passed on the freeze commit `7b078b8`. The run covered Ruff, Pyright, the unit tests, the BM25 replay, `qa freeze check` ("Design matches the freeze manifest"), the web UI tests and the Docker smoke test.
+[Hosted CI](https://github.com/SadFrog31/fastapi-docs-qa/actions/runs/49570764216) passed on the freeze commit `7b078b8`. The run covered Ruff, Pyright, the unit tests, the BM25 replay, `qa freeze check` ("Design matches the freeze manifest"), the web UI tests and the Docker smoke test. [CI](https://github.com/SadFrog31/fastapi-docs-qa/actions/runs/49714561798) also passed on `018802d`, which added the v3 docs and results without changing any frozen file.
 
 # Held-out evaluation (M8, 2026-12-15 to 2026-12-16)
 
@@ -20,16 +20,28 @@ The owner graded a blinded, frozen subset of 31 responses. The baseline is estim
 
 On 2026-12-15, `scripts/live_check.py` passed 13/13 API checks and the log check in both Docker modes: BM25 and dense clause fusion. The browser check passed at 1280, 390 and 320 px (BM25) and at 1280 and 390 px (dense). It covered keyboard-only use, visible focus and focus return, with no console errors, failed requests or horizontal overflow. The Markdown rendering found then was fixed, and both modes passed again. See [OPERATIONS](OPERATIONS.md#live-check).
 
+# v3 answer stage (development and short-dev, 2026-12-16)
+
+The default asks a generic clarification for any question with three or fewer content terms and no identifier, so "How do I upload a file?" is not answered. Its word-overlap decline answered 6/8 unanswerable development questions. Targets, grids and the selection rule were committed before any run. An evaluation-integrity review closed several loopholes before scoring.
+
+- **Set:** [data/short-dev.jsonl](data/short-dev.jsonl), 30 agent-drafted questions verified by the owner (24 answerable, 6 unanswerable), plus the 8 ambiguous development questions as controls. Development and short-dev were both used for tuning.
+- **Candidates:** two clarify gates, page spread (F1-A) and dense margin (F1-B), each with an evidence-strength decline (F2-a). That is 385 grid points, scored offline from one CPU signal run.
+- **Result:** no point met more than 3 of 6 targets, so nothing was confirmed and the default stays. F1-A clarifies 6/8 ambiguous questions only at a setting that leaves at most 14/24 short questions unclarified (target ≥20). F1-B never clarified, because all 8 ambiguous questions contain a corpus heading term (post-hoc observation). The verifier cascade (F2-b) could not change that and was not run; no GPU time was used.
+- **Code:** the gates stay opt-in on branch `v3-answer-stage` ([draft PR #1](https://github.com/SadFrog31/fastapi-docs-qa/pull/1)). It changes frozen files, so its CI fails `qa freeze check` until the owner approves a `freeze-v3`.
+
+See [v3 results](DECISIONS.md#v3-results-development-and-short-dev-both-used-for-tuning), [signals](results/v3-signals.json) and [grid](results/v3-grid.json).
+
 # Experiments that did not ship
 
 - **LLM evidence verifier as default:** it missed its targets (33/50 expected actions, 10 false declines) and is opt-in only. See [evidence verification](DECISIONS.md#evidence-verification).
 - **Ten passages for the line selector:** evidence spans touched fell from 31 to 25 of 44. See the [follow-up](DECISIONS.md#retrieval-follow-up-wider-answer-context).
+- **Retrieval-aware clarify gates (v3):** no grid point met more than 3 of 6 targets. See [v3 answer stage](#v3-answer-stage-development-and-short-dev-2026-12-16).
 - **Qwen reranking:** skipped. It could reach at most three of the six misses, and it would add GPU time to every answer.
 
 # Known issues
 
 - Six of 34 answerable development questions lack full evidence in the top five, and one span is outside the top 50.
-- No sampled clarification passed human review. The baseline's short-question prompt is generic.
+- No sampled clarification passed human review. The baseline's short-question prompt is generic, and it fires on answerable short questions such as "How do I upload a file?". The v3 fix failed its targets.
 - Strict mode needs a native launch with local Ollama. Compose does not pass `QA_VERIFY`.
 - The question box's focus ring is faint, although the border also changes.
 - One grader, the author, with partial blinding. Held-out grades were transcribed by a local AI tool without an independent check.
