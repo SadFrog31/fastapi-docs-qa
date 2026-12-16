@@ -33,7 +33,7 @@ On 2026-12-15, `scripts/live_check.py` passed 13/13 API checks and the log check
 - Strict mode needs a native launch with local Ollama. Compose does not pass `QA_VERIFY`.
 - The question box's focus ring is faint, although the border also changes.
 - One grader, the author, with partial blinding. Held-out grades were transcribed by a local AI tool without an independent check.
-- Whether to make strict mode the default is open. Its held-out lead comes with 4 s answers, 14/68 false declines and almost no clarifications; deciding now would be post hoc.
+- The default answered 12 of 16 unanswerable held-out questions. Strict mode fixes that but stays opt-in: on 2026-12-16 the owner kept the pre-registered default because of strict mode's 4 s answers, 14/68 false declines and 1/16 clarifications.
 
 # Reproduce
 
