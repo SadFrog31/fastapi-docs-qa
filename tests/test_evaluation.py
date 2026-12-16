@@ -107,18 +107,20 @@ class Grading(unittest.TestCase):
             "supported": True,
         }
         self.assertTrue(ev.score(fixture(), **row)["success"])
-        for update in (
+        updates: tuple[dict[str, Any], ...] = (
             {"supported": False},
             {"correct": False},
             {"citations": []},
             {"citations": ["metadata:1-2"]},
             {"citations": ["body:1-21"]},
             {"citations": ["broken"]},
-        ):
+        )
+        for update in updates:
             with self.subTest(update=update):
                 self.assertFalse(ev.score(fixture(), **(row | update))["success"])
         with self.assertRaises(ValueError):
-            ev.score(fixture(), **(row | {"correct": 1}))
+            bad: dict[str, Any] = {"correct": 1}
+            ev.score(fixture(), **(row | bad))
 
     def test_decline_and_error(self):
         row: dict[str, Any] = {

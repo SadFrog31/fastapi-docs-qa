@@ -136,9 +136,12 @@ def complete_at_k(required, ranked, k):
     return None if recall is None else recall == 1
 
 
-def score(case, *, ranked, action, text, citations, correct=None, supported=None, k=5):
+def score(
+    case, *, ranked, action, text, citations, correct=None, supported=None, k=5,
+    prefix="D",
+):  # fmt: skip
     """Human judgments concern the whole answer and all of its claims."""
-    validate(case)
+    validate(case, prefix=prefix)
     require(case["status"] == "verified", "Unreviewed label")
     require(action in ("answer", "decline", "clarify", "error"), "Unknown action")
     require(isinstance(citations, list) and isinstance(text, str), "Malformed output")

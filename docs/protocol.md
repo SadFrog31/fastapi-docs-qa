@@ -1,6 +1,6 @@
 # Held-out evaluation protocol (M8)
 
-**Status: frozen on 2026-12-15 (`freeze-v1`).** [freeze-manifest.json](freeze-manifest.json) records 31 files and the model and prompt pins at commit `833c7bb`. Every held-out command refuses to run if a frozen file or pin changes, and CI runs `qa freeze check` on every push.
+**Status: frozen on 2026-12-15 (`freeze-v1`), re-frozen on 2026-12-16 (`freeze-v2`) after a summary-only fix; see [recorded deviations](#recorded-deviations).** [freeze-manifest.json](freeze-manifest.json) records 31 files and the model and prompt pins. The original is kept as [freeze-manifest-v1.json](freeze-manifest-v1.json) (commit `833c7bb`). Every held-out command refuses to run if a frozen file or pin changes, and CI runs `qa freeze check` on every push.
 
 ## Purpose
 
@@ -60,7 +60,9 @@ The manifest records the exact values (`context_k`, `verifier`, `qwen_digest`, `
 
 ### Recorded deviations
 
-None.
+1. **Summary bug fixed in frozen code (2026-12-16, `freeze-v2`).** After both arms ran, `qa heldout summary` failed: the shared per-case scorer accepted only development IDs, so it rejected every held-out case that skips human grading (declines, clarifications, rule-scored answers). The fix lets the held-out summary pass its `T` prefix; development scoring is unchanged. A test now covers rule-scored held-out rows. No file used to retrieve or answer changed, the run reports were not rerun or edited, and the development replays and baseline summary (44/50, 31/44) are identical. Only `answer.py` (summary), `evaluation.py` (scorer) and `heldout.py` changed; the new manifest records them.
+2. **Grade entry (2026-12-16).** The owner graded all 130 items but did not enter them through `qa review grade`. A local AI tool transcribed the owner's answers into a copy of the frozen packet (byte-identical packet and key) and wrote the judgments file, which was then copied unchanged into `.private/review/` and scored. The transcription was not checked independently.
+3. **Held-out exposure (2026-12-16).** That local tool read the review packet, which contains the held-out questions, rubrics and responses, after the run. Nothing left the machine. The set's held-out status for this run is unaffected; reuse in future evaluations should account for the exposure.
 
 ## Publication
 
@@ -76,3 +78,5 @@ Only aggregates are published: counts, rates, intervals and test statistics. Per
 ## Sign-off
 
 Signed off by the repository owner on 2026-12-15. The design was frozen at commit `833c7bb`, and the manifest and this sign-off are tagged `freeze-v1`. The held-out cases are written after the freeze.
+
+On 2026-12-16 the owner approved deviations 1–3. The summary fix and the new manifest are tagged `freeze-v2`.

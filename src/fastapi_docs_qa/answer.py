@@ -335,7 +335,7 @@ def pending(row):
     )
 
 
-def summarize(rows, cases):
+def summarize(rows, cases, prefix="D"):
     counts = Counter()
     for case, row in zip(cases, rows, strict=True):
         require(
@@ -373,6 +373,7 @@ def summarize(rows, cases):
         result = score(
             case,
             k=len(row["ranked"]) or CONTEXT_K,  # the whole answer context
+            prefix=prefix,
             **{
                 key: row.get(key)
                 for key in (

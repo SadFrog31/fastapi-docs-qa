@@ -132,6 +132,19 @@ class HeldoutTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             heldout.write_summary(self.test, self.out, public)
 
+    def test_summary_scores_rule_scored_held_out_rows(self):
+        # Declines skip human grading, so they reach the per-case scorer, which
+        # must accept T-prefixed IDs (freeze-v1 rejected them as non-development).
+        def declines(question, lines):
+            return {"action": "decline", "text": "Insufficient evidence"}
+
+        self.run_arms({"default": declines, "strict": declines})
+        data = heldout.write_summary(self.test, self.out, self.dir / "public.json")
+        self.assertEqual(
+            data["arms"]["default"]["by_kind"]["unanswerable"]["action_ok"], 1
+        )
+        self.assertEqual(data["arms"]["default"]["false_declines"], 1)
+
     def test_public_summary_adds_human_review_aggregates(self):
         self.run_arms()
         scores = self.dir / "scores.json"

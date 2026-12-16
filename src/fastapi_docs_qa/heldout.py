@@ -116,7 +116,7 @@ def wilson(k, n, z=1.959964):
 def aggregate(rows, cases):
     from .answer import summarize
 
-    counts = summarize(rows, cases)
+    counts = summarize(rows, cases, prefix="T")
     action_ok = sum(
         r["action"] == ACTIONS[c["kind"]] for r, c in zip(rows, cases, strict=True)
     )
