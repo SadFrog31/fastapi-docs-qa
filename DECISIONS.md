@@ -193,7 +193,7 @@ While running it we found that the answer summary counted citations and retrieve
 
 ## Held-out results (M8)
 
-Run once on 2026-12-15 under the [signed protocol](docs/protocol.md), on 100 owner-written cases (48 single, 20 two-fact, 16 unanswerable, 16 ambiguous) that no agent read before the run. Both arms finished without errors. The owner graded all 130 answers and clarifications in a blinded, shuffled packet (two identical responses merged); the other 70 responses were scored by rule. Source: [heldout-aggregate.json](results/heldout-aggregate.json).
+Run once on 2026-12-15 under the [signed protocol](docs/protocol.md), on 100 owner-written cases (48 single, 20 two-fact, 16 unanswerable, 16 ambiguous) that no agent read before the run. Both arms finished without errors. The owner graded all 130 answers and clarifications in a blinded, shuffled packet (two identical responses merged); the other 68 responses were scored by rule. Source: [heldout-aggregate.json](results/heldout-aggregate.json).
 
 | Held-out | Default | Strict | Target |
 |---|---:|---:|---:|
@@ -203,7 +203,7 @@ Run once on 2026-12-15 under the [signed protocol](docs/protocol.md), on 100 own
 | Answers on unanswerable | 12/16 | 0/16 | ≤12.5% |
 | False declines | 3/68 | 14/68 | ≤12% |
 | Evidence spans touched | 51/88 | 67/88 | ≥68% |
-| Citations from retrieved lines | 100% | 100% | 100% |
+| Citations from retrieved lines (true by construction) | 100% | 100% | 100% |
 | Graded answers judged supported | 37/65 | 50/54 | |
 | p50 latency | 0.37 s | 4.18 s | |
 

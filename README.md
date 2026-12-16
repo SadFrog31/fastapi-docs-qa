@@ -4,16 +4,21 @@ Developers maintaining an older API need answers that match their installed vers
 
 ![Answer with numbered source buttons in the web app](docs/screenshots/desktop.png)
 
-**Status:** the one-time held-out evaluation has run on the [frozen design](docs/protocol.md) (`freeze-v2`). Held-out and development results are reported separately below. See [STATUS.md](STATUS.md). [Mobile view](docs/screenshots/mobile.png).
+## Quick start
 
-```text
-Web UI / CLI / API → BM25 + Nomic embeddings → rank fusion → clause fusion (top 5 passages)
-                   → semantic line selection → answer with line citations, clarify, or decline
+Use Python 3.12 with SQLite FTS5. Fetch verifies each page against the [pinned inventory](data/sources.json) and reuses local files. Only missing pages require network access.
+
+```bash
+uv sync --locked --extra service --extra test
+.venv/bin/qa retrieval fetch
+QA_ENGINE=bm25 .venv/bin/qa serve        # open http://127.0.0.1:8000/ and ask a question
 ```
 
-## Results (held-out set)
+This lightweight path uses BM25 and guided extraction. The evaluated pipeline adds local Nomic embeddings: run `uv sync --locked --extra dense --extra service --extra test` and follow the [Nomic setup](DECISIONS.md#local-nomic-setup).
 
-100 private questions written and verified by the owner after the design freeze: 48 single-fact, 20 two-fact, 16 unanswerable and 16 ambiguous. Each system ran once, and the owner graded all 130 answers and clarifications blind. Only [aggregates](results/heldout-aggregate.json) are published. Targets were [fixed in advance](docs/protocol.md); intervals are Wilson 95%.
+## Results
+
+100 private questions written and verified by the owner after the design was frozen, graded blind by the owner. Only [aggregates](results/heldout-aggregate.json) are published. Targets were [fixed in advance](docs/protocol.md); intervals are Wilson 95%.
 
 | Held-out measure | Default | Opt-in strict mode | Target |
 |---|---:|---:|---:|
@@ -22,8 +27,32 @@ Web UI / CLI / API → BM25 + Nomic embeddings → rank fusion → clause fusion
 | Answers on unanswerable questions | 12/16 | 0/16 | ≤2/16 |
 | False declines | 3/68 | 14/68 | ≤8/68 |
 | Evidence spans touched | 51/88 | 67/88 | ≥60/88 |
-| Answers citing retrieved lines | 100% | 100% | 100% |
+| Answers citing retrieved lines (true by construction) | 100% | 100% | 100% |
 | p50 latency | 0.37 s | 4.2 s | |
+
+Answers quote retrieved lines verbatim, so the citation row cannot fail. Development results, which are optimistic because the system was tuned on them, are [further down](#results-development-set).
+
+## What the evaluation changed
+
+- **The action score overstated quality.** Picking the expected action 44/50 times looked strong. Blinded human grading estimates only about 17/50 fully correct responses. All six answers given without retrieved evidence were wrong ([review](DECISIONS.md#human-review-results)).
+- **An LLM verifier was not made the default.** It declined every unanswerable question, but it fell to 33/50 expected actions (17 questions right only for the baseline, 6 only for the verifier, McNemar p = 0.035), and its targets were fixed before the run. It ships as opt-in strict mode ([evidence verification](DECISIONS.md#evidence-verification)).
+- **More context made answers worse.** Giving the line selector 10 passages instead of 5 cut evidence spans touched from 31 to 25 of 44 ([follow-up](DECISIONS.md#retrieval-follow-up-wider-answer-context)).
+- **The held-out set reversed the development verdict on strict mode.** In development the paired review showed no difference (2 against 2). On 100 held-out questions strict mode won 28 against 2 on human-graded success, mostly through correct declines, at ten times the latency and with more false declines ([held-out results](DECISIONS.md#held-out-results-m8)).
+- **The review itself had a flaw.** "Every claim supported by its cited lines?" is always true for quoted answers (27/27). The held-out protocol asks whether the citations establish the answer instead.
+- **A fix for short questions failed its own targets.** The default asks for clarification on any question with three or fewer content terms, so "How do I upload a file?" gets a generic prompt. Two retrieval-based clarify gates were tested on 30 new short questions and the development set against targets set in advance. No setting met more than three of six targets, so the default did not change ([v3 results](DECISIONS.md#v3-results-development-and-short-dev-both-used-for-tuning)).
+
+## How it works
+
+```text
+Web UI / CLI / API → BM25 + Nomic embeddings → rank fusion → clause fusion (top 5 passages)
+                   → semantic line selection → answer with line citations, clarify, or decline
+```
+
+**Status:** the one-time held-out evaluation has run on the [frozen design](docs/protocol.md) (`freeze-v2`). Held-out and development results are reported separately. See [STATUS.md](STATUS.md). [Mobile view](docs/screenshots/mobile.png).
+
+## Held-out details
+
+The set has 48 single-fact, 20 two-fact, 16 unanswerable and 16 ambiguous questions. Each system ran once, and the owner graded all 130 answers and clarifications blind.
 
 Retrieval met its targets: recall@5 88.2% and all evidence in the top 5 for 17/20 two-fact questions. The default missed three of its targets. Strict mode was right where the default was wrong on 28 questions, and the reverse on 2 (exact McNemar p < 0.001). Declining unanswerable questions accounts for 12 points of that gap (16/16 against 4/16). Strict mode clarified only 1 of 16 ambiguous questions, against 12 for the default. The default remains the default, as pre-registered. Three [deviations](docs/protocol.md#recorded-deviations) are recorded: a summary-only fix re-frozen as `freeze-v2`, grades transcribed by a local AI tool from the owner's answers, and the set's local exposure to that tool.
 
@@ -40,15 +69,7 @@ The 50 hand-labeled questions are 24 single-fact, 10 two-fact, 8 unanswerable an
 | Opt-in strict mode (local Qwen evidence check), same review | estimated 22.4/50 (about 18–26). The paired sample shows no difference (2 against 2, p = 1.0) |
 | Answer latency, CPU, including retrieval | p50 0.8 s, p95 2.2 s |
 
-Sources: [retrieval](results/dev-rerank-context.json), [answers](results/dev-rerank-semantic-baseline.json), [human review](review/m5/scores.json). Full tables and methods are in [DECISIONS.md](DECISIONS.md).
-
-## What the evaluation changed
-
-- **The action score overstated quality.** Picking the expected action 44/50 times looked strong. Blinded human grading estimates only about 17/50 fully correct responses. All six answers given without retrieved evidence were wrong ([review](DECISIONS.md#human-review-results)).
-- **An LLM verifier was not made the default.** It declined every unanswerable question, but it fell to 33/50 expected actions (17 questions right only for the baseline, 6 only for the verifier, McNemar p = 0.035), and its targets were fixed before the run. It ships as opt-in strict mode ([evidence verification](DECISIONS.md#evidence-verification)).
-- **More context made answers worse.** Giving the line selector 10 passages instead of 5 cut evidence spans touched from 31 to 25 of 44 ([follow-up](DECISIONS.md#retrieval-follow-up-wider-answer-context)).
-- **The held-out set reversed the development verdict on strict mode.** In development the paired review showed no difference (2 against 2). On 100 held-out questions strict mode won 28 against 2 on human-graded success, mostly through correct declines, at ten times the latency and with more false declines ([held-out results](DECISIONS.md#held-out-results-m8)).
-- **The review itself had a flaw.** "Every claim supported by its cited lines?" is always true for quoted answers (27/27). The held-out protocol asks whether the citations establish the answer instead.
+In this review, "supported" and "cited" were true by construction for quoted answers (27/27 supported), so correctness carried the signal. Sources: [retrieval](results/dev-rerank-context.json), [answers](results/dev-rerank-semantic-baseline.json), [human review](review/m5/scores.json). Full tables and methods are in [DECISIONS.md](DECISIONS.md).
 
 ## How the numbers are protected
 
@@ -57,18 +78,14 @@ Sources: [retrieval](results/dev-rerank-context.json), [answers](results/dev-rer
 - `scripts/replay.py` reproduces the saved reports. CI runs lint, types, unit and UI tests, the replay and a Docker smoke test.
 - **Design freeze:** [freeze-manifest.json](docs/freeze-manifest.json) hashes 31 code, config and data files plus the model and prompt pins. CI and the held-out runner refuse any change. The private held-out set ran once and only aggregates are published ([protocol](docs/protocol.md)). A summary bug found after the run was fixed as a recorded deviation (`freeze-v2`); nothing used to answer changed.
 
-## Try it locally
-
-Use Python 3.12 with SQLite FTS5. Fetch verifies each page against the [pinned inventory](data/sources.json) and reuses local files. Only missing pages require network access.
+## Search from the command line
 
 ```bash
-uv sync --locked --extra service --extra test
-.venv/bin/qa retrieval fetch
 .venv/bin/qa retrieval search "What response body goes with 204?" -k 1
 .venv/bin/python -m unittest -q
 ```
 
-The search returns the HTTP status code section with cleaned text and a GitHub link to the raw Markdown lines. For the dense pipeline, follow the [local Nomic setup](DECISIONS.md#local-nomic-setup).
+The search returns the HTTP status code section with cleaned text and a GitHub link to the raw Markdown lines.
 
 ## Local HTTP service
 
@@ -103,7 +120,7 @@ The UI uses local assets. Node 24 is only needed for its tests: `npm ci && npm t
 | Expected action | 43/50 | 44/50 | ≥90% |
 | Answers on unanswerable cases | 6/8 | 6/8 | ≤1/8 |
 | False declines | 1/34 | 0/34 | ≤4/34 |
-| Answers citing retrieved lines | 39/39 | 40/40 | 100% |
+| Answers citing retrieved lines (true by construction) | 39/39 | 40/40 | 100% |
 | Evidence spans touched | 20/44 | 31/44 | ≥30/44 |
 | Maximum lines quoted | 3 | 4 | ≤4 |
 
@@ -126,7 +143,7 @@ Only clause fusion met all [three retrieval targets](DECISIONS.md#hybrid-retriev
 qa answer summary                         # baseline from the saved report
 python scripts/replay.py                  # BM25 replay; add --dense with NOMIC_GGUF set
 qa retrieval evaluate --engine clause-fusion --layout context -k 5   # needs NOMIC_GGUF
-qa freeze check                           # the design still matches freeze-v1
+qa freeze check                           # the design still matches freeze-v2
 qa labels check
 ```
 
@@ -134,6 +151,7 @@ New runs need `--output` with a new file name, because saved reports are never o
 
 ## Limits
 
+- **Short questions:** the default asks a generic clarification for questions with three or fewer content terms and no identifier, such as "How do I upload a file?". The v3 fix failed its targets ([v3 results](DECISIONS.md#v3-results-development-and-short-dev-both-used-for-tuning)).
 - **One held-out run of 100 questions:** intervals are about ±10 points. The questions are spent for clean reuse.
 - **One grader**, the author, with partial blinding. Held-out grades were transcribed by a local AI tool and not independently checked.
 - **Retrieval misses:** six of 34 answerable questions lack full evidence in the top 5, and no answer recovers from that.
