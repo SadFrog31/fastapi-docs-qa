@@ -1,8 +1,16 @@
 # FastAPI Docs QA
 
-Developers maintaining an older API need answers that match their installed version. This web app, CLI and HTTP service answer questions from the pinned **FastAPI 0.115.12** tutorial. Each response quotes cited source lines, asks for clarification or declines. Everything runs locally.
+A docs assistant for developers on an older FastAPI version: it answers from the docs for their exact version, quotes the source lines it used, and asks a question back or declines when it can't be sure.
 
 ![Answer with numbered source buttons in the web app](docs/screenshots/desktop.png)
+
+## Key results
+
+- **Kept the fast default and shipped a stricter mode as an option.** On 100 held-out questions written after the design was frozen, 41/100 default answers were fully correct (right, supported and cited), graded blind by the author as the only grader. Opt-in strict mode, where a local LLM checks the evidence first, reached 67/100. Declining all 16 unanswerable questions gave 12 of those 26 points. The cost was 14 false declines and 4.2 s instead of 0.37 s per answer.
+- **Found the real weak spot: knowing when to say no.** Hybrid search found 88% of the needed evidence in its top 5 results, but the default still answered 12 of 16 questions the docs can't answer.
+- **Caught a misleading metric before relying on it.** On the development set, choosing the right action (answer, clarify or decline) 44/50 times looked strong. Blind grading of a 31-answer sample estimated only about 17/50 fully correct.
+
+**Tech:** Python 3.12 · FastAPI · SQLite FTS5 (BM25) + local Nomic embeddings · Ollama (Qwen, opt-in) · Docker · GitHub Actions
 
 ## Quick start
 
@@ -16,7 +24,7 @@ QA_ENGINE=bm25 .venv/bin/qa serve        # open http://127.0.0.1:8000/ and ask a
 
 This lightweight path uses BM25 and guided extraction. The evaluated pipeline adds local Nomic embeddings: run `uv sync --locked --extra dense --extra service --extra test` and follow the [Nomic setup](DECISIONS.md#local-nomic-setup).
 
-## Results
+## Held-out results
 
 100 private questions written and verified by the owner after the design was frozen, graded blind by the owner. Only [aggregates](results/heldout-aggregate.json) are published. Targets were [fixed in advance](docs/protocol.md); intervals are Wilson 95%.
 
@@ -157,6 +165,12 @@ New runs need `--output` with a new file name, because saved reports are never o
 - **Retrieval misses:** six of 34 answerable questions lack full evidence in the top 5, and no answer recovers from that.
 - **Clarifications:** none of the sampled development clarifications passed human review, and strict mode rarely clarifies.
 - **Scope:** the corpus is the tutorial only, at one pinned FastAPI version.
+
+## Next steps for production
+
+- **Scaling:** build one read-only index per FastAPI version and run stateless API replicas behind a load balancer. Add authentication and rate limiting first, because the service is unauthenticated and meant for loopback.
+- **Monitoring:** request IDs and JSON metrics already exist ([operations](OPERATIONS.md)). Next, chart answer, clarify and decline rates and feedback ratings over time, and alert when they drift.
+- **Cost:** the default makes no API calls and runs locally, at 0.37 s (p50) on the held-out set. Strict mode adds a local LLM call (4.2 s p50), so turn it on only where a wrong answer costs more than a slow one.
 
 ## Documentation
 
