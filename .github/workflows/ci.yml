@@ -48,6 +48,14 @@ jobs:
           else
             echo "No freeze manifest yet; skipped until the owner signs off."
           fi
+      - name: Paired interval summary (supplementary)
+        continue-on-error: true
+        run: |
+          {
+            echo '```json'
+            uv run --no-sync python tools/paired_interval.py
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
   ui:
     name: Web UI tests
